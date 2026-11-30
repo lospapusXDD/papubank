@@ -2020,9 +2020,13 @@
           resolved[k] = v;
         }
       }
-      await apiFetch('PUT', '/' + col + '/' + id, resolved);
+      // Merge: keep all existing fields, only overwrite the ones we resolved
+      await apiFetch('PUT', '/' + col + '/' + id, { ...current, ...resolved });
     } else {
-      await apiFetch('PUT', '/' + col + '/' + id, data);
+      // Merge: read current doc and overlay the new fields
+      let current = {};
+      try { current = await apiFetch('GET', '/' + col + '/' + id); } catch(e) {}
+      await apiFetch('PUT', '/' + col + '/' + id, { ...current, ...data });
     }
   };
   window._fbAddDoc = async function(ref, data) {
@@ -2101,7 +2105,7 @@ window.resolveAvatar = function(av) {
   <script src="js/social/extras.js?v=23"></script>
   <script src="js/social/minigames.js?v=20"></script>
 <script src="js/social/media-player.js?v=23"></script>
-<script src="js/core/app.js?v=25"></script>
+<script src="js/core/app.js?v=26"></script>
 
 <!-- ════════════════════════════════════════════════════════════
      INLINE HELPERS (small things that need DOM)
@@ -2147,7 +2151,7 @@ async function adminCreateUser() {
 
     const hash = hashPass(pass, nick);
     try {
-        await window._fbSetDoc(window._fbDoc(window._db, 'users', nick), { hash, rank, createdAt: window._fbServerTimestamp() });
+        await window._fbSetDoc(window._fbDoc(window._db, 'users', nick), { hash, rank, pusdBalance: 0, createdAt: window._fbServerTimestamp() });
         await window._fbSetDoc(window._fbDoc(window._db, 'bank_accounts', nick), {
             balance: bankConfig.startingBalance || 100,
             totalIn: bankConfig.startingBalance || 100,

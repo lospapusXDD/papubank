@@ -567,7 +567,7 @@ function applyUserData(u) {
     currentUser.gender = u.gender || currentUser.gender || null;
     currentUser.level = u.level || currentUser.level || 1;
     currentUser.xp = u.xp || currentUser.xp || 0;
-    currentUser.pusdBalance = parseFloat(u.pusdBalance) || 0;
+    currentUser.pusdBalance = parseFloat(u.pusdBalance || u.pusd_balance) || 0;
     currentUser.avatar = u.avatar || currentUser.avatar || '';
     currentUser.nickColor = u.nick_color || u.nickColor || null;
     currentUser.active_title = u.active_title || u.activeTitle || null;
@@ -1278,9 +1278,9 @@ async function adminMintPUSD(nick) {
 
     try {
         const userData = await apiFetch('GET', '/users/' + nick);
-        const currentPUSD = parseFloat(userData.pusdBalance) || 0;
+        const currentPUSD = parseFloat(userData.pusdBalance || userData.pusd_balance) || 0;
         const newPUSD = parseFloat((currentPUSD + amt).toFixed(4));
-        await apiFetch('PUT', '/users/' + nick, { pusdBalance: newPUSD });
+        await apiFetch('PUT', '/users/' + nick, { pusd_balance: newPUSD.toFixed(2) });
         if (nick === currentUser.nick) currentUser.pusdBalance = newPUSD;
         showToast(`Mint de $${amt} P-USD a ${nick} ✓`, 'var(--gold)');
         loadAdminAccounts(true);
@@ -1303,10 +1303,10 @@ async function adminBurnPUSD(nick) {
 
     try {
         const userData = await apiFetch('GET', '/users/' + nick);
-        const currentPUSD = parseFloat(userData.pusdBalance) || 0;
+        const currentPUSD = parseFloat(userData.pusdBalance || userData.pusd_balance) || 0;
         if (currentPUSD < amt) { showToast('Ese usuario no tiene tanto P-USD', '#ff4466'); return; }
         const newPUSD = parseFloat((currentPUSD - amt).toFixed(4));
-        await apiFetch('PUT', '/users/' + nick, { pusdBalance: newPUSD });
+        await apiFetch('PUT', '/users/' + nick, { pusd_balance: newPUSD.toFixed(2) });
         if (nick === currentUser.nick) currentUser.pusdBalance = newPUSD;
         showToast(`Burn de $${amt} P-USD a ${nick} ✓`, '#ff4466');
         loadAdminAccounts(true);
@@ -1655,12 +1655,12 @@ async function buyRank(rankKey) {
         if (rank.price > 0) {
             if (requireBoth) {
                 await window._fbUpdateDoc(window._fbDoc(db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(-rank.price) });
-                await window._fbUpdateDoc(window._fbDoc(db, 'users', currentUser.nick), { pusdBalance: window._fbIncrement(-rank.price_usd) });
+                await window._fbUpdateDoc(window._fbDoc(db, 'users', currentUser.nick), { pusd_balance: window._fbIncrement(-rank.price_usd) });
                 currentUser.pusdBalance = (currentUser.pusdBalance || 0) - rank.price_usd;
             } else if ((rank.price_usd || 0) > 0) {
                 const usePUSD = pusd >= rank.price_usd;
                 if (usePUSD) {
-                    await window._fbUpdateDoc(window._fbDoc(db, 'users', currentUser.nick), { pusdBalance: window._fbIncrement(-rank.price_usd) });
+                    await window._fbUpdateDoc(window._fbDoc(db, 'users', currentUser.nick), { pusd_balance: window._fbIncrement(-rank.price_usd) });
                     currentUser.pusdBalance = (currentUser.pusdBalance || 0) - rank.price_usd;
                 } else {
                     await window._fbUpdateDoc(window._fbDoc(db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(-rank.price) });
@@ -1831,12 +1831,12 @@ async function buyFrierenRank(rankKey) {
         const db = window._db;
         if (requireBoth) {
             await window._fbUpdateDoc(window._fbDoc(db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(-rank.price) });
-            await window._fbUpdateDoc(window._fbDoc(db, 'users', currentUser.nick), { pusdBalance: window._fbIncrement(-rank.price_usd) });
+            await window._fbUpdateDoc(window._fbDoc(db, 'users', currentUser.nick), { pusd_balance: window._fbIncrement(-rank.price_usd) });
             currentUser.pusdBalance = (currentUser.pusdBalance || 0) - rank.price_usd;
         } else {
             const usePUSD = pusd >= rank.price_usd;
             if (usePUSD) {
-                await window._fbUpdateDoc(window._fbDoc(db, 'users', currentUser.nick), { pusdBalance: window._fbIncrement(-rank.price_usd) });
+                await window._fbUpdateDoc(window._fbDoc(db, 'users', currentUser.nick), { pusd_balance: window._fbIncrement(-rank.price_usd) });
                 currentUser.pusdBalance = (currentUser.pusdBalance || 0) - rank.price_usd;
             } else {
                 await window._fbUpdateDoc(window._fbDoc(db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(-rank.price) });
@@ -1980,12 +1980,12 @@ async function buyJJKRank(rankKey) {
         const db = window._db;
         if (requireBoth) {
             await window._fbUpdateDoc(window._fbDoc(db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(-rank.price) });
-            await window._fbUpdateDoc(window._fbDoc(db, 'users', currentUser.nick), { pusdBalance: window._fbIncrement(-rank.price_usd) });
+            await window._fbUpdateDoc(window._fbDoc(db, 'users', currentUser.nick), { pusd_balance: window._fbIncrement(-rank.price_usd) });
             currentUser.pusdBalance = (currentUser.pusdBalance || 0) - rank.price_usd;
         } else {
             const usePUSD = (currentUser.pusdBalance || 0) >= rank.price_usd;
             if (usePUSD) {
-                await window._fbUpdateDoc(window._fbDoc(db, 'users', currentUser.nick), { pusdBalance: window._fbIncrement(-rank.price_usd) });
+                await window._fbUpdateDoc(window._fbDoc(db, 'users', currentUser.nick), { pusd_balance: window._fbIncrement(-rank.price_usd) });
                 currentUser.pusdBalance = (currentUser.pusdBalance || 0) - rank.price_usd;
             } else {
                 await window._fbUpdateDoc(window._fbDoc(db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(-rank.price) });
