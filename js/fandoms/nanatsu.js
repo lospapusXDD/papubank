@@ -157,7 +157,8 @@ async function loadNanatsuPage() {
     if (ranksContainer) {
         ranksContainer.innerHTML = '';
         NANATSU_RANKS.forEach(rank => {
-            const isOwned = currentUser.nanatsuRank === rank.key;
+            const isOwned = (currentUser.boughtRanks || []).includes(rank.key);
+            const isActive = currentUser.nanatsuRank === rank.key;
             const canAfford = rank.gradeTier >= 3
                 ? (bankAccount.balance >= rank.price && (currentUser.pusdBalance || 0) >= rank.price_usd)
                 : (bankAccount.balance >= rank.price || (currentUser.pusdBalance || 0) >= rank.price_usd);
@@ -184,9 +185,9 @@ async function loadNanatsuPage() {
                     <span style="font-family:'Orbitron',sans-serif;color:var(--gold);font-size:12px;font-weight:bold;">$${rank.price_usd} P-USD</span>
                 </div>
                 ${dualNote}
-                <button class="btn btn-full ${isOwned ? 'btn-secondary' : canAfford ? 'btn-primary' : 'btn-secondary'}"
-                    ${isOwned || !canAfford ? `disabled style="opacity:0.6"` : `onclick="buyNanatsuRank('${rank.key}')"`}>
-                    <i class="${rank.icon}"></i> ${isOwned ? 'Pecado Actual' : canAfford ? 'Reclamar Pecado' : 'Saldo Insuficiente'}
+                <button class="btn btn-full ${isActive ? 'btn-secondary' : isOwned ? 'btn-primary' : canAfford ? 'btn-primary' : 'btn-secondary'}"
+                    ${isActive ? `disabled style="opacity:0.6"` : isOwned ? `onclick="equipNanatsu('${rank.key}')"` : !canAfford ? `disabled style="opacity:0.5;cursor:not-allowed;"` : `onclick="buyNanatsuRank('${rank.key}')"`}>
+                    <i class="${rank.icon}"></i> ${isActive ? 'Pecado Actual' : isOwned ? 'Equipar (adquirido)' : canAfford ? 'Reclamar Pecado' : 'Saldo Insuficiente'}
                 </button>
             `;
             ranksContainer.appendChild(card);
@@ -232,6 +233,13 @@ async function buyNanatsuRank(rankKey) {
     if (!currentUser || !bankAccount || !window._db) return;
 
     const rank = _nanatsuRankRegistry[rankKey];
+    if (!rank) return;
+
+    if ((currentUser.boughtRanks || []).includes(rankKey)) {
+        showToast('Ya tienes este pecado capital', '#fbbf24');
+        return;
+    }
+
     const ppc = bankAccount.balance;
     const pUsd = currentUser.pusdBalance || 0;
 
@@ -280,6 +288,16 @@ async function buyNanatsuRank(rankKey) {
     } catch(e) {
         showToast('Error: ' + e.message, '#ff4466');
     }
+}
+
+async function equipNanatsu(rankKey) {
+    if (!currentUser || !window._db) return;
+    const rank = _nanatsuRankRegistry[rankKey];
+    if (!rank) return;
+    await window._fbUpdateDoc(window._fbDoc(window._db, 'users', currentUser.nick), { nanatsuRank: rankKey });
+    currentUser.nanatsuRank = rankKey;
+    showToast(`Pecado ${rank.label} equipado`, rank.color);
+    loadNanatsuPage();
 }
 
 async function buyNanatsuTreasure(treasureId, price) {

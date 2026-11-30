@@ -62,7 +62,8 @@ async function loadGodzillaPage() {
     if (ranksGrid) {
         ranksGrid.innerHTML = '';
         GODZILLA_RANKS.forEach(rank => {
-            const isOwned = currentUser.godzillaRank === rank.key;
+            const isOwned = (currentUser.boughtRanks || []).includes(rank.key);
+            const isActive = currentUser.godzillaRank === rank.key;
             const canAffordPPC = bankAccount.balance >= rank.price;
             const balanceUsd = currentUser.pusdBalance || 0;
             const canAffordUSD = balanceUsd >= rank.price_usd;
@@ -83,9 +84,9 @@ async function loadGodzillaPage() {
                         <span style="color:#ffd700;">$${rank.price_usd} P-USD</span>
                     </div>
                     ${needsBoth ? '<div style="font-size:9px;color:var(--danger);text-align:center;margin-bottom:8px;"><i class="fa-solid fa-triangle-exclamation"></i> Requiere ambos pagos</div>' : ''}
-                    <button class="btn btn-full ${isOwned ? 'btn-secondary' : canAfford ? 'btn-primary' : 'btn-secondary'}"
-                        ${isOwned || !canAfford ? 'disabled style="opacity:0.6"' : `onclick="buyGodzillaRank('${rank.key}')"`}>
-                        <i class="${rank.icon}"></i> ${isOwned ? 'Forma Actual' : canAfford ? 'Despertar al Rey' : 'Saldo Insuficiente'}
+                    <button class="btn btn-full ${isActive ? 'btn-secondary' : isOwned ? 'btn-primary' : canAfford ? 'btn-primary' : 'btn-secondary'}"
+                        ${isActive ? 'disabled style="opacity:0.6"' : isOwned ? `onclick="equipGodzilla('${rank.key}')"` : !canAfford ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : `onclick="buyGodzillaRank('${rank.key}')"`}>
+                        <i class="${rank.icon}"></i> ${isActive ? 'Forma Actual' : isOwned ? 'Equipar (adquirido)' : canAfford ? 'Despertar al Rey' : 'Saldo Insuficiente'}
                     </button>
                 </div>
             `;
@@ -98,6 +99,11 @@ async function buyGodzillaRank(rankKey) {
 
     const rank = GODZILLA_RANKS.find(r => r.key === rankKey);
     if (!rank) return;
+
+    if ((currentUser.boughtRanks || []).includes(rankKey)) {
+        showToast('Ya tienes esta forma Godzilla', '#fbbf24');
+        return;
+    }
 
     const balanceUsd = currentUser.pusdBalance || 0;
     const needsBoth = rank.gradeTier >= 3;
@@ -130,6 +136,16 @@ async function buyGodzillaRank(rankKey) {
     } catch(e) {
         showToast('Error: ' + e.message, '#ff4466');
     }
+}
+
+async function equipGodzilla(rankKey) {
+    if (!currentUser || !window._db) return;
+    const rank = GODZILLA_RANKS.find(r => r.key === rankKey);
+    if (!rank) return;
+    await window._fbUpdateDoc(window._fbDoc(window._db, 'users', currentUser.nick), { godzillaRank: rankKey });
+    currentUser.godzillaRank = rankKey;
+    showToast(`Forma ${rank.label} equipada`, rank.color);
+    loadGodzillaPage();
 }
 
 async function checkGodzillaAchievements() {

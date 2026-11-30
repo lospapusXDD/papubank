@@ -870,6 +870,9 @@ async function loadProfile() {
     if (boughtEl) {
         const bought = currentUser.boughtRanks || [];
         if (bought.length) {
+            boughtEl.style.display = 'flex';
+            boughtEl.style.flexWrap = 'wrap';
+            boughtEl.style.gap = '6px';
             boughtEl.innerHTML = bought.map(key => {
                 const info = getRankInfoByKey(key);
                 const color = info && info.color ? info.color : 'var(--gold)';
@@ -1797,6 +1800,11 @@ async function buyFrierenRank(rankKey) {
 
     const rank = FRIEREN_RANKS.find(r => r.key === rankKey);
     if (!rank) return;
+
+    if ((currentUser.boughtRanks || []).includes(rankKey)) {
+        showToast('Ya tienes este título Frieren', '#fbbf24');
+        return;
+    }
 
     const requireBoth = (rank.gradeTier || 0) >= 3;
     const pusd = currentUser.pusdBalance || 0;

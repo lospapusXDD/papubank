@@ -32,7 +32,8 @@ async function loadMhaPage() {
     if (ranksGrid) {
         ranksGrid.innerHTML = '';
         MHA_RANKS.forEach(rank => {
-            const isOwned = currentUser.mhaRank === rank.key;
+            const isOwned = (currentUser.boughtRanks || []).includes(rank.key);
+            const isActive = currentUser.mhaRank === rank.key;
             const canAffordPPC = bankAccount.balance >= rank.price;
             const balanceUsd = currentUser.pusdBalance || 0;
             const canAffordUSD = balanceUsd >= rank.price_usd;
@@ -54,9 +55,9 @@ async function loadMhaPage() {
                         <span style="color:#ffd700;">$${rank.price_usd} P-USD</span>
                     </div>
                     ${needsBoth ? '<div style="font-size:9px;color:var(--danger);text-align:center;margin-bottom:8px;"><i class="fa-solid fa-triangle-exclamation"></i> Requiere ambos pagos</div>' : ''}
-                    <button class="btn btn-full ${isOwned ? 'btn-secondary' : canAfford ? 'btn-primary' : 'btn-secondary'}"
-                        ${isOwned || !canAfford ? 'disabled style="opacity:0.6"' : `onclick="buyMhaRank('${rank.key}')"`}>
-                        <i class="${rank.icon}"></i> ${isOwned ? 'Héroe Actual' : canAfford ? 'Obtener Quirk' : 'Saldo Insuficiente'}
+                    <button class="btn btn-full ${isActive ? 'btn-secondary' : isOwned ? 'btn-primary' : canAfford ? 'btn-primary' : 'btn-secondary'}"
+                        ${isActive ? 'disabled style="opacity:0.6"' : isOwned ? `onclick="equipMha('${rank.key}')"` : !canAfford ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : `onclick="buyMhaRank('${rank.key}')"`}>
+                        <i class="${rank.icon}"></i> ${isActive ? 'Héroe Actual' : isOwned ? 'Equipar (adquirido)' : canAfford ? 'Obtener Quirk' : 'Saldo Insuficiente'}
                     </button>
                 </div>
             `;
@@ -69,6 +70,11 @@ async function buyMhaRank(rankKey) {
 
     const rank = MHA_RANKS.find(r => r.key === rankKey);
     if (!rank) return;
+
+    if ((currentUser.boughtRanks || []).includes(rankKey)) {
+        showToast('Ya tienes este quirk', '#fbbf24');
+        return;
+    }
 
     const balanceUsd = currentUser.pusdBalance || 0;
     const needsBoth = rank.gradeTier >= 3;
@@ -100,4 +106,14 @@ async function buyMhaRank(rankKey) {
     } catch(e) {
         showToast('Error: ' + e.message, '#ff4466');
     }
+}
+
+async function equipMha(rankKey) {
+    if (!currentUser || !window._db) return;
+    const rank = MHA_RANKS.find(r => r.key === rankKey);
+    if (!rank) return;
+    await window._fbUpdateDoc(window._fbDoc(window._db, 'users', currentUser.nick), { mhaRank: rankKey });
+    currentUser.mhaRank = rankKey;
+    showToast(`Quirk ${rank.label} equipado`, rank.color);
+    loadMhaPage();
 }
