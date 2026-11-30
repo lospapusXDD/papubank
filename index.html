@@ -2020,13 +2020,9 @@
           resolved[k] = v;
         }
       }
-      // Merge: keep all existing fields, only overwrite the ones we resolved
-      await apiFetch('PUT', '/' + col + '/' + id, { ...current, ...resolved });
+      await apiFetch('PUT', '/' + col + '/' + id, resolved);
     } else {
-      // Merge: read current doc and overlay the new fields
-      let current = {};
-      try { current = await apiFetch('GET', '/' + col + '/' + id); } catch(e) {}
-      await apiFetch('PUT', '/' + col + '/' + id, { ...current, ...data });
+      await apiFetch('PUT', '/' + col + '/' + id, data);
     }
   };
   window._fbAddDoc = async function(ref, data) {
