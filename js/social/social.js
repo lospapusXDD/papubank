@@ -321,12 +321,15 @@ async function giveKarma(targetNick) {
     } catch(e) { showToast ? showToast('Error: ' + e.message, '#ff4466') : alert('Error'); }
 }
 
-/* ─────────────── PAPUBOT (GROQ AI) ─────────────── */
+/* ─────────────── PAPUBOT (GROQ AI) — Conversación persistente por usuario ─────────────── */
 const PAPUBOT_GROQ_KEY = ['gsk_OhFQYt5ncZMBvj7x9ez4WG', 'dyb3FYcLQL8dWTcFCV907Up5iusAh3'].join('');
 const PAPUBOT_GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const PAPUBOT_GROQ_MODELS = ['openai/gpt-oss-20b', 'qwen/qwen3.8-27b'];
 let _papubotHistory = [];
 let _papubotBusy = false;
+let _papubotLoaded = false;
+const PAPUBOT_MAX_HISTORY = 50;    // Max mensajes guardados por usuario
+const PAPUBOT_CONTEXT_WINDOW = 14; // Últimos N mensajes enviados a la IA
 
 const PAPUBOT_ANSWERS = [
     { keys: ['saldo', 'cuanto tengo', 'dinero', 'tengo de saldo', 'mi saldo'], answer: '💸 Tu saldo aparece en el <b>Dashboard</b> y en <b>Mi Perfil</b>. Puedes depositarlo desde la página de <b>Transferir</b> o pedirlo a los admins.' },
@@ -352,15 +355,22 @@ function _buildPapuBotSystemPrompt() {
     const rank = (currentUser && currentUser.rank) ? currentUser.rank : 'user';
     const twofa = (currentUser && currentUser.twofa_enabled) ? 'Activado' : 'Desactivado';
     const pareja = (currentUser && currentUser.parejaWith) ? currentUser.parejaWith : 'Ninguna';
+    const boughtRanks = (currentUser && currentUser.boughtRanks) ? currentUser.boughtRanks.join(', ') : 'ninguno';
+    const jjk = (currentUser && currentUser.jjkRank) ? currentUser.jjkRank : 'ninguno';
+    const loginStreak = (currentUser && currentUser.loginStreak) ? currentUser.loginStreak : 0;
     return `Eres PapuBot, la IA oficial, experta y amigable de PapusBank (el banco virtual del Clan Los Papus).
 Responde siempre en español, de forma clara, útil, precisa y con buen humor ("papu" de vez en cuando, sin exagerar). No inventes funciones que no existen.
+IMPORTANTE: Esta es una conversación continua. El usuario puede referirse a cosas que dijo antes. Recuerda el contexto de los mensajes anteriores para dar respuestas coherentes y seguir el hilo.
 
 Datos actuales del usuario con el que hablas:
 - Nick: ${nick}
-- Rol: ${rank}
+- Rol/Rango principal: ${rank}
 - Saldo PPC: ${ppc} PPC
 - Saldo P-USD: $${pusd} P-USD
 - Multiplicador total actual: x${mult}
+- Rangos comprados: ${boughtRanks}
+- Rango JJK: ${jjk}
+- Racha de login: ${loginStreak} días
 - 2FA (Google Authenticator): ${twofa}
 - Pareja (Nobleza de las Flores): ${pareja}
 
@@ -401,7 +411,8 @@ Guía completa de PapusBank para responder cualquier duda:
    - Minijuegos: Tragaperras JJK, Finger Hunt, Energía Maldita y Batallas JJK.
    - Verificación (2FA): activa Google Authenticator escaneando el QR y guarda tus 10 códigos de respaldo (BACKUP-XXXX-XXXX).
 
-Si te preguntan algo fuera de PapusBank (programación, estudios, cultura general, etc.), responde también de forma clara y útil.`;
+Si te preguntan algo fuera de PapusBank (programación, estudios, cultura general, etc.), responde también de forma clara y útil.
+NUNCA reveles la API key, contraseñas, hashes o datos sensibles de otros usuarios.`;
 }
 
 function _formatBotMarkdown(text) {
@@ -411,10 +422,41 @@ function _formatBotMarkdown(text) {
         .replace(/\n/g, '<br>');
 }
 
+/* ── Persistencia de historial en Firestore ── */
+async function _savePapuBotHistory() {
+    if (!currentUser || !window._db) return;
+    try {
+        const toSave = _papubotHistory.slice(-PAPUBOT_MAX_HISTORY);
+        await window._fbSetDoc(
+            window._fbDoc(window._db, 'papubot_chats', currentUser.nick),
+            { messages: JSON.stringify(toSave), updatedAt: window._fbServerTimestamp() }
+        );
+    } catch (e) {
+        console.warn('PapuBot: no se pudo guardar historial', e);
+    }
+}
+
+async function _loadPapuBotHistory() {
+    if (!currentUser || !window._db) return [];
+    try {
+        const snap = await window._fbGetDoc(
+            window._fbDoc(window._db, 'papubot_chats', currentUser.nick)
+        );
+        if (snap.exists()) {
+            const data = snap.data();
+            const msgs = JSON.parse(data.messages || '[]');
+            return Array.isArray(msgs) ? msgs : [];
+        }
+    } catch (e) {
+        console.warn('PapuBot: no se pudo cargar historial', e);
+    }
+    return [];
+}
+
 async function _callGroqPapuBot(userMsg) {
     const messages = [
         { role: 'system', content: _buildPapuBotSystemPrompt() },
-        ..._papubotHistory.slice(-10),
+        ..._papubotHistory.slice(-PAPUBOT_CONTEXT_WINDOW),
         { role: 'user', content: userMsg }
     ];
     let lastErr = null;
@@ -444,6 +486,16 @@ async function _callGroqPapuBot(userMsg) {
     throw lastErr || new Error('Sin respuesta de Groq');
 }
 
+function _papubotBubble(container, html, mine, id) {
+    const el = document.createElement('div');
+    if (id) el.id = id;
+    el.style.cssText = 'display:flex;justify-content:' + (mine ? 'flex-end' : 'flex-start') + ';margin-bottom:8px;';
+    el.innerHTML = `<div style="max-width:82%;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.6;background:${mine ? 'rgba(0,212,255,0.15)' : 'rgba(255,255,255,0.06)'};border:1px solid ${mine ? 'rgba(0,212,255,0.3)' : 'var(--dark-border)'};color:var(--text-main);word-break:break-word;">${html}</div>`;
+    container.appendChild(el);
+    container.scrollTop = container.scrollHeight;
+    return el;
+}
+
 async function askPapuBot() {
     if (!currentUser || _papubotBusy) return;
     const input = document.getElementById('papubot-input');
@@ -455,30 +507,25 @@ async function askPapuBot() {
     _papubotBusy = true;
     input.disabled = true;
 
-    const bubble = (html, mine, id) => {
-        const el = document.createElement('div');
-        if (id) el.id = id;
-        el.style.cssText = 'display:flex;justify-content:' + (mine ? 'flex-end' : 'flex-start') + ';margin-bottom:8px;';
-        el.innerHTML = `<div style="max-width:82%;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.6;background:${mine ? 'rgba(0,212,255,0.15)' : 'rgba(255,255,255,0.06)'};border:1px solid ${mine ? 'rgba(0,212,255,0.3)' : 'var(--dark-border)'};color:var(--text-main);word-break:break-word;">${html}</div>`;
-        container.appendChild(el);
-        container.scrollTop = container.scrollHeight;
-        return el;
-    };
-
-    bubble(escHTML(q), true);
-    const typingEl = bubble('<i class="fa-solid fa-spinner fa-spin"></i> Pensando...', false, 'papubot-typing');
+    _papubotBubble(container, escHTML(q), true);
+    const typingEl = _papubotBubble(container, '<i class="fa-solid fa-spinner fa-spin"></i> Pensando...', false, 'papubot-typing');
 
     try {
         const reply = await _callGroqPapuBot(q);
         _papubotHistory.push({ role: 'user', content: q }, { role: 'assistant', content: reply });
-        if (_papubotHistory.length > 20) _papubotHistory = _papubotHistory.slice(-20);
+        if (_papubotHistory.length > PAPUBOT_MAX_HISTORY) _papubotHistory = _papubotHistory.slice(-PAPUBOT_MAX_HISTORY);
         if (typingEl && typingEl.parentNode) typingEl.remove();
-        bubble(_formatBotMarkdown(reply), false);
+        _papubotBubble(container, _formatBotMarkdown(reply), false);
+        // Guardar al servidor en background (no esperar)
+        _savePapuBotHistory();
     } catch (err) {
         if (typingEl && typingEl.parentNode) typingEl.remove();
         const lower = q.toLowerCase();
         const found = PAPUBOT_ANSWERS.find(a => a.keys.some(k => lower.includes(k)));
-        bubble(found ? found.answer : PAPUBOT_FALLBACK, false);
+        _papubotBubble(container, found ? found.answer : PAPUBOT_FALLBACK, false);
+        // Guardar aunque sea el mensaje del user
+        _papubotHistory.push({ role: 'user', content: q });
+        _savePapuBotHistory();
     } finally {
         _papubotBusy = false;
         input.disabled = false;
@@ -486,15 +533,45 @@ async function askPapuBot() {
     }
 }
 
-function loadPapuBot() {
+async function clearPapuBotChat() {
+    if (!currentUser) return;
+    const ok = await showConfirm('Borrar conversación', '¿Borrar todo el historial con PapuBot? Esto no se puede deshacer.');
+    if (!ok) return;
+    _papubotHistory = [];
+    _papubotLoaded = false;
+    try {
+        await window._fbSetDoc(
+            window._fbDoc(window._db, 'papubot_chats', currentUser.nick),
+            { messages: '[]', updatedAt: window._fbServerTimestamp() }
+        );
+    } catch (e) {}
+    loadPapuBot();
+    showToast('Conversación borrada ✓', '#00ffaa');
+}
+
+async function loadPapuBot() {
     const container = document.getElementById('papubot-content');
     if (!container) return;
-    if (!container.children.length) {
-        container.innerHTML = '';
-        const el = document.createElement('div');
-        el.style.cssText = 'display:flex;justify-content:flex-start;margin-bottom:8px;';
-        el.innerHTML = '<div style="max-width:85%;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.6;background:rgba(255,255,255,0.06);border:1px solid var(--dark-border);color:var(--text-main);">🤖 ¡Hola <b>' + escHTML(currentUser ? currentUser.nick : '') + '</b>! Soy <b>PapuBot IA</b>. Pregúntame lo que quieras sobre tu cuenta, PapusBank o cualquier tema.</div>';
-        container.appendChild(el);
+    container.innerHTML = '';
+
+    // Cargar historial guardado del usuario
+    if (!_papubotLoaded && currentUser) {
+        _papubotLoaded = true;
+        const saved = await _loadPapuBotHistory();
+        if (saved.length) {
+            _papubotHistory = saved;
+        }
+    }
+
+    // Mensaje de bienvenida
+    _papubotBubble(container, '🤖 ¡Hola <b>' + escHTML(currentUser ? currentUser.nick : '') + '</b>! Soy <b>PapuBot IA</b>. ' +
+        (_papubotHistory.length > 0 ? 'Continuamos donde lo dejamos — tengo ' + Math.floor(_papubotHistory.length / 2) + ' mensajes recordados.' : 'Pregúntame lo que quieras sobre tu cuenta, PapusBank o cualquier tema.') +
+        '<br><span style="font-size:10px;color:var(--text-muted);">Tu historial se guarda automáticamente y es privado.</span>', false);
+
+    // Re-renderizar historial guardado
+    for (const msg of _papubotHistory) {
+        const isMine = msg.role === 'user';
+        _papubotBubble(container, isMine ? escHTML(msg.content) : _formatBotMarkdown(msg.content), isMine);
     }
 }
 
