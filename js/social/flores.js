@@ -42,6 +42,46 @@ function _floresPairId(a, b) {
     return [String(a || ''), String(b || '')].sort().join('_');
 }
 
+async function _getFloresVaultState(pairId) {
+    const state = { balance: 0, motto: '', coupleSong: '', pendingWithdrawal: null };
+    if (!window._db) return state;
+    try {
+        const tag = `[FLORES_VAULT_OP:${pairId}] `;
+        const snap = await window._fbGetDocs(window._fbCollection(window._db, 'messages'));
+        const events = [];
+        snap.forEach(d => {
+            const x = d.data();
+            const txt = String(x.text || '');
+            if (!txt.startsWith(tag)) return;
+            try {
+                const payload = JSON.parse(txt.slice(tag.length));
+                events.push({ ts: x.timestamp ? new Date(x.timestamp).getTime() : 0, payload });
+            } catch (e) {}
+        });
+        events.sort((a, b) => a.ts - b.ts);
+        for (const ev of events) {
+            const p = ev.payload || {};
+            if (typeof p.delta === 'number') state.balance = Math.max(0, state.balance + p.delta);
+            if (p.setBalance !== undefined) state.balance = Math.max(0, Number(p.setBalance) || 0);
+            if (p.motto !== undefined) state.motto = p.motto;
+            if (p.coupleSong !== undefined) state.coupleSong = p.coupleSong;
+            if (p.pendingWithdrawal !== undefined) state.pendingWithdrawal = p.pendingWithdrawal;
+        }
+    } catch (e) {}
+    return state;
+}
+
+async function _pushFloresVaultEvent(pairId, partner, payload) {
+    const tag = `[FLORES_VAULT_OP:${pairId}] `;
+    await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
+        from: currentUser.nick,
+        to: partner || currentUser.nick,
+        text: tag + JSON.stringify(payload),
+        timestamp: window._fbServerTimestamp(),
+        read: true
+    });
+}
+
 function getFloresDays(startDate) {
     if (!startDate) return 0;
     const start = new Date(startDate);
@@ -319,10 +359,10 @@ async function loadFloresPartnerCardExtras(partner) {
             if (img && typeof resolveAvatar === 'function') img.src = resolveAvatar(pSnap.data().avatar);
         }
         const pairId = _floresPairId(currentUser.nick, partner);
-        const vSnap = await window._fbGetDoc(window._fbDoc(window._db, 'vaults', pairId));
-        if (vSnap.exists() && vSnap.data().motto) {
+        const vState = await _getFloresVaultState(pairId);
+        if (vState.motto) {
             const el = document.getElementById('flores-couple-motto');
-            if (el) el.textContent = '"' + vSnap.data().motto + '"';
+            if (el) el.textContent = '"' + vState.motto + '"';
         }
     } catch (e) {}
 }
@@ -333,7 +373,7 @@ async function floresEditMotto(partner) {
     const motto = newMotto.trim().slice(0, 100);
     try {
         const pairId = _floresPairId(currentUser.nick, partner);
-        await window._fbUpdateDoc(window._fbDoc(window._db, 'vaults', pairId), { motto });
+        await _pushFloresVaultEvent(pairId, partner, { motto });
         const el = document.getElementById('flores-couple-motto');
         if (el) el.textContent = '"' + motto + '"';
         showToast('Dedicatoria actualizada 💕', '#f472b6');
@@ -672,8 +712,7 @@ async function loadFloresVault(partner) {
     if (!container || !currentUser || !window._db) return;
     try {
         const pairId = _floresPairId(currentUser.nick, partner);
-        const snap = await window._fbGetDoc(window._fbDoc(window._db, 'vaults', pairId));
-        const v = snap.exists() ? snap.data() : {};
+        const v = await _getFloresVaultState(pairId);
         const balance = parseFloat(v.balance) || 0;
         const coupleSong = v.coupleSong || '';
 
@@ -728,7 +767,7 @@ async function floresSetCoupleSong(partner) {
     if (!file) return;
     try {
         const pairId = _floresPairId(currentUser.nick, partner);
-        await window._fbUpdateDoc(window._fbDoc(window._db, 'vaults', pairId), { coupleSong: file });
+        await _pushFloresVaultEvent(pairId, partner, { coupleSong: file });
         showToast('💕 Canción de pareja guardada', '#ff69b4');
         loadFloresVault(partner);
     } catch (e) { showToast('Error: ' + e.message, '#ff4466'); }
@@ -747,7 +786,7 @@ async function floresDeposit(partner) {
     try {
         const pairId = _floresPairId(currentUser.nick, partner);
         await window._fbUpdateDoc(window._fbDoc(window._db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(-amt) });
-        await window._fbUpdateDoc(window._fbDoc(window._db, 'vaults', pairId), { balance: window._fbIncrement(amt), lastDepositBy: currentUser.nick });
+        await _pushFloresVaultEvent(pairId, partner, { delta: amt });
         await addTx({ type: 'Bóveda Pareja', from: currentUser.nick, to: 'Bóveda Compartida', amount: amt, note: `Depósito bóveda con ${partner}` });
         showToast(`Depositaste ${amt.toLocaleString()} PPC 💕`, '#00ffaa');
         loadFloresVault(partner);
@@ -763,19 +802,19 @@ async function floresWithdraw(partner) {
 
     try {
         const pairId = _floresPairId(currentUser.nick, partner);
-        const vSnap = await window._fbGetDoc(window._fbDoc(window._db, 'vaults', pairId));
-        const curBal = vSnap.exists() ? (parseFloat(vSnap.data().balance) || 0) : 0;
+        const v = await _getFloresVaultState(pairId);
+        const curBal = parseFloat(v.balance) || 0;
         if (curBal < amt) { showToast('La bóveda no tiene suficiente saldo', '#ff4466'); return; }
 
         if (amt > FLORES_WITHDRAW_APPROVAL_THRESHOLD) {
-            await window._fbUpdateDoc(window._fbDoc(window._db, 'vaults', pairId), {
+            await _pushFloresVaultEvent(pairId, partner, {
                 pendingWithdrawal: { from: currentUser.nick, to: partner, amount: amt, status: 'pending', ts: Date.now() }
             });
             showToast(`Solicitud enviada a ${partner} (retiro > 100k requiere aprobación) 🔐`, '#fbbf24');
             return;
         }
 
-        await window._fbUpdateDoc(window._fbDoc(window._db, 'vaults', pairId), { balance: window._fbIncrement(-amt) });
+        await _pushFloresVaultEvent(pairId, partner, { delta: -amt });
         await window._fbUpdateDoc(window._fbDoc(window._db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(amt) });
         await addTx({ type: 'Bóveda Pareja', from: 'Bóveda Compartida', to: currentUser.nick, amount: amt, note: `Retiro bóveda con ${partner}` });
         showToast(`Retiraste ${amt.toLocaleString()} PPC ✓`, '#00ffaa');
@@ -787,21 +826,19 @@ async function floresWithdraw(partner) {
 async function floresRespondWithdraw(partner, approve) {
     try {
         const pairId = _floresPairId(currentUser.nick, partner);
-        const vSnap = await window._fbGetDoc(window._fbDoc(window._db, 'vaults', pairId));
-        if (!vSnap.exists()) return;
-        const v = vSnap.data();
+        const v = await _getFloresVaultState(pairId);
         const pw = v.pendingWithdrawal;
         if (!pw || pw.status !== 'pending') return;
 
         if (approve) {
             const amt = Number(pw.amount) || 0;
             if ((parseFloat(v.balance) || 0) < amt) { showToast('Saldo insuficiente en bóveda', '#ff4466'); return; }
-            await window._fbUpdateDoc(window._fbDoc(window._db, 'vaults', pairId), { balance: window._fbIncrement(-amt), pendingWithdrawal: null });
+            await _pushFloresVaultEvent(pairId, partner, { delta: -amt, pendingWithdrawal: null });
             await window._fbUpdateDoc(window._fbDoc(window._db, 'bank_accounts', pw.from), { balance: window._fbIncrement(amt) });
             await addTx({ type: 'Bóveda Pareja', from: 'Bóveda Compartida', to: pw.from, amount: amt, note: `Retiro aprobado por ${currentUser.nick}` });
             showToast('Retiro aprobado ✓', '#00ffaa');
         } else {
-            await window._fbUpdateDoc(window._fbDoc(window._db, 'vaults', pairId), { pendingWithdrawal: null });
+            await _pushFloresVaultEvent(pairId, partner, { pendingWithdrawal: null });
             showToast('Retiro rechazado', '#ff4466');
         }
         loadFloresVault(partner);
@@ -1008,15 +1045,13 @@ async function floresDivorce() {
     if (!ok) return;
     try {
         const pairId = _floresPairId(currentUser.nick, partner);
-        const vSnap = await window._fbGetDoc(window._fbDoc(window._db, 'vaults', pairId));
-        if (vSnap.exists()) {
-            const bal = parseFloat(vSnap.data().balance) || 0;
-            if (bal > 0) {
-                const half = Math.floor(bal / 2);
-                await window._fbUpdateDoc(window._fbDoc(window._db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(half) });
-                await window._fbUpdateDoc(window._fbDoc(window._db, 'bank_accounts', partner), { balance: window._fbIncrement(bal - half) });
-                await window._fbUpdateDoc(window._fbDoc(window._db, 'vaults', pairId), { balance: 0 });
-            }
+        const v = await _getFloresVaultState(pairId);
+        const bal = parseFloat(v.balance) || 0;
+        if (bal > 0) {
+            const half = Math.floor(bal / 2);
+            await window._fbUpdateDoc(window._fbDoc(window._db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(half) });
+            await window._fbUpdateDoc(window._fbDoc(window._db, 'bank_accounts', partner), { balance: window._fbIncrement(bal - half) });
+            await _pushFloresVaultEvent(pairId, partner, { setBalance: 0, pendingWithdrawal: null });
         }
         await window._fbUpdateDoc(window._fbDoc(window._db, 'users', currentUser.nick), { parejaWith: null, parejaStartDate: null });
         await window._fbUpdateDoc(window._fbDoc(window._db, 'users', partner), { parejaWith: null, parejaStartDate: null });

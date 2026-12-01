@@ -96,13 +96,14 @@ function loadVaultPage() {
 // ═══════════════════════════ PERSONAL VAULT ═══════════════════════════
 
 function personalVaultBalance() {
-    return (bankAccount && bankAccount.vaultBalance) || 0;
+    if (!bankAccount) return 0;
+    return parseFloat(bankAccount.vaultBalance ?? bankAccount.vault_balance) || 0;
 }
 
 function personalVaultInterestAccrued(user, bal) {
     const balance = bal !== undefined ? bal : personalVaultBalance();
     if (balance <= 0) return 0;
-    const last = bankAccount?.vaultLastClaim;
+    const last = bankAccount?.vaultLastClaim ?? bankAccount?.vault_last_claim;
     const lastTs = last ? (last.toMillis ? last.toMillis() : new Date(last).getTime()) : Date.now();
     const days = Math.max(0, (Date.now() - lastTs) / 86400000);
     const rate = getVaultInterestRate(user);
@@ -140,7 +141,7 @@ async function personalVaultDeposit() {
             balance: window._fbIncrement(-amt),
             vaultBalance: window._fbIncrement(amt)
         };
-        if (!bankAccount.vaultLastClaim) updates.vaultLastClaim = window._fbServerTimestamp();
+        if (!(bankAccount.vaultLastClaim ?? bankAccount.vault_last_claim)) updates.vaultLastClaim = window._fbServerTimestamp();
         await window._fbUpdateDoc(ref, updates);
         await logVaultOp('personal', currentUser.nick, 'deposit', currentUser.nick, currentUser.nick, amt, 'Depósito a bóveda personal');
         await addTx({ type: 'Bóveda Personal', from: currentUser.nick, to: 'Bóveda Personal', amount: amt, note: 'Depósito a bóveda personal' });
