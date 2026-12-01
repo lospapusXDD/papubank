@@ -372,7 +372,7 @@
     <!-- ════════ PAGE: DASHBOARD ════════ -->
     <section class="page active" id="page-dashboard">
       <div class="page-inner">
-
+        <div id="dash-birthday-banner" style="display:none;margin-bottom:14px;"></div>
         <!-- Greeting + Bank Card -->
         <div class="dash-hero">
           <div class="bank-card">
@@ -821,14 +821,24 @@
     <section class="page" id="page-papubot">
       <div class="page-inner">
         <div class="glass-card" style="display:flex;flex-direction:column;height:calc(100vh - 160px);min-height:420px;">
-          <h2 class="section-title"><i class="fa-solid fa-robot" style="color:var(--secondary);"></i> PapuBot</h2>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+            <h2 class="section-title" style="margin-bottom:0;"><i class="fa-solid fa-robot" style="color:var(--secondary);"></i> PapuBot IA 2.0</h2>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <select id="papubot-mode-select" class="form-control" onchange="setPapuBotMode(this.value)" style="font-size:11px;padding:4px 8px;width:auto;min-width:140px;">
+                <option value="normal">😎 Pana Normal</option>
+                <option value="advisor">💼 Asesor Financiero</option>
+                <option value="otaku">🎌 Modo Otaku / Meme</option>
+              </select>
+              <button class="btn btn-secondary" onclick="exportPapuBotChat()" style="font-size:11px;padding:4px 8px;" title="Exportar / Copiar chat"><i class="fa-solid fa-copy"></i></button>
+            </div>
+          </div>
           <div id="papubot-content" style="flex:1;overflow-y:auto;padding:10px 4px;"></div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
-            <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='¿Cuánto tengo de saldo?';askPapuBot();">💰 Saldo</button>
+            <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='Dame un resumen completo de mi cuenta';askPapuBot();">💰 Resumen cuenta</button>
+            <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='¿Qué rango me recomiendas comprar con mi saldo?';askPapuBot();">🎯 ¿Qué rango compro?</button>
+            <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='¿Cómo voy en el ranking del clan?';askPapuBot();">🏆 Ranking</button>
             <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='¿Cómo funcionan los intereses?';askPapuBot();">🏦 Intereses</button>
             <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='¿Cómo transfiero dinero?';askPapuBot();">📤 Transferir</button>
-            <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='¿Cómo pido un préstamo?';askPapuBot();">🏛️ Préstamos</button>
-            <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='¿Cómo subo de rango?';askPapuBot();">🏅 Rangos</button>
             <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='¿Cómo invierto?';askPapuBot();">📈 Invertir</button>
           </div>
           <div style="display:flex;gap:8px;border-top:1px solid var(--dark-border);padding-top:10px;">
@@ -1122,22 +1132,34 @@
         <div class="glass-card" style="margin-bottom:20px;text-align:center;background:linear-gradient(135deg,rgba(244,114,182,0.08),rgba(0,0,0,0));border-color:rgba(244,114,182,0.3);">
           <div style="font-size:40px;color:var(--danger);margin-bottom:10px;"><i class="fa-solid fa-gift"></i></div>
           <h2 style="font-family:'Orbitron',sans-serif;color:var(--danger);">Regalos y Donaciones</h2>
-          <p style="font-size:12px;color:var(--text-muted);">Envía PPC con mensaje especial a tus amigos.</p>
+          <p style="font-size:12px;color:var(--text-muted);">Envía PPC, P-USD o regala un rango con dedicatoria especial.</p>
         </div>
         <div class="glass-card">
+          <div class="form-group">
+            <label style="font-size:12px;color:var(--text-muted);">Tipo de regalo:</label>
+            <select class="form-control" id="gift-type" onchange="toggleGiftTypeUI()">
+              <option value="ppc">💰 PapuCoins (PPC)</option>
+              <option value="pusd">💵 Papu-Dólares (P-USD)</option>
+              <option value="rank">🏅 Regalar un Rango</option>
+            </select>
+          </div>
           <div class="form-group">
             <label style="font-size:12px;color:var(--text-muted);">Destinatario:</label>
             <select class="form-control" id="gift-recipient">
               <option value="">Selecciona un usuario...</option>
             </select>
           </div>
-          <div class="form-group">
-            <label style="font-size:12px;color:var(--text-muted);">Cantidad PPC:</label>
-            <input type="number" class="form-control" id="gift-amount" placeholder="Ej: 1000">
+          <div class="form-group" id="gift-amount-group">
+            <label id="gift-amount-label" style="font-size:12px;color:var(--text-muted);">Cantidad PPC:</label>
+            <input type="number" class="form-control" id="gift-amount" step="any" placeholder="Ej: 1000">
+          </div>
+          <div class="form-group" id="gift-rank-group" style="display:none;">
+            <label style="font-size:12px;color:var(--text-muted);">Elige el rango a regalar:</label>
+            <select class="form-control" id="gift-rank-select"></select>
           </div>
           <div class="form-group">
-            <label style="font-size:12px;color:var(--text-muted);">Mensaje (opcional):</label>
-            <textarea class="form-control" id="gift-message" rows="2" placeholder="Feliz cumpleaños..."></textarea>
+            <label style="font-size:12px;color:var(--text-muted);">Dedicatoria / Mensaje (opcional):</label>
+            <textarea class="form-control" id="gift-message" rows="2" placeholder="Feliz cumpleaños o disfruta tu regalo..."></textarea>
           </div>
           <button class="btn btn-primary btn-full" onclick="sendGiftFromUI()">
             <i class="fa-solid fa-paper-plane"></i> Enviar Regalo
@@ -2118,7 +2140,7 @@ window.resolveAvatar = function(av) {
 <script src="js/social/chat.js?v=24"></script>
   <script src="js/social/board.js?v=20"></script>
   <script src="js/social/comments.js?v=26"></script>
-  <script src="js/social/social.js?v=26"></script>
+  <script src="js/social/social.js?v=27"></script>
   <script src="js/social/logros.js?v=18"></script>
   <script src="js/fandoms/ben10.js?v=22"></script>
   <script src="js/fandoms/mha.js?v=22"></script>
@@ -2133,14 +2155,14 @@ window.resolveAvatar = function(av) {
   <script src="js/fandoms/bocchi.js?v=20"></script>
   <script src="js/fandoms/vocaloid.js?v=20"></script>
   <script src="js/fandoms/nanatsu.js?v=22"></script>
-  <script src="js/social/flores.js?v=24"></script>
+  <script src="js/social/flores.js?v=25"></script>
   <script src="js/core/exchange.js?v=23"></script>
-  <script src="js/social/birthdays.js?v=18"></script>
-  <script src="js/core/economy.js?v=19"></script>
-  <script src="js/social/extras.js?v=23"></script>
+  <script src="js/social/birthdays.js?v=19"></script>
+  <script src="js/core/economy.js?v=20"></script>
+  <script src="js/social/extras.js?v=24"></script>
   <script src="js/social/minigames.js?v=20"></script>
 <script src="js/social/media-player.js?v=23"></script>
-<script src="js/core/app.js?v=28"></script>
+<script src="js/core/app.js?v=29"></script>
 
 <!-- ════════════════════════════════════════════════════════════
      INLINE HELPERS (small things that need DOM)

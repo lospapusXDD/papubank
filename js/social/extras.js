@@ -22,7 +22,8 @@ const SECRET_ACHIEVEMENTS = [
     { id: 'secret_lv50',         icon: 'fa-solid fa-crown',              name: 'Leyenda del Clan',     desc: 'Alcanza el nivel 50',                               reward: 100000,   secret: true },
     { id: 'secret_vault',        icon: 'fa-solid fa-landmark-dome',      name: 'Tesoro del Olvido',    desc: 'Guarda 100,000,000 PPC en tu bóveda',               reward: 200000,   secret: true },
     { id: 'secret_karma',        icon: 'fa-solid fa-heart-circle-check', name: 'Alma Pura',            desc: 'Recibe 1,000 karmas',                               reward: 50000,    secret: true },
-    { id: 'secret_kyc3',         icon: 'fa-solid fa-id-card',            name: 'Identidad Real',       desc: 'Completa la verificación KYC nivel 3',              reward: 25000,    secret: true }
+    { id: 'secret_kyc3',         icon: 'fa-solid fa-id-card',            name: 'Identidad Real',       desc: 'Completa la verificación KYC nivel 3',              reward: 25000,    secret: true },
+    { id: 'gift_giver',          icon: 'fa-solid fa-gift',               name: 'Generoso del Clan',    desc: 'Envía un regalo (PPC, P-USD o Rango) a otro miembro', reward: 15000,    secret: true }
 ];
 
 /* ─────────── TEMAS PERSONALIZABLES ─────────── */
@@ -592,4 +593,21 @@ async function loadSecretsPage() {
     });
     html += '</div>';
     container.innerHTML = html;
+}
+
+async function _grantSecretAchievement(achId) {
+    if (!currentUser || !window._db) return;
+    const ach = SECRET_ACHIEVEMENTS.find(a => a.id === achId);
+    if (!ach) return;
+    const current = Array.isArray(currentUser.secretAchievements) ? currentUser.secretAchievements : [];
+    if (current.includes(achId)) return;
+    const updated = [...new Set([...current, achId])];
+    currentUser.secretAchievements = updated;
+    try {
+        await window._fbUpdateDoc(window._fbDoc(window._db, 'users', currentUser.nick), { secret_achievements: updated });
+        if (ach.reward > 0) {
+            await window._fbUpdateDoc(window._fbDoc(window._db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(ach.reward) });
+        }
+        showToast && showToast(`🏆 ¡Logro Secreto: ${ach.name}! +${ach.reward.toLocaleString()} PPC`, '#ffd700');
+    } catch (e) {}
 }

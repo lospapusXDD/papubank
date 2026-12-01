@@ -330,6 +330,80 @@ let _papubotBusy = false;
 let _papubotLoaded = false;
 const PAPUBOT_MAX_HISTORY = 50;    // Max mensajes guardados por usuario
 const PAPUBOT_CONTEXT_WINDOW = 14; // Últimos N mensajes enviados a la IA
+let _papubotLiveCache = { ts: 0, text: '' };
+
+function getPapuBotMode() {
+    const nick = currentUser ? currentUser.nick : 'guest';
+    return localStorage.getItem('papubot_mode_' + nick) || 'normal';
+}
+
+function setPapuBotMode(mode) {
+    const nick = currentUser ? currentUser.nick : 'guest';
+    localStorage.setItem('papubot_mode_' + nick, mode);
+    const sel = document.getElementById('papubot-mode-select');
+    if (sel) sel.value = mode;
+    const labels = { normal: '😎 Pana Normal', advisor: '💼 Asesor Financiero', otaku: '🎌 Modo Otaku / Meme' };
+    showToast && showToast('Personalidad cambiada a: ' + (labels[mode] || mode), '#00d4ff');
+}
+
+function _getAffordableRankRecommendations(ppcBal, pusdBal, ownedSet) {
+    const sources = [
+        { name: 'JJK', page: 'jjk', arr: typeof JJK_RANKS !== 'undefined' ? JJK_RANKS : [] },
+        { name: 'Ben 10', page: 'ben10', arr: typeof BEN10_RANKS !== 'undefined' ? BEN10_RANKS : [] },
+        { name: 'MHA', page: 'mha', arr: typeof MHA_RANKS !== 'undefined' ? MHA_RANKS : [] },
+        { name: 'Godzilla', page: 'godzilla', arr: typeof GODZILLA_RANKS !== 'undefined' ? GODZILLA_RANKS : [] },
+        { name: 'Nanatsu', page: 'nanatsu', arr: typeof NANATSU_RANKS !== 'undefined' ? NANATSU_RANKS : [] },
+        { name: 'Chainsaw Man', page: 'chainsaw', arr: typeof CHAINSAW_RANKS !== 'undefined' ? CHAINSAW_RANKS : [] },
+        { name: 'Berserk', page: 'berserk', arr: typeof BERSERK_RANKS !== 'undefined' ? BERSERK_RANKS : [] },
+        { name: 'Re:Zero', page: 'rezero', arr: typeof REZERO_RANKS !== 'undefined' ? REZERO_RANKS : [] },
+        { name: 'Rimuru', page: 'rimuru', arr: typeof RIMURU_RANKS !== 'undefined' ? RIMURU_RANKS : [] },
+        { name: 'Vocaloid', page: 'vocaloid', arr: typeof VOCALOID_RANKS !== 'undefined' ? VOCALOID_RANKS : [] },
+        { name: 'Mushoku', page: 'mushoku', arr: typeof MUSHOKU_RANKS !== 'undefined' ? MUSHOKU_RANKS : [] },
+        { name: 'Bocchi', page: 'bocchi', arr: typeof BOCCHI_RANKS !== 'undefined' ? BOCCHI_RANKS : [] },
+        { name: 'Death Note', page: 'deathnote', arr: typeof DEATHNOTE_RANKS !== 'undefined' ? DEATHNOTE_RANKS : [] },
+        { name: 'Elfen Lied', page: 'elfen', arr: typeof ELFEN_RANKS !== 'undefined' ? ELFEN_RANKS : [] }
+    ];
+    const recs = [];
+    for (const s of sources) {
+        if (!Array.isArray(s.arr)) continue;
+        for (const r of s.arr) {
+            if (!r || !r.key || ownedSet.has(r.key)) continue;
+            const p = Number(r.price) || 0;
+            const u = Number(r.price_usd) || 0;
+            const needsBoth = (r.gradeTier >= 3) || (s.name === 'Ben 10' || s.name === 'Godzilla' || s.name === 'MHA' || s.name === 'Nanatsu' ? (u > 0 && p > 0 && r.requireBoth) : false);
+            const canBuy = needsBoth ? (ppcBal >= p && pusdBal >= u) : (ppcBal >= p || (u > 0 && pusdBal >= u));
+            if (canBuy) {
+                recs.push({ fandom: s.name, label: r.label, mult: r.mult || 1, price: p, price_usd: u });
+            }
+        }
+    }
+    recs.sort((a, b) => b.mult - a.mult);
+    if (!recs.length) return 'Ya tienes todos los rangos disponibles para tu saldo actual.';
+    return recs.slice(0, 6).map(r => `${r.fandom}: ${r.label} (x${r.mult}, ${r.price.toLocaleString()} PPC / $${r.price_usd} P-USD)`).join(' | ');
+}
+
+async function _getPapuBotLiveContext() {
+    if (_papubotLiveCache.text && Date.now() - _papubotLiveCache.ts < 30000) {
+        return _papubotLiveCache.text;
+    }
+    let topText = 'No disponible';
+    try {
+        if (window._db) {
+            const accSnap = await window._fbGetDocs(window._fbCollection(window._db, 'bank_accounts'));
+            const list = [];
+            accSnap.forEach(d => {
+                const data = d.data();
+                list.push({ nick: d.id, bal: parseFloat(data.balance) || 0 });
+            });
+            list.sort((a, b) => b.bal - a.bal);
+            const myPos = currentUser ? (list.findIndex(x => x.nick === currentUser.nick) + 1) : 0;
+            const top5 = list.slice(0, 5).map((x, i) => `#${i + 1} ${x.nick} (${x.bal.toLocaleString('es')} PPC)`).join(', ');
+            topText = `${top5}${myPos > 0 ? ` | Tu puesto en el ranking de saldo: #${myPos} de ${list.length}` : ''}`;
+        }
+    } catch (e) {}
+    _papubotLiveCache = { ts: Date.now(), text: topText };
+    return topText;
+}
 
 const PAPUBOT_ANSWERS = [
     { keys: ['saldo', 'cuanto tengo', 'dinero', 'tengo de saldo', 'mi saldo'], answer: '💸 Tu saldo aparece en el <b>Dashboard</b> y en <b>Mi Perfil</b>. Puedes depositarlo desde la página de <b>Transferir</b> o pedirlo a los admins.' },
@@ -347,32 +421,48 @@ const PAPUBOT_ANSWERS = [
 ];
 const PAPUBOT_FALLBACK = '🤖 No pude conectar con la IA ahora mismo papu. Intenta de nuevo en unos segundos.';
 
-function _buildPapuBotSystemPrompt() {
+function _buildPapuBotSystemPrompt(liveTop) {
     const nick = currentUser ? currentUser.nick : 'invitado';
-    const ppc = (typeof bankAccount !== 'undefined' && bankAccount && bankAccount.balance != null) ? Number(bankAccount.balance).toLocaleString('es') : '0';
-    const pusd = (currentUser && currentUser.pusdBalance != null) ? parseFloat(currentUser.pusdBalance || 0).toFixed(2) : '0.00';
+    const ppcNum = (typeof bankAccount !== 'undefined' && bankAccount && bankAccount.balance != null) ? Number(bankAccount.balance) : 0;
+    const ppc = ppcNum.toLocaleString('es');
+    const pusdNum = (currentUser && currentUser.pusdBalance != null) ? parseFloat(currentUser.pusdBalance || 0) : 0;
+    const pusd = pusdNum.toFixed(2);
     const mult = (typeof getRankMultiplier === 'function' && currentUser) ? getRankMultiplier(currentUser).toFixed(2) : '1.00';
     const rank = (currentUser && currentUser.rank) ? currentUser.rank : 'user';
     const twofa = (currentUser && currentUser.twofa_enabled) ? 'Activado' : 'Desactivado';
     const pareja = (currentUser && currentUser.parejaWith) ? currentUser.parejaWith : 'Ninguna';
-    const boughtRanks = (currentUser && currentUser.boughtRanks) ? currentUser.boughtRanks.join(', ') : 'ninguno';
+    const boughtArr = (currentUser && currentUser.boughtRanks) ? currentUser.boughtRanks : [];
+    const boughtRanks = boughtArr.length ? `${boughtArr.length} rangos (${boughtArr.slice(-15).join(', ')})` : 'ninguno';
     const jjk = (currentUser && currentUser.jjkRank) ? currentUser.jjkRank : 'ninguno';
     const loginStreak = (currentUser && currentUser.loginStreak) ? currentUser.loginStreak : 0;
-    return `Eres PapuBot, la IA oficial, experta y amigable de PapusBank (el banco virtual del Clan Los Papus).
-Responde siempre en español, de forma clara, útil, precisa y con buen humor ("papu" de vez en cuando, sin exagerar). No inventes funciones que no existen.
-IMPORTANTE: Esta es una conversación continua. El usuario puede referirse a cosas que dijo antes. Recuerda el contexto de los mensajes anteriores para dar respuestas coherentes y seguir el hilo.
+    const txCount = (typeof bankAccount !== 'undefined' && bankAccount) ? (parseInt(bankAccount.txCount ?? bankAccount.tx_count) || 0) : 0;
+    const loanAmt = (typeof bankAccount !== 'undefined' && bankAccount) ? (parseFloat(bankAccount.loanAmount ?? bankAccount.loan_amount) || 0) : 0;
+    const logrosCount = (currentUser && Array.isArray(currentUser.logros)) ? currentUser.logros.length : 0;
+    const recs = _getAffordableRankRecommendations(ppcNum, pusdNum, new Set(boughtArr));
 
-Datos actuales del usuario con el que hablas:
-- Nick: ${nick}
-- Rol/Rango principal: ${rank}
-- Saldo PPC: ${ppc} PPC
-- Saldo P-USD: $${pusd} P-USD
+    const mode = getPapuBotMode();
+    const modeInstr = mode === 'advisor'
+        ? 'PERSONALIDAD: Asesor Financiero profesional, directo, enfocado en rentabilidad, intereses, Exchange, bóvedas e inversiones.'
+        : mode === 'otaku'
+            ? 'PERSONALIDAD: Modo Otaku/Meme súper carismático, haz referencias divertidas a JJK, Chainsaw Man, Ben 10, Bocchi, Godzilla y animes del banco.'
+            : 'PERSONALIDAD: Amigable, claro, útil y con buen humor ("papu" de vez en cuando, sin exagerar).';
+
+    return `Eres PapuBot IA 2.0, el asistente oficial de PapusBank (el banco virtual del Clan Los Papus).
+Responde siempre en español, de forma clara, precisa y sin inventar funciones que no existen.
+${modeInstr}
+IMPORTANTE: Esta es una conversación continua. Recuerda el contexto de los mensajes anteriores para dar respuestas coherentes.
+Si recomiendas ir a una sección del banco, puedes incluir un botón clickeable con la sintaxis exacta: [[ir:ID_PAGINA|Texto del botón]]. IDs válidos: dashboard, transfer, history, loans, vaults, investments, rewards, exchange, premium-store, market, gifts, birthdays, profile, ranks, jjk, nanatsu, frieren, ben10, mha, godzilla, chainsaw, mushoku, deathnote, berserk, elfen, rezero, rimuru, bocchi, vocaloid, logros, chat, messages, board, polls, ranking, pareja, verify.
+
+Datos EN VIVO del usuario con el que hablas:
+- Nick: ${nick} | Rol: ${rank} | Nivel: ${(currentUser && currentUser.level) || 1}
+- Saldo PPC: ${ppc} PPC | Saldo P-USD: $${pusd} P-USD
 - Multiplicador total actual: x${mult}
-- Rangos comprados: ${boughtRanks}
-- Rango JJK: ${jjk}
-- Racha de login: ${loginStreak} días
-- 2FA (Google Authenticator): ${twofa}
-- Pareja (Nobleza de las Flores): ${pareja}
+- Transacciones hechas: ${txCount} | Deuda/Préstamo activo: ${loanAmt.toLocaleString('es')} PPC
+- Logros desbloqueados: ${logrosCount} | Racha de login: ${loginStreak} días
+- Rangos comprados: ${boughtRanks} (Rango JJK: ${jjk})
+- 2FA (Google Authenticator): ${twofa} | Pareja: ${pareja}
+- Ranking Top del Clan (en vivo): ${liveTop || 'No disponible'}
+- Rangos recomendados que SÍ puede comprar ahora mismo: ${recs}
 
 Guía completa de PapusBank para responder cualquier duda:
 1. MONEDAS Y EXCHANGE:
@@ -419,6 +509,9 @@ function _formatBotMarkdown(text) {
     return escHTML(text)
         .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
         .replace(/`([^`]+)`/g, '<code style="background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:4px;">$1</code>')
+        .replace(/\[\[ir:([a-z0-9-]+)\|([^\]]+)\]\]/gi, (_, page, label) =>
+            `<button type="button" class="btn btn-primary" style="font-size:10px;padding:3px 9px;margin:4px 4px 0 0;border-radius:12px;" onclick="showPage('${page}')"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${label}</button>`
+        )
         .replace(/\n/g, '<br>');
 }
 
@@ -454,8 +547,9 @@ async function _loadPapuBotHistory() {
 }
 
 async function _callGroqPapuBot(userMsg) {
+    const liveTop = await _getPapuBotLiveContext();
     const messages = [
-        { role: 'system', content: _buildPapuBotSystemPrompt() },
+        { role: 'system', content: _buildPapuBotSystemPrompt(liveTop) },
         ..._papubotHistory.slice(-PAPUBOT_CONTEXT_WINDOW),
         { role: 'user', content: userMsg }
     ];
@@ -549,9 +643,25 @@ async function clearPapuBotChat() {
     showToast('Conversación borrada ✓', '#00ffaa');
 }
 
+function exportPapuBotChat() {
+    if (!_papubotHistory.length) { showToast && showToast('No hay mensajes para exportar', '#ffaa00'); return; }
+    const text = _papubotHistory.map(m => `[${m.role === 'user' ? (currentUser ? currentUser.nick : 'Tú') : 'PapuBot'}]: ${m.content}`).join('\n\n');
+    navigator.clipboard?.writeText(text).then(() => {
+        showToast && showToast('Conversación copiada al portapapeles 📋', '#00ffaa');
+    }).catch(() => {
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `papubot-${currentUser ? currentUser.nick : 'chat'}.txt`;
+        a.click();
+    });
+}
+
 async function loadPapuBot() {
     const container = document.getElementById('papubot-content');
     if (!container) return;
+    const modeSel = document.getElementById('papubot-mode-select');
+    if (modeSel) modeSel.value = getPapuBotMode();
     container.innerHTML = '';
 
     // Cargar historial guardado del usuario

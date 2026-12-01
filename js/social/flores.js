@@ -157,28 +157,48 @@ async function loadAndRenderIncomingRequests() {
 function renderFloresPartner(container, partner, days, rank, nextRank, startDate) {
     const progress = nextRank ? ((days - rank.days) / (nextRank.days - rank.days)) * 100 : 100;
     const isAdmin = ['owner','admin'].includes(getRankKey(currentUser));
+    const myAvatar = typeof resolveAvatar === 'function' ? resolveAvatar(currentUser.avatar) : 'assets/avatars/avt_gojo.jpg';
 
     container.innerHTML = `
-        <div class="glass-card text-center" style="max-width:600px;margin:0 auto 20px auto;border-color:${rank.color};">
-            <div style="font-size:48px;margin-bottom:12px;">${rank.icon.includes('heart') ? '❤️' : rank.icon.includes('ring') ? '💍' : rank.icon.includes('gem') ? '💎' : '🌸'}</div>
-            <h2 style="font-family:'Orbitron',sans-serif;color:${rank.color};margin-bottom:5px;">${rank.label}</h2>
-            <p style="font-size:14px;color:var(--gold);font-weight:bold;">${partner}</p>
-            <p style="font-size:11px;color:var(--text-muted);margin-top:8px;">
-                <i class="fa-solid fa-calendar"></i> Desde ${formatFloresDate(startDate)} • <strong>${days} días</strong>
+        <div class="glass-card text-center" style="max-width:720px;margin:0 auto 20px auto;border-color:${rank.color};background:linear-gradient(135deg, ${rank.color}16, rgba(236,72,153,0.08), rgba(0,0,0,0));box-shadow:0 0 28px ${rank.color}25;position:relative;overflow:hidden;">
+            <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:${rank.color};font-family:'Orbitron',sans-serif;margin-bottom:10px;">
+                <i class="${rank.icon}"></i> Certificado de Pareja • ${rank.label}
+            </div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:18px;margin:10px 0 14px;">
+                <div style="text-align:center;">
+                    <img src="${esc(myAvatar)}" style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid ${rank.color};box-shadow:0 0 14px ${rank.color}55;">
+                    <div style="font-size:12px;font-weight:700;color:var(--text-main);margin-top:5px;">${esc(currentUser.nick)}</div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                    <div style="font-size:30px;animation:pulse 1.8s infinite;">${rank.icon.includes('heart') ? '❤️' : rank.icon.includes('ring') ? '💍' : rank.icon.includes('gem') ? '💎' : '🌸'}</div>
+                    <span style="font-size:10px;font-family:'Orbitron',sans-serif;color:var(--gold);font-weight:700;">${days} días</span>
+                </div>
+                <div style="text-align:center;">
+                    <img id="flores-partner-avatar" src="assets/avatars/avt_gojo.jpg" style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid ${rank.color};box-shadow:0 0 14px ${rank.color}55;">
+                    <div style="font-size:12px;font-weight:700;color:var(--gold);margin-top:5px;">${esc(partner)}</div>
+                </div>
+            </div>
+            <div id="flores-couple-motto" style="font-size:11px;font-style:italic;color:var(--text-muted);margin:6px auto 10px;max-width:460px;">"Juntos en las buenas y en los rangos 💕"</div>
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="floresEditMotto('${esc(partner)}')"><i class="fa-solid fa-pen-fancy"></i> Dedicatoria</button>
+                <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="floresSetCoupleSong('${esc(partner)}')"><i class="fa-solid fa-music"></i> Canción de Pareja</button>
+                <button class="btn btn-primary" style="font-size:10px;padding:4px 10px;" onclick="openGiftForUser && openGiftForUser('${esc(partner)}','Para mi persona favorita 💕')"><i class="fa-solid fa-gift"></i> Regalar P-USD / Rango</button>
+                ${isAdmin ? `<button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="showEditFloresDateModal('${esc(partner)}')"><i class="fa-solid fa-calendar"></i> Fecha</button>` : ''}
+            </div>
+            <p style="font-size:10px;color:var(--text-muted);">
+                <i class="fa-solid fa-calendar"></i> Juntos desde ${formatFloresDate(startDate)} • <span style="color:var(--secondary);">+${rank.bonus} PPC diarios</span>
             </p>
-            ${isAdmin ? `<button class="btn btn-secondary" style="font-size:9px;padding:4px 10px;margin-top:8px;" onclick="showEditFloresDateModal('${partner}')"><i class="fa-solid fa-pen"></i> Editar Fecha</button>` : ''}
             ${nextRank ? `
-                <div style="margin-top:15px;">
+                <div style="margin-top:12px;">
                     <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-bottom:5px;">
                         <span>${rank.label}</span>
                         <span>${nextRank.label} (${nextRank.days - days} días restantes)</span>
                     </div>
                     <div style="background:rgba(255,255,255,0.1);border-radius:10px;height:8px;overflow:hidden;">
-                        <div style="background:${rank.color};height:100%;width:${Math.min(progress, 100)}%;border-radius:10px;transition:width 0.5s;"></div>
+                        <div style="background:linear-gradient(90deg, ${rank.color}, #f472b6);height:100%;width:${Math.min(progress, 100)}%;border-radius:10px;transition:width 0.5s;"></div>
                     </div>
                 </div>
             ` : '<p style="margin-top:10px;color:var(--gold);font-size:12px;">✨ ¡Nivel Máximo Alcanzado! ✨</p>'}
-            <p style="margin-top:12px;font-size:11px;color:var(--secondary);">+${rank.bonus} PPC diarios de bonus</p>
         </div>
 
         <div id="flores-birthday-info" style="max-width:800px;margin:0 auto 15px auto;"></div>
@@ -239,6 +259,13 @@ function renderFloresPartner(container, partner, days, rank, nextRank, startDate
             <div id="flores-letters-list"></div>
         </div>
 
+        <div class="glass-card" style="max-width:800px;margin:20px auto 0 auto;">
+            <h3 style="font-family:'Orbitron',sans-serif;color:var(--gold);margin-bottom:12px;">
+                <i class="fa-solid fa-trophy"></i> Ranking de Parejas del Clan
+            </h3>
+            <div id="flores-couples-ranking"><div class="text-center" style="font-size:11px;color:var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Cargando ranking...</div></div>
+        </div>
+
         <div style="max-width:800px;margin:20px auto 0 auto;text-align:center;">
             <button class="btn btn-danger" onclick="floresDivorce()">
                 <i class="fa-solid fa-heart-broken"></i> Divorcio
@@ -253,6 +280,77 @@ function renderFloresPartner(container, partner, days, rank, nextRank, startDate
     loadFloresPartnerBirthday(partner);
     loadFloresPendingWithdrawals(partner);
     loadFloresChat(partner);
+    loadFloresPartnerCardExtras(partner);
+    loadFloresCouplesRanking();
+}
+
+async function loadFloresPartnerCardExtras(partner) {
+    try {
+        const pSnap = await window._fbGetDoc(window._fbDoc(window._db, 'users', partner));
+        if (pSnap.exists()) {
+            const pData = pSnap.data();
+            const img = document.getElementById('flores-partner-avatar');
+            if (img && typeof resolveAvatar === 'function') img.src = resolveAvatar(pData.avatar);
+        }
+        const pairId = [currentUser.nick, partner].sort().join('_');
+        const mSnap = await window._fbGetDoc(window._fbDoc(window._db, 'flores_vaults', pairId));
+        if (mSnap.exists() && mSnap.data().motto) {
+            const el = document.getElementById('flores-couple-motto');
+            if (el) el.textContent = '"' + mSnap.data().motto + '"';
+        }
+    } catch (e) {}
+}
+
+async function floresEditMotto(partner) {
+    const newMotto = await showInputModal('Dedicatoria de Pareja', 'Escribe una frase bonita para su tarjeta:', 'text');
+    if (!newMotto || !newMotto.trim()) return;
+    const motto = newMotto.trim().slice(0, 100);
+    try {
+        const pairId = [currentUser.nick, partner].sort().join('_');
+        await window._fbUpdateDoc(window._fbDoc(window._db, 'flores_vaults', pairId), { motto });
+        const el = document.getElementById('flores-couple-motto');
+        if (el) el.textContent = '"' + motto + '"';
+        showToast('Dedicatoria actualizada 💕', '#f472b6');
+    } catch (e) {
+        showToast('Error: ' + e.message, '#ff4466');
+    }
+}
+
+async function loadFloresCouplesRanking() {
+    const el = document.getElementById('flores-couples-ranking');
+    if (!el || !window._db) return;
+    try {
+        const snap = await getCachedUsers();
+        const seen = new Set();
+        const couples = [];
+        snap.forEach(doc => {
+            const u = doc.data();
+            const nick = u.nick || doc.id;
+            const partner = u.pareja_with || u.parejaWith;
+            const start = u.pareja_start_date || u.parejaStartDate;
+            if (!partner) return;
+            const pairId = [nick, partner].sort().join('_');
+            if (seen.has(pairId)) return;
+            seen.add(pairId);
+            const days = getFloresDays(start);
+            const rank = getFloresRank(days);
+            couples.push({ pair: [nick, partner].sort(), days, rank });
+        });
+        couples.sort((a, b) => b.days - a.days);
+        if (!couples.length) {
+            el.innerHTML = '<div class="empty-msg" style="font-size:11px;">Aún no hay parejas registradas en el clan.</div>';
+            return;
+        }
+        el.innerHTML = couples.slice(0, 10).map((c, idx) => {
+            const medal = idx === 0 ? '👑' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+            return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);margin-bottom:6px;font-size:12px;">
+                <div><span style="margin-right:8px;">${medal}</span><strong style="color:${c.rank.color};">${esc(c.pair[0])} 💕 ${esc(c.pair[1])}</strong> <span style="font-size:10px;color:var(--text-muted);">(${c.rank.label})</span></div>
+                <span style="font-family:'Orbitron',sans-serif;font-size:11px;color:var(--gold);">${c.days} días</span>
+            </div>`;
+        }).join('');
+    } catch (e) {
+        el.innerHTML = '<div class="empty-msg" style="font-size:11px;">No se pudo cargar el ranking.</div>';
+    }
 }
 
 /* ─────────── REQUEST SYSTEM ─────────── */

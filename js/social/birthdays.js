@@ -216,3 +216,39 @@ async function checkBirthdayBonus() {
         console.error('Birthday bonus error:', e);
     }
 }
+
+async function renderDashboardBirthdayBanner() {
+    const el = document.getElementById('dash-birthday-banner');
+    if (!el || !window._db) return;
+    try {
+        const usersSnap = await getCachedUsers();
+        const today = new Date();
+        const todayStr = `${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        const list = [];
+        usersSnap.forEach(doc => {
+            const u = doc.data();
+            if (!u.birthday) return;
+            const d = new Date(u.birthday);
+            const mod = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            if (mod === todayStr) list.push(u.nick || doc.id);
+        });
+        if (!list.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+        el.style.display = 'block';
+        el.innerHTML = `
+            <div class="glass-card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 16px;border-color:rgba(236,72,153,0.45);background:linear-gradient(135deg,rgba(236,72,153,0.14),rgba(168,85,247,0.08));">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="font-size:22px;">🎂</span>
+                    <div>
+                        <div style="font-size:12px;font-weight:700;color:#f472b6;">¡Hoy cumple años ${list.map(n => esc(n)).join(', ')}!</div>
+                        <div style="font-size:10px;color:var(--text-muted);">Mándales un regalo de PPC, P-USD o un rango con dedicatoria.</div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    ${list.filter(n => !currentUser || n !== currentUser.nick).map(n =>
+                        `<button class="btn btn-primary" style="font-size:10px;padding:5px 12px;" onclick="openGiftForUser('${esc(n)}','¡Feliz cumpleaños ${esc(n)}! 🎂🎁')"><i class="fa-solid fa-gift"></i> Regalar a ${esc(n)}</button>`
+                    ).join('')}
+                </div>
+            </div>
+        `;
+    } catch (e) {}
+}

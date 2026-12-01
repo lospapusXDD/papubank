@@ -703,6 +703,7 @@ function updateBalanceDisplays() {
 async function loadDashboard() {
     if (!currentUser || !bankAccount) return;
     try { bankAccount = await apiFetch('GET', '/bank/' + currentUser.nick); } catch(e) {}
+    if (typeof renderDashboardBirthdayBanner === 'function') renderDashboardBirthdayBanner();
     const bal = bankAccount.balance || 0;
     const tier = getBankTier(bal);
 

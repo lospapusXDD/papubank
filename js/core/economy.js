@@ -443,8 +443,72 @@ function loadStocksPage() {
     if (container) renderStockMarket(container);
 }
 
+function _getGiftableRanks() {
+    const groups = [
+        { name: 'JJK', arr: typeof JJK_RANKS !== 'undefined' ? JJK_RANKS : [] },
+        { name: 'Ben 10', arr: typeof BEN10_RANKS !== 'undefined' ? BEN10_RANKS : [] },
+        { name: 'MHA', arr: typeof MHA_RANKS !== 'undefined' ? MHA_RANKS : [] },
+        { name: 'Godzilla', arr: typeof GODZILLA_RANKS !== 'undefined' ? GODZILLA_RANKS : [] },
+        { name: 'Nanatsu', arr: typeof NANATSU_RANKS !== 'undefined' ? NANATSU_RANKS : [] },
+        { name: 'Chainsaw Man', arr: typeof CHAINSAW_RANKS !== 'undefined' ? CHAINSAW_RANKS : [] },
+        { name: 'Berserk', arr: typeof BERSERK_RANKS !== 'undefined' ? BERSERK_RANKS : [] },
+        { name: 'Re:Zero', arr: typeof REZERO_RANKS !== 'undefined' ? REZERO_RANKS : [] },
+        { name: 'Rimuru', arr: typeof RIMURU_RANKS !== 'undefined' ? RIMURU_RANKS : [] },
+        { name: 'Vocaloid', arr: typeof VOCALOID_RANKS !== 'undefined' ? VOCALOID_RANKS : [] },
+        { name: 'Mushoku', arr: typeof MUSHOKU_RANKS !== 'undefined' ? MUSHOKU_RANKS : [] },
+        { name: 'Bocchi', arr: typeof BOCCHI_RANKS !== 'undefined' ? BOCCHI_RANKS : [] },
+        { name: 'Death Note', arr: typeof DEATHNOTE_RANKS !== 'undefined' ? DEATHNOTE_RANKS : [] },
+        { name: 'Elfen Lied', arr: typeof ELFEN_RANKS !== 'undefined' ? ELFEN_RANKS : [] }
+    ];
+    const all = [];
+    for (const g of groups) {
+        if (!Array.isArray(g.arr)) continue;
+        for (const r of g.arr) {
+            if (r && r.key && (Number(r.price) > 0 || Number(r.price_usd) > 0)) {
+                all.push({ fandom: g.name, key: r.key, label: r.label, price: Number(r.price) || 0, price_usd: Number(r.price_usd) || 0, needsBoth: r.gradeTier >= 3 });
+            }
+        }
+    }
+    return all;
+}
+
+function toggleGiftTypeUI() {
+    const type = document.getElementById('gift-type')?.value || 'ppc';
+    const amtGroup = document.getElementById('gift-amount-group');
+    const rankGroup = document.getElementById('gift-rank-group');
+    const amtLabel = document.getElementById('gift-amount-label');
+    const amtInput = document.getElementById('gift-amount');
+    if (type === 'rank') {
+        if (amtGroup) amtGroup.style.display = 'none';
+        if (rankGroup) rankGroup.style.display = 'block';
+    } else {
+        if (amtGroup) amtGroup.style.display = 'block';
+        if (rankGroup) rankGroup.style.display = 'none';
+        if (amtLabel) amtLabel.textContent = type === 'pusd' ? 'Cantidad P-USD ($):' : 'Cantidad PPC:';
+        if (amtInput) amtInput.placeholder = type === 'pusd' ? 'Ej: 50' : 'Ej: 1000';
+    }
+}
+
 function loadGiftsPage() {
     loadGiftRecipients();
+    const rankSel = document.getElementById('gift-rank-select');
+    if (rankSel) {
+        const list = _getGiftableRanks();
+        rankSel.innerHTML = list.map(r =>
+            `<option value="${esc(r.key)}">[${esc(r.fandom)}] ${esc(r.label)} — ${r.price.toLocaleString()} PPC${r.price_usd ? ` / $${r.price_usd} P-USD` : ''}</option>`
+        ).join('');
+    }
+    toggleGiftTypeUI();
+}
+
+function openGiftForUser(nick, defaultMsg) {
+    if (typeof showPage === 'function') showPage('gifts');
+    setTimeout(() => {
+        const sel = document.getElementById('gift-recipient');
+        if (sel && nick) sel.value = nick;
+        const msg = document.getElementById('gift-message');
+        if (msg && defaultMsg) msg.value = defaultMsg;
+    }, 250);
 }
 
 async function loadGiftRecipients() {
@@ -453,6 +517,7 @@ async function loadGiftRecipients() {
     
     try {
         const snap = await getCachedUsers();
+        const prev = select.value;
         const options = ['<option value="">Selecciona un usuario...</option>'];
         snap.forEach(doc => {
             const nick = doc.id;
@@ -461,17 +526,128 @@ async function loadGiftRecipients() {
             }
         });
         select.innerHTML = options.join('');
+        if (prev) select.value = prev;
     } catch(e) {
         console.error('Error loading users:', e);
     }
 }
 
+async function sendGiftPUSD(toUser, amount, message) {
+    if (!currentUser || !window._db) return false;
+    const myPusd = parseFloat(currentUser.pusdBalance) || 0;
+    if (myPusd < amount) { showToast('No tienes suficiente P-USD', '#ff4466'); return false; }
+    try {
+        await window._fbUpdateDoc(window._fbDoc(window._db, 'users', currentUser.nick), { pusd_balance: window._fbIncrement(-amount) });
+        await window._fbUpdateDoc(window._fbDoc(window._db, 'users', toUser), { pusd_balance: window._fbIncrement(amount) });
+        currentUser.pusdBalance = parseFloat((myPusd - amount).toFixed(4));
+        await addTx({ type: 'Regalo P-USD', from: currentUser.nick, to: toUser, amount, note: message || `Regalo de $${amount} P-USD` });
+        await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
+            from: currentUser.nick, to: toUser,
+            text: `🎁 ¡${currentUser.nick} te regaló $${amount} P-USD!${message ? ' "' + message + '"' : ''}`,
+            read: false, timestamp: window._fbServerTimestamp()
+        });
+        if (typeof _grantSecretAchievement === 'function') _grantSecretAchievement('gift_giver');
+        return true;
+    } catch (e) {
+        showToast('Error: ' + e.message, '#ff4466');
+        return false;
+    }
+}
+
+async function sendGiftRank(toUser, rankKey, message) {
+    if (!currentUser || !window._db || !bankAccount) return false;
+    const rank = _getGiftableRanks().find(r => r.key === rankKey);
+    if (!rank) { showToast('Rango no encontrado', '#ff4466'); return false; }
+
+    try {
+        const targetSnap = await window._fbGetDoc(window._fbDoc(window._db, 'users', toUser));
+        const targetData = targetSnap.exists() ? targetSnap.data() : {};
+        const targetOwned = targetData.bought_ranks || targetData.boughtRanks || [];
+        if (targetOwned.includes(rankKey)) {
+            showToast(`${toUser} ya tiene ese rango`, '#ffaa00');
+            return false;
+        }
+
+        const ppcBal = bankAccount.balance || 0;
+        const pusdBal = parseFloat(currentUser.pusdBalance) || 0;
+        let payMode = 'ppc';
+        if (rank.needsBoth) {
+            if (ppcBal < rank.price || pusdBal < rank.price_usd) { showToast('Saldo insuficiente (requiere PPC y P-USD)', '#ff4466'); return false; }
+            payMode = 'both';
+        } else if (rank.price_usd > 0 && pusdBal >= rank.price_usd && ppcBal >= rank.price) {
+            const useUsd = await showConfirm('Método de Pago', `¿Pagar el regalo con $${rank.price_usd} P-USD?\n(No = pagar ${rank.price.toLocaleString()} PPC)`);
+            payMode = useUsd ? 'pusd' : 'ppc';
+        } else if (ppcBal >= rank.price && rank.price > 0) {
+            payMode = 'ppc';
+        } else if (rank.price_usd > 0 && pusdBal >= rank.price_usd) {
+            payMode = 'pusd';
+        } else {
+            showToast('Saldo insuficiente para regalar este rango', '#ff4466');
+            return false;
+        }
+
+        if (payMode === 'ppc' || payMode === 'both') {
+            await window._fbUpdateDoc(window._fbDoc(window._db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(-rank.price) });
+        }
+        if (payMode === 'pusd' || payMode === 'both') {
+            await window._fbUpdateDoc(window._fbDoc(window._db, 'users', currentUser.nick), { pusd_balance: window._fbIncrement(-rank.price_usd) });
+            currentUser.pusdBalance = parseFloat((pusdBal - rank.price_usd).toFixed(4));
+        }
+
+        await window._fbUpdateDoc(window._fbDoc(window._db, 'users', toUser), {
+            bought_ranks: window._fbArrayUnion(rankKey)
+        });
+        await addTx({ type: 'Regalo Rango', from: currentUser.nick, to: toUser, amount: payMode === 'pusd' ? rank.price_usd : rank.price, note: `Regalo rango ${rank.label}: ${message || ''}` });
+        await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
+            from: currentUser.nick, to: toUser,
+            text: `🎁🏅 ¡${currentUser.nick} te regaló el rango "${rank.label}" (${rank.fandom})!${message ? ' "' + message + '"' : ''}`,
+            read: false, timestamp: window._fbServerTimestamp()
+        });
+        if (typeof _grantSecretAchievement === 'function') _grantSecretAchievement('gift_giver');
+        return true;
+    } catch (e) {
+        showToast('Error: ' + e.message, '#ff4466');
+        return false;
+    }
+}
+
 async function sendGiftFromUI() {
+    const type = document.getElementById('gift-type')?.value || 'ppc';
     const recipient = document.getElementById('gift-recipient')?.value;
     const amountStr = document.getElementById('gift-amount')?.value;
-    const message = document.getElementById('gift-message')?.value;
+    const message = (document.getElementById('gift-message')?.value || '').trim();
     
     if (!recipient) { showToast('Selecciona un usuario', '#ff4466'); return; }
+
+    if (type === 'rank') {
+        const rankKey = document.getElementById('gift-rank-select')?.value;
+        if (!rankKey) { showToast('Selecciona un rango', '#ff4466'); return; }
+        const ok = await showConfirm('Regalar Rango', `¿Regalar este rango a <b>${esc(recipient)}</b>?`);
+        if (!ok) return;
+        const success = await sendGiftRank(recipient, rankKey, message);
+        if (success) {
+            showToast(`¡Rango regalado a ${recipient}! 🎁🏅`, '#ff69b4');
+            document.getElementById('gift-message').value = '';
+            if (window.loadDashboard) window.loadDashboard();
+        }
+        return;
+    }
+
+    if (type === 'pusd') {
+        const amount = parseFloat(amountStr) || 0;
+        if (amount <= 0) { showToast('Ingresa un monto P-USD válido', '#ff4466'); return; }
+        const ok = await showConfirm('Regalar P-USD', `¿Enviar <b>$${amount.toLocaleString()} P-USD</b> a <b>${esc(recipient)}</b>?`);
+        if (!ok) return;
+        const success = await sendGiftPUSD(recipient, amount, message);
+        if (success) {
+            showToast(`$${amount} P-USD regalados a ${recipient} 🎁`, '#ffd700');
+            document.getElementById('gift-amount').value = '';
+            document.getElementById('gift-message').value = '';
+            if (window.loadDashboard) window.loadDashboard();
+        }
+        return;
+    }
+
     const amount = Math.floor(parseInt(amountStr) || 0);
     if (amount <= 0) { showToast('Ingresa una cantidad válida', '#ff4466'); return; }
     
@@ -483,6 +659,7 @@ async function sendGiftFromUI() {
         showToast(`Regalo enviado a ${recipient} 🎁`, '#ff69b4');
         document.getElementById('gift-amount').value = '';
         document.getElementById('gift-message').value = '';
+        if (typeof _grantSecretAchievement === 'function') _grantSecretAchievement('gift_giver');
         if (window.loadDashboard) window.loadDashboard();
     } else {
         showToast('Error al enviar regalo', '#ff4466');
