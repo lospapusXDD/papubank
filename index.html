@@ -2006,11 +2006,7 @@
   // Firestore-like bridge: translates old _fb* calls to REST API
   window._fbSetDoc = async function(ref, data) {
     const [col, id] = ref.split('/');
-    try {
-      await apiFetch('PUT', '/' + col + '/' + id, data);
-    } catch (e) {
-      await apiFetch('POST', '/' + col + '/' + id, data);
-    }
+    await apiFetch('PUT', '/' + col + '/' + id, data);
   };
   window._fbGetDoc = async function(ref) {
     const [col, id] = ref.split('/');
@@ -2161,7 +2157,7 @@ window.resolveAvatar = function(av) {
   <script src="js/fandoms/bocchi.js?v=20"></script>
   <script src="js/fandoms/vocaloid.js?v=20"></script>
   <script src="js/fandoms/nanatsu.js?v=22"></script>
-  <script src="js/social/flores.js?v=27"></script>
+  <script src="js/social/flores.js?v=28"></script>
   <script src="js/core/exchange.js?v=23"></script>
   <script src="js/social/birthdays.js?v=19"></script>
   <script src="js/core/economy.js?v=20"></script>

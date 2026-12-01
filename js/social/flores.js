@@ -1027,20 +1027,17 @@ async function floresSendGift(partner, giftId) {
     try {
         const vaultId = [currentUser.nick, partner].sort().join('_');
         await window._fbUpdateDoc(window._fbDoc(window._db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(-gift.price) });
-        await window._fbAddDoc(window._fbCollection(window._db, `vaults/${vaultId}/gifts`), {
+        const tag = `[FLORES_GIFT:${vaultId}:${gift.id}] `;
+        await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
             from: currentUser.nick,
             to: partner,
-            giftId: gift.id,
-            giftName: gift.name,
-            giftIcon: gift.icon,
-            giftColor: gift.color,
-            price: gift.price,
-            timestamp: window._fbServerTimestamp()
+            text: tag + gift.name,
+            timestamp: window._fbServerTimestamp(),
+            read: false
         });
         await addTx({ type: 'Regalo Pareja', from: currentUser.nick, to: partner, amount: gift.price, note: `Regalo: ${gift.name}` });
         closeFloresGiftsModal();
         showToast(`Enviaste ${gift.name} a ${partner} 🎁`, '#ff69b4');
-        floresNotify(partner, '¡Recibiste un regalo! 🎁', `${currentUser.nick} te envió: ${gift.name}.`);
         loadFloresGifts(partner);
     } catch(e) {
         showToast('Error: ' + e.message, '#ff4466');
@@ -1054,11 +1051,25 @@ async function loadFloresGifts(partner) {
 
     try {
         const vaultId = [currentUser.nick, partner].sort().join('_');
-        const snap = await window._fbGetDocs(window._fbCollection(window._db, `vaults/${vaultId}/gifts`));
+        const prefix = `[FLORES_GIFT:${vaultId}:`;
+        const snap = await window._fbGetDocs(window._fbCollection(window._db, 'messages'));
         const gifts = [];
         snap.forEach(d => {
             const x = d.data();
-            gifts.push({ ...x, date: x.timestamp ? (x.timestamp.toDate ? x.timestamp.toDate() : new Date(x.timestamp)) : new Date() });
+            const txt = String(x.text || '');
+            if (!txt.startsWith(prefix)) return;
+            const rest = txt.slice(prefix.length);
+            const endIdx = rest.indexOf('] ');
+            const gId = endIdx >= 0 ? rest.slice(0, endIdx) : '';
+            const gDef = FLORES_GIFTS.find(g => g.id === gId) || { name: rest.slice(endIdx + 2) || 'Regalo', icon: 'fa-solid fa-gift', color: '#ff69b4' };
+            gifts.push({
+                from: x.from,
+                to: x.to || partner,
+                giftName: gDef.name,
+                giftIcon: gDef.icon,
+                giftColor: gDef.color,
+                date: x.timestamp ? (x.timestamp.toDate ? x.timestamp.toDate() : new Date(x.timestamp)) : new Date()
+            });
         });
         gifts.sort((a, b) => b.date - a.date);
 
@@ -1342,10 +1353,13 @@ async function floresSendChat(partner) {
 
     try {
         const vaultId = [currentUser.nick, partner].sort().join('_');
-        await window._fbAddDoc(window._fbCollection(window._db, `vaults/${vaultId}/chat`), {
+        const tag = `[FLORES_CHAT:${vaultId}] `;
+        await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
             from: currentUser.nick,
-            msg,
-            timestamp: window._fbServerTimestamp()
+            to: partner,
+            text: tag + msg,
+            timestamp: window._fbServerTimestamp(),
+            read: false
         });
         if (input) input.value = '';
         loadFloresChat(partner);
@@ -1361,11 +1375,18 @@ async function loadFloresChat(partner) {
 
     try {
         const vaultId = [currentUser.nick, partner].sort().join('_');
-        const snap = await window._fbGetDocs(window._fbCollection(window._db, `vaults/${vaultId}/chat`));
+        const tag = `[FLORES_CHAT:${vaultId}] `;
+        const snap = await window._fbGetDocs(window._fbCollection(window._db, 'messages'));
         const msgs = [];
         snap.forEach(d => {
             const x = d.data();
-            msgs.push({ ...x, date: x.timestamp ? (x.timestamp.toDate ? x.timestamp.toDate() : new Date(x.timestamp)) : new Date() });
+            const txt = String(x.text || '');
+            if (!txt.startsWith(tag)) return;
+            msgs.push({
+                from: x.from,
+                msg: txt.slice(tag.length),
+                date: x.timestamp ? (x.timestamp.toDate ? x.timestamp.toDate() : new Date(x.timestamp)) : new Date()
+            });
         });
         msgs.sort((a, b) => a.date - b.date);
 
