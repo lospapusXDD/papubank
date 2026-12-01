@@ -869,17 +869,8 @@ async function loadProfile() {
     const boughtEl = document.getElementById('profile-bought-ranks');
     if (boughtEl) {
         const bought = currentUser.boughtRanks || [];
-        if (bought.length) {
-            boughtEl.style.display = 'flex';
-            boughtEl.style.flexWrap = 'wrap';
-            boughtEl.style.gap = '6px';
-            boughtEl.innerHTML = bought.map(key => {
-                const info = getRankInfoByKey(key);
-                const color = info && info.color ? info.color : 'var(--gold)';
-                const icon = info && info.icon ? info.icon : 'fa-solid fa-medal';
-                const label = info && info.label ? info.label : key;
-                return `<span title="${escHTML(label)}" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;border:1px solid ${color};background:${color}18;color:${color};font-size:10px;font-weight:600;"><i class="${icon}"></i> ${escHTML(label)}</span>`;
-            }).join('');
+        if (typeof renderBoughtRanksCollection === 'function') {
+            renderBoughtRanksCollection(boughtEl, bought, '');
         } else {
             boughtEl.innerHTML = '';
         }
@@ -1600,11 +1591,9 @@ async function loadRankShop() {
                 ` : `
                 <div style="font-family:'Orbitron',sans-serif;font-size:13px;color:var(--gold);margin-bottom:12px;font-weight:bold;">${rank.price.toLocaleString()} PPC</div>
                 `}
-                ${isActive
-                    ? `<button class="btn btn-secondary btn-full" disabled>Rango actual</button>`
-                    : isOwned
-                        ? `<button class="btn btn-primary btn-full" onclick="equipRank('${rank.key}')">Equipar (adquirido)</button>`
-                        : `<button class="btn ${canAfford ? 'btn-primary' : 'btn-secondary'} btn-full" style="${!canAfford ? 'opacity:0.5;cursor:not-allowed;' : ''}" ${!canAfford ? 'disabled' : `onclick="buyRank('${rank.key}')"`}>${canAfford ? 'Comprar rango' : 'Saldo Insuficiente'}</button>`
+                ${(isActive || isOwned)
+                    ? `<button class="btn btn-secondary btn-full" disabled style="opacity:0.7;">✓ Adquirido</button>`
+                    : `<button class="btn ${canAfford ? 'btn-primary' : 'btn-secondary'} btn-full" style="${!canAfford ? 'opacity:0.5;cursor:not-allowed;' : ''}" ${!canAfford ? 'disabled' : `onclick="buyRank('${rank.key}')"`}>${canAfford ? 'Comprar rango' : 'Saldo Insuficiente'}</button>`
                 }
             ` : `<div style="font-size:11px;color:var(--text-muted);">Rango base — gratuito</div>`}
         `;
@@ -1927,11 +1916,9 @@ async function loadJJKPage() {
                     <span style="font-size:11px;color:var(--gold);flex:1;text-align:center;padding:4px;background:rgba(251,191,36,0.1);border-radius:6px;font-family:'Orbitron',sans-serif;">$${rank.price_usd.toLocaleString()} P-USD</span>
                 </div>
                 ${requireBoth ? '<div style="font-size:9px;color:#f472b6;text-align:center;margin-bottom:8px;"><i class="fa-solid fa-link"></i> Requiere ambos pagos</div>' : ''}
-                ${isActive
-                    ? `<button class="btn btn-secondary btn-full" disabled><i class="${rank.icon}"></i> Rango Actual</button>`
-                    : isOwned
-                        ? `<button class="btn btn-primary btn-full" onclick="equipJJKRank('${rank.key}')"><i class="${rank.icon}"></i> Equipar (adquirido)</button>`
-                        : `<button class="btn btn-full ${canAfford ? 'btn-primary' : 'btn-secondary'}" ${!canAfford ? `disabled style="opacity:0.6"` : `onclick="buyJJKRank('${rank.key}')"`}><i class="${rank.icon}"></i> ${canAfford ? 'Hacerse Hechicero' : 'Saldo Insuficiente'}</button>`
+                ${(isActive || isOwned)
+                    ? `<button class="btn btn-secondary btn-full" disabled style="opacity:0.7;"><i class="${rank.icon}"></i> ✓ Adquirido</button>`
+                    : `<button class="btn btn-full ${canAfford ? 'btn-primary' : 'btn-secondary'}" ${!canAfford ? `disabled style="opacity:0.6"` : `onclick="buyJJKRank('${rank.key}')"`}><i class="${rank.icon}"></i> ${canAfford ? 'Hacerse Hechicero' : 'Saldo Insuficiente'}</button>`
                 }
             `;
             ranksContainer.appendChild(card);

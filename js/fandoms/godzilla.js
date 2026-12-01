@@ -84,9 +84,9 @@ async function loadGodzillaPage() {
                         <span style="color:#ffd700;">$${rank.price_usd} P-USD</span>
                     </div>
                     ${needsBoth ? '<div style="font-size:9px;color:var(--danger);text-align:center;margin-bottom:8px;"><i class="fa-solid fa-triangle-exclamation"></i> Requiere ambos pagos</div>' : ''}
-                    <button class="btn btn-full ${isActive ? 'btn-secondary' : isOwned ? 'btn-primary' : canAfford ? 'btn-primary' : 'btn-secondary'}"
-                        ${isActive ? 'disabled style="opacity:0.6"' : isOwned ? `onclick="equipGodzilla('${rank.key}')"` : !canAfford ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : `onclick="buyGodzillaRank('${rank.key}')"`}>
-                        <i class="${rank.icon}"></i> ${isActive ? 'Forma Actual' : isOwned ? 'Equipar (adquirido)' : canAfford ? 'Despertar al Rey' : 'Saldo Insuficiente'}
+                    <button class="btn btn-full ${(isActive || isOwned) ? 'btn-secondary' : canAfford ? 'btn-primary' : 'btn-secondary'}"
+                        ${(isActive || isOwned) ? 'disabled style="opacity:0.7"' : !canAfford ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : `onclick="buyGodzillaRank('${rank.key}')"`}>
+                        <i class="${rank.icon}"></i> ${(isActive || isOwned) ? '✓ Adquirido' : canAfford ? 'Despertar al Rey' : 'Saldo Insuficiente'}
                     </button>
                 </div>
             `;

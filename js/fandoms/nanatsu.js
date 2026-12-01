@@ -185,9 +185,9 @@ async function loadNanatsuPage() {
                     <span style="font-family:'Orbitron',sans-serif;color:var(--gold);font-size:12px;font-weight:bold;">$${rank.price_usd} P-USD</span>
                 </div>
                 ${dualNote}
-                <button class="btn btn-full ${isActive ? 'btn-secondary' : isOwned ? 'btn-primary' : canAfford ? 'btn-primary' : 'btn-secondary'}"
-                    ${isActive ? `disabled style="opacity:0.6"` : isOwned ? `onclick="equipNanatsu('${rank.key}')"` : !canAfford ? `disabled style="opacity:0.5;cursor:not-allowed;"` : `onclick="buyNanatsuRank('${rank.key}')"`}>
-                    <i class="${rank.icon}"></i> ${isActive ? 'Pecado Actual' : isOwned ? 'Equipar (adquirido)' : canAfford ? 'Reclamar Pecado' : 'Saldo Insuficiente'}
+                <button class="btn btn-full ${(isActive || isOwned) ? 'btn-secondary' : canAfford ? 'btn-primary' : 'btn-secondary'}"
+                    ${(isActive || isOwned) ? `disabled style="opacity:0.7"` : !canAfford ? `disabled style="opacity:0.5;cursor:not-allowed;"` : `onclick="buyNanatsuRank('${rank.key}')"`}>
+                    <i class="${rank.icon}"></i> ${(isActive || isOwned) ? '✓ Adquirido' : canAfford ? 'Reclamar Pecado' : 'Saldo Insuficiente'}
                 </button>
             `;
             ranksContainer.appendChild(card);

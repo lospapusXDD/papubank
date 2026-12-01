@@ -118,39 +118,71 @@ function getRankInfoByKey(key) {
     if (!key) return null;
     if (typeof ALL_MYTH_RANKS !== 'undefined' && ALL_MYTH_RANKS[key]) return ALL_MYTH_RANKS[key];
     if (typeof RANKS !== 'undefined' && RANKS[key]) return RANKS[key];
-    if (typeof FRIEREN_RANKS !== 'undefined') {
-        const f = FRIEREN_RANKS.find(x => x.key === key);
-        if (f) return f;
+    const arrays = [
+        typeof FRIEREN_RANKS !== 'undefined' ? FRIEREN_RANKS : null,
+        typeof JJK_RANKS !== 'undefined' ? JJK_RANKS : null,
+        typeof BEN10_RANKS !== 'undefined' ? BEN10_RANKS : null,
+        typeof MHA_RANKS !== 'undefined' ? MHA_RANKS : null,
+        typeof GODZILLA_RANKS !== 'undefined' ? GODZILLA_RANKS : null,
+        typeof NANATSU_RANKS !== 'undefined' ? NANATSU_RANKS : null,
+        typeof BERSERK_RANKS !== 'undefined' ? BERSERK_RANKS : null,
+        typeof BOCCHI_RANKS !== 'undefined' ? BOCCHI_RANKS : null,
+        typeof CHAINSAW_RANKS !== 'undefined' ? CHAINSAW_RANKS : null,
+        typeof DEATHNOTE_RANKS !== 'undefined' ? DEATHNOTE_RANKS : null,
+        typeof ELFEN_RANKS !== 'undefined' ? ELFEN_RANKS : null,
+        typeof MUSHOKU_RANKS !== 'undefined' ? MUSHOKU_RANKS : null,
+        typeof REZERO_RANKS !== 'undefined' ? REZERO_RANKS : null,
+        typeof RIMURU_RANKS !== 'undefined' ? RIMURU_RANKS : null,
+        typeof VOCALOID_RANKS !== 'undefined' ? VOCALOID_RANKS : null
+    ];
+    for (const arr of arrays) {
+        if (!arr) continue;
+        const found = arr.find(x => x.key === key);
+        if (found) return found;
     }
-    if (typeof JJK_RANKS !== 'undefined') {
-        const j = JJK_RANKS.find(x => x.key === key);
-        if (j) return j;
-    }
-    if (typeof BEN10_RANKS !== 'undefined') {
-        const b = BEN10_RANKS.find(x => x.key === key);
-        if (b) return b;
-    }
-    if (typeof MHA_RANKS !== 'undefined') {
-        const m = MHA_RANKS.find(x => x.key === key);
-        if (m) return m;
-    }
-    return null;
+    // Fallback legible para keys antiguas (ej. bl_kunigami, op_chopper)
+    const clean = String(key)
+        .replace(/^(bl|op|mha|ben10|godzilla|frieren)_/i, '')
+        .replace(/_/g, ' ')
+        .replace(/\b\w/g, c => c.toUpperCase());
+    return { label: clean, color: 'var(--gold)', icon: 'fa-solid fa-medal' };
 }
 
-function renderProfileViewRanks(bought) {
-    const container = document.getElementById('profile-view-ranks');
+function renderBoughtRanksCollection(container, bought, emptyText) {
     if (!container) return;
     if (!bought || !bought.length) {
-        container.innerHTML = '<div class="empty-msg" style="grid-column:1/-1;color:var(--text-muted);">Aún no ha comprado rangos</div>';
+        container.innerHTML = emptyText ? `<div class="empty-msg" style="grid-column:1/-1;color:var(--text-muted);">${emptyText}</div>` : '';
         return;
     }
-    container.innerHTML = bought.map(key => {
+    const unique = [...new Set(bought)];
+    const limit = 12;
+    const hasMore = unique.length > limit;
+    const renderPills = (list) => list.map(key => {
         const info = getRankInfoByKey(key);
         const color = info && info.color ? info.color : 'var(--gold)';
         const icon = info && info.icon ? info.icon : 'fa-solid fa-medal';
         const label = info && info.label ? info.label : key;
-        return `<span title="${escHTML(label)}" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;border:1px solid ${color};background:${color}18;color:${color};font-size:10px;font-weight:600;"><i class="${icon}"></i> ${escHTML(label)}</span>`;
+        return `<span title="${escHTML(label)}" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:14px;border:1px solid ${color}55;background:${color}14;color:${color};font-size:10px;font-weight:600;white-space:nowrap;"><i class="${icon}" style="font-size:9px;"></i> ${escHTML(label)}</span>`;
     }).join('');
+
+    const uid = 'ranks-wrap-' + Math.random().toString(36).slice(2, 8);
+    container.style.display = 'block';
+    container.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:8px;">
+            <span style="font-size:10px;color:var(--text-muted);font-weight:600;">
+                <i class="fa-solid fa-medal" style="color:var(--gold);"></i> ${unique.length} rangos adquiridos
+            </span>
+            ${hasMore ? `<button type="button" class="btn btn-secondary" style="font-size:10px;padding:2px 8px;border-radius:10px;" onclick="(function(btn){var el=document.getElementById('${uid}');var exp=el.dataset.exp==='1';el.dataset.exp=exp?'0':'1';el.style.maxHeight=exp?'78px':'200px';el.style.overflowY=exp?'hidden':'auto';btn.textContent=exp?'Ver todos (${unique.length})':'Ocultar';})(this)">Ver todos (${unique.length})</button>` : ''}
+        </div>
+        <div id="${uid}" data-exp="0" style="display:flex;flex-wrap:wrap;gap:5px;${hasMore ? 'max-height:78px;overflow-y:hidden;' : ''}padding:6px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);">
+            ${renderPills(unique)}
+        </div>
+    `;
+}
+
+function renderProfileViewRanks(bought) {
+    const container = document.getElementById('profile-view-ranks');
+    renderBoughtRanksCollection(container, bought, 'Aún no ha comprado rangos');
 }
 
 function renderProfileViewAchievements(unlocked) {

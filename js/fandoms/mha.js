@@ -55,9 +55,9 @@ async function loadMhaPage() {
                         <span style="color:#ffd700;">$${rank.price_usd} P-USD</span>
                     </div>
                     ${needsBoth ? '<div style="font-size:9px;color:var(--danger);text-align:center;margin-bottom:8px;"><i class="fa-solid fa-triangle-exclamation"></i> Requiere ambos pagos</div>' : ''}
-                    <button class="btn btn-full ${isActive ? 'btn-secondary' : isOwned ? 'btn-primary' : canAfford ? 'btn-primary' : 'btn-secondary'}"
-                        ${isActive ? 'disabled style="opacity:0.6"' : isOwned ? `onclick="equipMha('${rank.key}')"` : !canAfford ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : `onclick="buyMhaRank('${rank.key}')"`}>
-                        <i class="${rank.icon}"></i> ${isActive ? 'Héroe Actual' : isOwned ? 'Equipar (adquirido)' : canAfford ? 'Obtener Quirk' : 'Saldo Insuficiente'}
+                    <button class="btn btn-full ${(isActive || isOwned) ? 'btn-secondary' : canAfford ? 'btn-primary' : 'btn-secondary'}"
+                        ${(isActive || isOwned) ? 'disabled style="opacity:0.7"' : !canAfford ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : `onclick="buyMhaRank('${rank.key}')"`}>
+                        <i class="${rank.icon}"></i> ${(isActive || isOwned) ? '✓ Adquirido' : canAfford ? 'Obtener Quirk' : 'Saldo Insuficiente'}
                     </button>
                 </div>
             `;
