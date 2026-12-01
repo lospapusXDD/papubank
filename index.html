@@ -1987,7 +1987,9 @@
     }
     clearTimeout(timeout);
 
-    const data = await res.json();
+    const rawText = await res.text();
+    let data = {};
+    try { data = rawText ? JSON.parse(rawText) : {}; } catch(e) { data = { error: rawText || ('API error ' + res.status) }; }
     if (!res.ok) throw new Error(data.error || 'API error ' + res.status);
 
     if (method === 'GET' && !body) {
@@ -2004,7 +2006,11 @@
   // Firestore-like bridge: translates old _fb* calls to REST API
   window._fbSetDoc = async function(ref, data) {
     const [col, id] = ref.split('/');
-    await apiFetch('POST', '/' + col + '/' + id, data);
+    try {
+      await apiFetch('PUT', '/' + col + '/' + id, data);
+    } catch (e) {
+      await apiFetch('POST', '/' + col + '/' + id, data);
+    }
   };
   window._fbGetDoc = async function(ref) {
     const [col, id] = ref.split('/');
@@ -2029,8 +2035,8 @@
         raw = [];
       }
       const docs = raw.map(d => ({ ...d, id: d.id || d.nick || d.email || String(Math.random()) }));
-      return { forEach: (cb) => docs.forEach((d) => cb({ id: d.id, data: () => d, ref: d.id })), size: docs.length, docs };
-    } catch(e) { return { forEach: () => {}, size: 0, docs: [] }; }
+      return { forEach: (cb) => docs.forEach((d) => cb({ id: d.id, data: () => d, ref: d.id })), size: docs.length, empty: docs.length === 0, docs };
+    } catch(e) { return { forEach: () => {}, size: 0, empty: true, docs: [] }; }
   };
   const _SNAKE_FIELD_MAP = {
     pusdBalance: 'pusd_balance', boughtRanks: 'bought_ranks', boughtRings: 'bought_rings',
@@ -2155,7 +2161,7 @@ window.resolveAvatar = function(av) {
   <script src="js/fandoms/bocchi.js?v=20"></script>
   <script src="js/fandoms/vocaloid.js?v=20"></script>
   <script src="js/fandoms/nanatsu.js?v=22"></script>
-  <script src="js/social/flores.js?v=26"></script>
+  <script src="js/social/flores.js?v=27"></script>
   <script src="js/core/exchange.js?v=23"></script>
   <script src="js/social/birthdays.js?v=19"></script>
   <script src="js/core/economy.js?v=20"></script>

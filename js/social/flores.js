@@ -293,7 +293,7 @@ async function loadFloresPartnerCardExtras(partner) {
             if (img && typeof resolveAvatar === 'function') img.src = resolveAvatar(pData.avatar);
         }
         const pairId = [currentUser.nick, partner].sort().join('_');
-        const mSnap = await window._fbGetDoc(window._fbDoc(window._db, 'flores_vaults', pairId));
+        const mSnap = await window._fbGetDoc(window._fbDoc(window._db, 'vaults', pairId));
         if (mSnap.exists() && mSnap.data().motto) {
             const el = document.getElementById('flores-couple-motto');
             if (el) el.textContent = '"' + mSnap.data().motto + '"';
@@ -307,7 +307,7 @@ async function floresEditMotto(partner) {
     const motto = newMotto.trim().slice(0, 100);
     try {
         const pairId = [currentUser.nick, partner].sort().join('_');
-        await window._fbUpdateDoc(window._fbDoc(window._db, 'flores_vaults', pairId), { motto });
+        await window._fbUpdateDoc(window._fbDoc(window._db, 'vaults', pairId), { motto });
         const el = document.getElementById('flores-couple-motto');
         if (el) el.textContent = '"' + motto + '"';
         showToast('Dedicatoria actualizada 💕', '#f472b6');
@@ -596,15 +596,16 @@ async function sendFloresLetter(partner) {
 
     try {
         const vaultId = [currentUser.nick, partner].sort().join('_');
-        await window._fbAddDoc(window._fbCollection(window._db, `vaults/${vaultId}/letters`), {
+        const tag = `[FLORES_LETTER:${vaultId}] `;
+        await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
             from: currentUser.nick,
             to: partner,
-            msg,
-            timestamp: window._fbServerTimestamp()
+            text: tag + msg,
+            timestamp: window._fbServerTimestamp(),
+            read: false
         });
         input.value = '';
         showToast('Carta enviada 💌', '#ff69b4');
-        floresNotify(partner, 'Carta de amor 💌', `${currentUser.nick} te envió una carta. Léela en Nobleza de las Flores.`);
         updateFloresLetterStreak(vaultId);
         checkFloresAchievements();
         loadFloresLetters(partner);
@@ -620,18 +621,27 @@ async function loadFloresLetters(partner) {
 
     try {
         const vaultId = [currentUser.nick, partner].sort().join('_');
-        const snap = await window._fbGetDocs(window._fbCollection(window._db, `vaults/${vaultId}/letters`));
-
-        if (snap.empty) {
-            container.innerHTML = '<div class="empty-msg">No hay cartas aún 💌</div>';
-            return;
-        }
+        const tag = `[FLORES_LETTER:${vaultId}] `;
+        const snap = await window._fbGetDocs(window._fbCollection(window._db, 'messages'));
 
         const letters = [];
         snap.forEach(d => {
             const data = d.data();
-            letters.push({ ...data, date: data.timestamp ? (data.timestamp.toDate ? data.timestamp.toDate() : new Date(data.timestamp)) : new Date() });
+            const txt = String(data.text || '');
+            if (!txt.startsWith(tag)) return;
+            const body = txt.slice(tag.length);
+            if (!data.from || !body) return;
+            letters.push({
+                from: data.from,
+                msg: body,
+                date: data.timestamp ? (data.timestamp.toDate ? data.timestamp.toDate() : new Date(data.timestamp)) : new Date()
+            });
         });
+
+        if (!letters.length) {
+            container.innerHTML = '<div class="empty-msg">No hay cartas aún 💌</div>';
+            return;
+        }
         letters.sort((a, b) => b.date - a.date);
 
         container.innerHTML = '';
