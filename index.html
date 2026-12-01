@@ -1938,7 +1938,19 @@
     const headers = { 'Content-Type': 'application/json' };
     if (window._apiToken) headers['Authorization'] = 'Bearer ' + window._apiToken;
     const opts = { method, headers };
-    if (body) opts.body = JSON.stringify(body);
+    if (body) {
+      let payload = body;
+      if (method === 'PUT' && typeof body === 'object' && !Array.isArray(body) && typeof _mapFieldKey === 'function') {
+        const col = path.startsWith('/users/') ? 'users' : path.startsWith('/bank_accounts/') ? 'bank_accounts' : null;
+        if (col) {
+          payload = {};
+          for (const [k, v] of Object.entries(body)) {
+            payload[_mapFieldKey(col, k)] = v;
+          }
+        }
+      }
+      opts.body = JSON.stringify(payload);
+    }
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
