@@ -67,9 +67,12 @@ function formatFloresDate(startDate) {
 
 /* ─────────── RENDER MAIN PAGE ─────────── */
 
-async function loadFloresPage() {
+let _floresActiveContainerId = 'flores-container';
+
+async function loadFloresPage(containerId) {
     if (!currentUser || !window._db) return;
-    const container = document.getElementById('flores-container');
+    if (containerId) _floresActiveContainerId = containerId;
+    const container = document.getElementById(_floresActiveContainerId) || document.getElementById('flores-container');
     if (!container) return;
 
     stopFloresChatPolling();

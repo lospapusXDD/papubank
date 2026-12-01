@@ -2075,6 +2075,9 @@ async function checkJJKAchievements() {
 // ═══════════════════════════ PAREJAS ═══════════════════════════
 
 async function loadParejaPage() {
+    if (typeof loadFloresPage === 'function') {
+        return loadFloresPage('pareja-container');
+    }
     if (!currentUser || !bankAccount) return;
     const container = document.getElementById('pareja-container');
     if (!container) return;
