@@ -77,8 +77,8 @@ async function loadFloresPage() {
     try {
         const userSnap = await window._fbGetDoc(window._fbDoc(window._db, 'users', currentUser.nick));
         const userData = userSnap.exists() ? userSnap.data() : {};
-        const partner = userData.parejaWith;
-        const startDate = userData.parejaStartDate;
+        const partner = userData.parejaWith || userData.pareja_with;
+        const startDate = userData.parejaStartDate || userData.pareja_start_date;
 
         currentUser.parejaWith = partner || null;
         currentUser.parejaStartDate = startDate || null;
@@ -418,14 +418,14 @@ async function sendFloresRequest() {
     if (!target) { showToast('Selecciona un usuario', '#ff4466'); return; }
 
     try {
-        await window._fbAddDoc(window._fbCollection(window._db, 'flores_requests'), {
+        await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
             from: currentUser.nick,
             to: target,
-            status: 'pending',
-            timestamp: window._fbServerTimestamp()
+            text: `[FLORES_REQ:pending] 💌 ${currentUser.nick} quiere ser tu pareja. Ve a Pareja para aceptarla.`,
+            timestamp: window._fbServerTimestamp(),
+            read: false
         });
         closeFloresModal();
-        floresNotify(target, 'Solicitud de pareja 💌', `${currentUser.nick} quiere ser tu pareja. Acéptala en Nobleza de las Flores.`);
         showToast(`Solicitud enviada a ${target} 💌`, '#ff69b4');
     } catch(e) {
         showToast('Error: ' + e.message, '#ff4466');
@@ -523,30 +523,29 @@ async function acceptFloresRequest(requestId) {
     if (!window._db || !currentUser) return;
 
     try {
-        const reqSnap = await window._fbGetDoc(window._fbDoc(window._db, 'flores_requests', requestId));
-        if (!reqSnap.exists()) { showToast('Solicitud no encontrada', '#ff4466'); return; }
+        const msgSnap = await window._fbGetDocs(window._fbCollection(window._db, 'messages'));
+        let req = null;
+        msgSnap.forEach(d => { if (String(d.id) === String(requestId)) req = { id: d.id, ...d.data() }; });
+        if (!req) { showToast('Solicitud no encontrada', '#ff4466'); return; }
 
-        const req = reqSnap.data();
         if (req.to !== currentUser.nick) { showToast('No autorizado', '#ff4466'); return; }
 
-        const batch = window._fbWriteBatch(window._db);
-        const user1Ref = window._fbDoc(window._db, 'users', req.from);
-        const user2Ref = window._fbDoc(window._db, 'users', req.to);
-        const reqRef = window._fbDoc(window._db, 'flores_requests', requestId);
-
-        batch.update(user1Ref, {
+        const nowIso = new Date().toISOString();
+        await window._fbUpdateDoc(window._fbDoc(window._db, 'users', req.from), {
             parejaWith: req.to,
-            parejaStartDate: new Date().toISOString()
+            parejaStartDate: nowIso
         });
-        batch.update(user2Ref, {
+        await window._fbUpdateDoc(window._fbDoc(window._db, 'users', req.to), {
             parejaWith: req.from,
-            parejaStartDate: new Date().toISOString()
+            parejaStartDate: nowIso
         });
-        batch.update(reqRef, { status: 'accepted' });
+        await window._fbUpdateDoc(window._fbDoc(window._db, 'messages', requestId), {
+            text: `[FLORES_REQ:accepted] 💕 ${req.to} aceptó tu solicitud de pareja.`,
+            read: true
+        }).catch(() => {});
 
-        await batch.commit();
         currentUser.parejaWith = req.from;
-        currentUser.parejaStartDate = new Date().toISOString();
+        currentUser.parejaStartDate = nowIso;
         showToast(`¡Ahora eres pareja de ${req.from}! 💕`, '#ff69b4');
         floresNotify(req.from, '¡Solicitud aceptada! 💕', `${req.to} aceptó ser tu pareja. ¡Felicidades!`);
         loadFloresPage();
@@ -559,7 +558,10 @@ async function rejectFloresRequest(requestId) {
     if (!window._db) return;
 
     try {
-        await window._fbUpdateDoc(window._fbDoc(window._db, 'flores_requests', requestId), { status: 'rejected' });
+        await window._fbUpdateDoc(window._fbDoc(window._db, 'messages', requestId), {
+            text: '[FLORES_REQ:rejected] Solicitud rechazada.',
+            read: true
+        });
         showToast('Solicitud rechazada', '#ff69b4');
     } catch(e) {
         showToast('Error: ' + e.message, '#ff4466');
@@ -569,12 +571,13 @@ async function rejectFloresRequest(requestId) {
 async function loadPendingFloresRequests() {
     if (!window._db || !currentUser) return [];
     try {
-        const snap = await window._fbGetDocs(window._fbCollection(window._db, 'flores_requests'));
+        const snap = await window._fbGetDocs(window._fbCollection(window._db, 'messages'));
         const requests = [];
         snap.forEach(doc => {
             const r = doc.data();
-            if (r.to === currentUser.nick && r.status === 'pending') {
-                requests.push({ id: doc.id, ...r });
+            const txt = String(r.text || '');
+            if (r.to === currentUser.nick && txt.startsWith('[FLORES_REQ:pending]')) {
+                requests.push({ id: doc.id, from: r.from, to: r.to, timestamp: r.timestamp });
             }
         });
         return requests;
@@ -803,8 +806,8 @@ async function checkFloresAchievements() {
     try {
         const userSnap = await window._fbGetDoc(window._fbDoc(window._db, 'users', currentUser.nick));
         const userData = userSnap.exists() ? userSnap.data() : {};
-        const partner = userData.parejaWith;
-        const startDate = userData.parejaStartDate;
+        const partner = userData.parejaWith || userData.pareja_with;
+        const startDate = userData.parejaStartDate || userData.pareja_start_date;
         const earned = userData.floresAchievements || [];
 
         if (!partner) return;
@@ -857,8 +860,8 @@ async function claimFloresDailyBonus() {
     try {
         const userSnap = await window._fbGetDoc(window._fbDoc(window._db, 'users', currentUser.nick));
         const userData = userSnap.exists() ? userSnap.data() : {};
-        const partner = userData.parejaWith;
-        const startDate = userData.parejaStartDate;
+        const partner = userData.parejaWith || userData.pareja_with;
+        const startDate = userData.parejaStartDate || userData.pareja_start_date;
         const lastClaim = userData.floresLastBonus;
 
         if (!partner) { showToast('No tienes pareja para reclamar bonus', '#ff4466'); return; }
