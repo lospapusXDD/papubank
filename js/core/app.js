@@ -712,9 +712,12 @@ async function loadDashboard() {
     const txCountEl = document.getElementById('stat-tx-count');
     const tierEl = document.getElementById('stat-tier');
 
-    if (totalInEl) totalInEl.textContent = formatMoney(bankAccount.totalIn || 0);
-    if (totalOutEl) totalOutEl.textContent = formatMoney(bankAccount.totalOut || 0);
-    if (txCountEl)  txCountEl.textContent = bankAccount.txCount || 0;
+    const totalIn  = parseFloat(bankAccount.totalIn  ?? bankAccount.total_in)  || 0;
+    const totalOut = parseFloat(bankAccount.totalOut ?? bankAccount.total_out) || 0;
+    const txCount  = parseInt(bankAccount.txCount   ?? bankAccount.tx_count)   || 0;
+    if (totalInEl)  totalInEl.textContent  = formatMoney(totalIn);
+    if (totalOutEl) totalOutEl.textContent = formatMoney(totalOut);
+    if (txCountEl)  txCountEl.textContent  = txCount;
     if (tierEl)     tierEl.textContent = tier.label;
 
     // Rank info
@@ -787,9 +790,12 @@ async function loadProfile() {
     if (rankEl && rankInfo) rankEl.innerHTML = `<i class="${rankInfo.icon}" style="color:${rankInfo.color};"></i> ${rankInfo.label}`;
     if (tierEl) tierEl.className = tier.cls;
     if (tierEl) tierEl.textContent = tier.label;
-    if (inEl)   inEl.textContent  = (bankAccount.totalIn  || 0).toLocaleString('es') + ' PPC';
-    if (outEl)  outEl.textContent = (bankAccount.totalOut || 0).toLocaleString('es') + ' PPC';
-    if (txEl)   txEl.textContent  = bankAccount.txCount || 0;
+    const totalIn  = parseFloat(bankAccount.totalIn  ?? bankAccount.total_in)  || 0;
+    const totalOut = parseFloat(bankAccount.totalOut ?? bankAccount.total_out) || 0;
+    const txCount  = parseInt(bankAccount.txCount   ?? bankAccount.tx_count)   || 0;
+    if (inEl)   inEl.textContent  = totalIn.toLocaleString('es') + ' PPC';
+    if (outEl)  outEl.textContent = totalOut.toLocaleString('es') + ' PPC';
+    if (txEl)   txEl.textContent  = txCount;
 
     // Avatar
     const avatarEl = document.getElementById('profile-avatar');
