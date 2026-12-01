@@ -1998,6 +1998,28 @@
       return { forEach: (cb) => docs.forEach((d) => cb({ id: d.id, data: () => d, ref: d.id })), size: docs.length, docs };
     } catch(e) { return { forEach: () => {}, size: 0, docs: [] }; }
   };
+  const _SNAKE_FIELD_MAP = {
+    pusdBalance: 'pusd_balance', boughtRanks: 'bought_ranks', boughtRings: 'bought_rings',
+    jjkRank: 'jjk_rank', frierenRank: 'frieren_rank', ben10Rank: 'ben10_rank',
+    godzillaRank: 'godzilla_rank', mhaRank: 'mha_rank', nanatsuRank: 'nanatsu_rank',
+    berserkRank: 'berserk_rank', chainsawRank: 'chainsaw_rank', deathnoteRank: 'deathnote_rank',
+    elfenRank: 'elfen_rank', rezeroRank: 'rezero_rank', rimuruRank: 'rimuru_rank',
+    bocchiRank: 'bocchi_rank', vocaloidRank: 'vocaloid_rank', mushokuRank: 'mushoku_rank',
+    floresRank: 'flores_rank', nickColor: 'nick_color', activeTitle: 'active_title',
+    profileRing: 'profile_ring', profileAnthem: 'profile_anthem', parejaWith: 'pareja_with',
+    parejaStartDate: 'pareja_start_date', secretAchievements: 'secret_achievements',
+    boardPosts: 'board_posts', pmSent: 'pm_sent', commentsWritten: 'comments_written',
+    loginCount: 'login_count', jjkWins: 'jjk_wins', mcUsername: 'mc_username',
+    totalIn: 'total_in', totalOut: 'total_out', txCount: 'tx_count',
+    loanActive: 'loan_active', loanAmount: 'loan_amount'
+  };
+  function _mapFieldKey(col, k) {
+    if ((col === 'users' || col === 'bank_accounts') && _SNAKE_FIELD_MAP[k]) {
+      return _SNAKE_FIELD_MAP[k];
+    }
+    return k;
+  }
+
   window._fbUpdateDoc = async function(ref, data) {
     const [col, id] = ref.split('/');
     const hasOps = Object.values(data).some(v => v && typeof v === 'object' && v._op);
@@ -2007,22 +2029,27 @@
       try { current = await apiFetch('GET', '/' + col + '/' + id); } catch(e) {}
       const resolved = {};
       for (const [k, v] of Object.entries(data)) {
+        const mk = _mapFieldKey(col, k);
         if (v && typeof v === 'object' && v._op === 'increment') {
-          const cur = parseFloat(current[k]) || 0;
-          resolved[k] = cur + v.value;
+          const cur = parseFloat(current[mk] !== undefined ? current[mk] : current[k]) || 0;
+          resolved[mk] = cur + v.value;
         } else if (v && typeof v === 'object' && v._op === 'arrayUnion') {
-          const cur = current[k] || [];
-          resolved[k] = [...cur, ...v.items.filter(i => !cur.includes(i))];
+          const cur = current[mk] || current[k] || [];
+          resolved[mk] = [...cur, ...v.items.filter(i => !cur.includes(i))];
         } else if (v && typeof v === 'object' && v._op === 'arrayRemove') {
-          const cur = current[k] || [];
-          resolved[k] = cur.filter(i => !v.items.includes(i));
+          const cur = current[mk] || current[k] || [];
+          resolved[mk] = cur.filter(i => !v.items.includes(i));
         } else {
-          resolved[k] = v;
+          resolved[mk] = v;
         }
       }
       await apiFetch('PUT', '/' + col + '/' + id, resolved);
     } else {
-      await apiFetch('PUT', '/' + col + '/' + id, data);
+      const mapped = {};
+      for (const [k, v] of Object.entries(data)) {
+        mapped[_mapFieldKey(col, k)] = v;
+      }
+      await apiFetch('PUT', '/' + col + '/' + id, mapped);
     }
   };
   window._fbAddDoc = async function(ref, data) {
