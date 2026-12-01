@@ -541,9 +541,10 @@ async function sendGiftPUSD(toUser, amount, message) {
         await window._fbUpdateDoc(window._fbDoc(window._db, 'users', toUser), { pusd_balance: window._fbIncrement(amount) });
         currentUser.pusdBalance = parseFloat((myPusd - amount).toFixed(4));
         await addTx({ type: 'Regalo P-USD', from: currentUser.nick, to: toUser, amount, note: message || `Regalo de $${amount} P-USD` });
+        const giftMsg = `🎁 ¡${currentUser.nick} te regaló $${amount} P-USD!${message ? ' "' + message + '"' : ''}`;
         await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
-            from: currentUser.nick, to: toUser,
-            text: `🎁 ¡${currentUser.nick} te regaló $${amount} P-USD!${message ? ' "' + message + '"' : ''}`,
+            from: currentUser.nick, fromNick: currentUser.nick, to: toUser, toNick: toUser,
+            msg: giftMsg, text: giftMsg,
             read: false, timestamp: window._fbServerTimestamp()
         });
         if (typeof _grantSecretAchievement === 'function') _grantSecretAchievement('gift_giver');
@@ -598,9 +599,10 @@ async function sendGiftRank(toUser, rankKey, message) {
             bought_ranks: window._fbArrayUnion(rankKey)
         });
         await addTx({ type: 'Regalo Rango', from: currentUser.nick, to: toUser, amount: payMode === 'pusd' ? rank.price_usd : rank.price, note: `Regalo rango ${rank.label}: ${message || ''}` });
+        const rankGiftMsg = `🎁🏅 ¡${currentUser.nick} te regaló el rango "${rank.label}" (${rank.fandom})!${message ? ' "' + message + '"' : ''}`;
         await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
-            from: currentUser.nick, to: toUser,
-            text: `🎁🏅 ¡${currentUser.nick} te regaló el rango "${rank.label}" (${rank.fandom})!${message ? ' "' + message + '"' : ''}`,
+            from: currentUser.nick, fromNick: currentUser.nick, to: toUser, toNick: toUser,
+            msg: rankGiftMsg, text: rankGiftMsg,
             read: false, timestamp: window._fbServerTimestamp()
         });
         if (typeof _grantSecretAchievement === 'function') _grantSecretAchievement('gift_giver');

@@ -51,11 +51,12 @@ async function _getFloresVaultState(pairId) {
         const events = [];
         snap.forEach(d => {
             const x = d.data();
-            const txt = String(x.text || '');
+            const txt = String(x.msg || x.text || '');
             if (!txt.startsWith(tag)) return;
             try {
                 const payload = JSON.parse(txt.slice(tag.length));
-                events.push({ ts: x.timestamp ? new Date(x.timestamp).getTime() : 0, payload });
+                const dt = x.createdAt || x.created_at || x.timestamp;
+                events.push({ ts: dt ? new Date(dt).getTime() : 0, payload });
             } catch (e) {}
         });
         events.sort((a, b) => a.ts - b.ts);
@@ -73,10 +74,14 @@ async function _getFloresVaultState(pairId) {
 
 async function _pushFloresVaultEvent(pairId, partner, payload) {
     const tag = `[FLORES_VAULT_OP:${pairId}] `;
+    const body = tag + JSON.stringify(payload);
     await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
         from: currentUser.nick,
+        fromNick: currentUser.nick,
         to: partner || currentUser.nick,
-        text: tag + JSON.stringify(payload),
+        toNick: partner || currentUser.nick,
+        msg: body,
+        text: body,
         timestamp: window._fbServerTimestamp(),
         read: true
     });
@@ -465,10 +470,14 @@ async function sendFloresRequest() {
     const target = document.getElementById('flores-crush-select')?.value;
     if (!target) { showToast('Selecciona un usuario', '#ff4466'); return; }
     try {
+        const body = `[FLORES_REQ:pending] 💌 ${currentUser.nick} quiere ser tu pareja. Ve a Nobleza de las Flores para aceptarla.`;
         await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
             from: currentUser.nick,
+            fromNick: currentUser.nick,
             to: target,
-            text: `[FLORES_REQ:pending] 💌 ${currentUser.nick} quiere ser tu pareja. Ve a Nobleza de las Flores para aceptarla.`,
+            toNick: target,
+            msg: body,
+            text: body,
             timestamp: window._fbServerTimestamp(),
             read: false
         });
@@ -491,8 +500,11 @@ async function loadPendingFloresRequests() {
         const reqs = [];
         snap.forEach(doc => {
             const r = doc.data();
-            if (r.to === currentUser.nick && String(r.text || '').startsWith('[FLORES_REQ:pending]')) {
-                reqs.push({ id: doc.id, from: r.from, to: r.to, timestamp: r.timestamp });
+            const toN = r.toNick || r.to_nick || r.to;
+            const fromN = r.fromNick || r.from_nick || r.from;
+            const txt = String(r.msg || r.text || '');
+            if (toN === currentUser.nick && txt.startsWith('[FLORES_REQ:pending]')) {
+                reqs.push({ id: doc.id, from: fromN, to: toN, timestamp: r.createdAt || r.created_at || r.timestamp });
             }
         });
         return reqs;
@@ -504,15 +516,20 @@ async function acceptFloresRequest(requestId) {
     try {
         const snap = await window._fbGetDocs(window._fbCollection(window._db, 'messages'));
         let req = null;
-        snap.forEach(d => { if (String(d.id) === String(requestId)) req = { id: d.id, ...d.data() }; });
+        snap.forEach(d => {
+            if (String(d.id) === String(requestId)) {
+                const r = d.data();
+                req = { id: d.id, from: r.fromNick || r.from_nick || r.from, to: r.toNick || r.to_nick || r.to };
+            }
+        });
         if (!req || req.to !== currentUser.nick) { showToast('Solicitud no encontrada', '#ff4466'); return; }
 
         const nowIso = new Date().toISOString();
         await window._fbUpdateDoc(window._fbDoc(window._db, 'users', req.from), { parejaWith: req.to, parejaStartDate: nowIso });
         await window._fbUpdateDoc(window._fbDoc(window._db, 'users', req.to), { parejaWith: req.from, parejaStartDate: nowIso });
+        const accMsg = `[FLORES_REQ:accepted] 💕 ${req.to} aceptó tu solicitud de pareja.`;
         await window._fbUpdateDoc(window._fbDoc(window._db, 'messages', requestId), {
-            text: `[FLORES_REQ:accepted] 💕 ${req.to} aceptó tu solicitud de pareja.`,
-            read: true
+            msg: accMsg, text: accMsg, read: true
         }).catch(() => {});
 
         currentUser.parejaWith = req.from;
@@ -600,9 +617,10 @@ async function floresSendChat(partner) {
     if (!msg) return;
     try {
         const pairId = _floresPairId(currentUser.nick, partner);
-        const tag = `[FLORES_CHAT:${pairId}] `;
+        const body = `[FLORES_CHAT:${pairId}] ` + msg;
         await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
-            from: currentUser.nick, to: partner, text: tag + msg, timestamp: window._fbServerTimestamp(), read: false
+            from: currentUser.nick, fromNick: currentUser.nick, to: partner, toNick: partner,
+            msg: body, text: body, timestamp: window._fbServerTimestamp(), read: false
         });
         if (input) input.value = '';
         loadFloresChat(partner);
@@ -619,9 +637,10 @@ async function loadFloresChat(partner) {
         const msgs = [];
         snap.forEach(d => {
             const x = d.data();
-            const txt = String(x.text || '');
+            const txt = String(x.msg || x.text || '');
             if (!txt.startsWith(tag)) return;
-            msgs.push({ from: x.from, msg: txt.slice(tag.length), date: x.timestamp ? new Date(x.timestamp) : new Date() });
+            const dt = x.createdAt || x.created_at || x.timestamp;
+            msgs.push({ from: x.fromNick || x.from_nick || x.from, msg: txt.slice(tag.length), date: dt ? new Date(dt) : new Date() });
         });
         msgs.sort((a, b) => a.date - b.date);
         container.innerHTML = msgs.length ? msgs.map(m => {
@@ -660,9 +679,10 @@ async function sendFloresLetter(partner) {
     if (!msg) { showToast('Escribe algo antes de enviar', '#ff4466'); return; }
     try {
         const pairId = _floresPairId(currentUser.nick, partner);
-        const tag = `[FLORES_LETTER:${pairId}] `;
+        const body = `[FLORES_LETTER:${pairId}] ` + msg;
         await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
-            from: currentUser.nick, to: partner, text: tag + msg, timestamp: window._fbServerTimestamp(), read: false
+            from: currentUser.nick, fromNick: currentUser.nick, to: partner, toNick: partner,
+            msg: body, text: body, timestamp: window._fbServerTimestamp(), read: false
         });
         input.value = '';
         showToast('Carta enviada 💌', '#ff69b4');
@@ -681,11 +701,13 @@ async function loadFloresLetters(partner) {
         const letters = [];
         snap.forEach(d => {
             const x = d.data();
-            const txt = String(x.text || '');
+            const txt = String(x.msg || x.text || '');
             if (!txt.startsWith(tag)) return;
             const body = txt.slice(tag.length);
-            if (!x.from || !body) return;
-            letters.push({ from: x.from, msg: body, date: x.timestamp ? new Date(x.timestamp) : new Date() });
+            const fromN = x.fromNick || x.from_nick || x.from;
+            if (!fromN || !body) return;
+            const dt = x.createdAt || x.created_at || x.timestamp;
+            letters.push({ from: fromN, msg: body, date: dt ? new Date(dt) : new Date() });
         });
         if (!letters.length) {
             container.innerHTML = '<div class="empty-msg" style="font-size:11px;">No hay cartas aún 💌</div>';
@@ -886,8 +908,10 @@ async function floresSendGift(partner, giftId) {
     try {
         const pairId = _floresPairId(currentUser.nick, partner);
         await window._fbUpdateDoc(window._fbDoc(window._db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(-gift.price) });
+        const body = `[FLORES_GIFT:${pairId}:${gift.id}] ${gift.name}`;
         await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
-            from: currentUser.nick, to: partner, text: `[FLORES_GIFT:${pairId}:${gift.id}] ${gift.name}`, timestamp: window._fbServerTimestamp(), read: false
+            from: currentUser.nick, fromNick: currentUser.nick, to: partner, toNick: partner,
+            msg: body, text: body, timestamp: window._fbServerTimestamp(), read: false
         });
         await addTx({ type: 'Regalo Pareja', from: currentUser.nick, to: partner, amount: gift.price, note: `Regalo: ${gift.name}` });
         closeFloresGiftsModal();
@@ -907,13 +931,14 @@ async function loadFloresGifts(partner) {
         const gifts = [];
         snap.forEach(d => {
             const x = d.data();
-            const txt = String(x.text || '');
+            const txt = String(x.msg || x.text || '');
             if (!txt.startsWith(prefix)) return;
             const rest = txt.slice(prefix.length);
             const endIdx = rest.indexOf('] ');
             const gId = endIdx >= 0 ? rest.slice(0, endIdx) : '';
             const gDef = FLORES_GIFTS.find(g => g.id === gId) || { name: rest.slice(endIdx + 2) || 'Regalo', icon: 'fa-solid fa-gift', color: '#ff69b4' };
-            gifts.push({ from: x.from, to: x.to || partner, name: gDef.name, icon: gDef.icon, color: gDef.color, date: x.timestamp ? new Date(x.timestamp) : new Date() });
+            const dt = x.createdAt || x.created_at || x.timestamp;
+            gifts.push({ from: x.fromNick || x.from_nick || x.from, to: x.toNick || x.to_nick || x.to || partner, name: gDef.name, icon: gDef.icon, color: gDef.color, date: dt ? new Date(dt) : new Date() });
         });
         gifts.sort((a, b) => b.date - a.date);
         container.innerHTML = gifts.length ? gifts.slice(0, 10).map(g => `
@@ -1032,8 +1057,12 @@ function renderFloresAchievementsUI() {
 async function floresNotify(to, title, body) {
     if (!window._db || !to) return;
     try {
+        const msgText = `${title}: ${body}`;
         await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
-            from: currentUser ? currentUser.nick : 'Sistema', to, text: `${title}: ${body}`, timestamp: window._fbServerTimestamp(), read: false
+            from: currentUser ? currentUser.nick : 'Sistema',
+            fromNick: currentUser ? currentUser.nick : 'Sistema',
+            to, toNick: to, msg: msgText, text: msgText,
+            timestamp: window._fbServerTimestamp(), read: false
         });
     } catch (e) {}
 }
