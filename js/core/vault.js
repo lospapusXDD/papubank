@@ -11,34 +11,38 @@ function getVaultInterestRate(user) {
 }
 
 async function logVaultOp(scope, vaultId, type, by, to, amount, note) {
-    if (!window._db) return;
     try {
-        await window._fbAddDoc(window._fbCollection(window._db, 'vault_ops'), {
-            scope: scope,
-            vaultId: vaultId,
-            type: type,
-            by: by || 'Sistema',
-            to: to || by || 'Sistema',
-            amount: amount || 0,
-            note: note || '',
-            timestamp: window._fbServerTimestamp()
-        });
-    } catch(e) { console.error('Vault op error:', e); }
+        const lsKey = `vault_ops_${scope}_${vaultId}`;
+        const list = JSON.parse(localStorage.getItem(lsKey) || '[]');
+        list.unshift({ scope, vaultId, type, by: by || 'Sistema', to: to || by || 'Sistema', amount: amount || 0, note: note || '', timestamp: new Date().toISOString() });
+        localStorage.setItem(lsKey, JSON.stringify(list.slice(0, 50)));
+    } catch (e) {}
 }
 
 async function fetchVaultOps(scope, vaultId, max) {
-    if (!window._db) return [];
     try {
-        const snap = await window._fbGetDocs(window._fbCollection(window._db, 'vault_ops'));
+        const lsKey = `vault_ops_${scope}_${vaultId}`;
+        const local = JSON.parse(localStorage.getItem(lsKey) || '[]');
+        if (local.length) return local.slice(0, max || 30);
+        if (!window._db) return [];
+        const txSnap = await window._fbGetDocs(window._fbCollection(window._db, 'transactions'));
         const ops = [];
-        snap.forEach(d => {
-            const o = d.data();
-            if (o.scope === scope && o.vaultId === vaultId) ops.push({ id: d.id, ...o });
+        txSnap.forEach(d => {
+            const t = d.data();
+            const type = String(t.type || '').toLowerCase();
+            if (!type.includes('bóveda') && !type.includes('boveda')) return;
+            ops.push({
+                type: (t.to === 'Bóveda Compartida' || t.to === 'Bóveda') ? 'deposit' : 'withdraw',
+                by: t.from_user || t.from || 'Sistema',
+                to: t.to_user || t.to || 'Sistema',
+                amount: t.amount || 0,
+                note: t.note || '',
+                timestamp: t.timestamp
+            });
         });
-        ops.sort((a, b) => (b.timestamp ? (b.timestamp.toMillis ? b.timestamp.toMillis() : new Date(b.timestamp).getTime()) : 0)
-                          - (a.timestamp ? (a.timestamp.toMillis ? a.timestamp.toMillis() : new Date(a.timestamp).getTime()) : 0));
+        ops.sort((a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime());
         return ops.slice(0, max || 30);
-    } catch(e) { console.error(e); return []; }
+    } catch (e) { return []; }
 }
 
 function renderOpsList(container, ops) {

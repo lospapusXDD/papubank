@@ -515,35 +515,37 @@ function _formatBotMarkdown(text) {
         .replace(/\n/g, '<br>');
 }
 
-/* ── Persistencia de historial en Firestore ── */
+/* ── Persistencia de historial por cuenta (localStorage + vaults/papubot_*) ── */
 async function _savePapuBotHistory() {
-    if (!currentUser || !window._db) return;
+    if (!currentUser) return;
+    const toSave = _papubotHistory.slice(-PAPUBOT_MAX_HISTORY);
+    try { localStorage.setItem('papubot_history_' + currentUser.nick, JSON.stringify(toSave)); } catch (e) {}
+    if (!window._db) return;
     try {
-        const toSave = _papubotHistory.slice(-PAPUBOT_MAX_HISTORY);
         await window._fbSetDoc(
-            window._fbDoc(window._db, 'papubot_chats', currentUser.nick),
+            window._fbDoc(window._db, 'vaults', 'papubot_' + currentUser.nick),
             { messages: JSON.stringify(toSave), updatedAt: window._fbServerTimestamp() }
         );
     } catch (e) {
-        console.warn('PapuBot: no se pudo guardar historial', e);
+        console.warn('PapuBot: no se pudo guardar historial en servidor', e);
     }
 }
 
 async function _loadPapuBotHistory() {
-    if (!currentUser || !window._db) return [];
-    try {
-        const snap = await window._fbGetDoc(
-            window._fbDoc(window._db, 'papubot_chats', currentUser.nick)
-        );
-        if (snap.exists()) {
-            const data = snap.data();
-            const msgs = JSON.parse(data.messages || '[]');
-            return Array.isArray(msgs) ? msgs : [];
-        }
-    } catch (e) {
-        console.warn('PapuBot: no se pudo cargar historial', e);
+    if (!currentUser) return [];
+    if (window._db) {
+        try {
+            const snap = await window._fbGetDoc(window._fbDoc(window._db, 'vaults', 'papubot_' + currentUser.nick));
+            if (snap.exists() && snap.data().messages) {
+                const msgs = JSON.parse(snap.data().messages || '[]');
+                if (Array.isArray(msgs) && msgs.length) return msgs;
+            }
+        } catch (e) {}
     }
-    return [];
+    try {
+        const local = JSON.parse(localStorage.getItem('papubot_history_' + currentUser.nick) || '[]');
+        return Array.isArray(local) ? local : [];
+    } catch (e) { return []; }
 }
 
 async function _callGroqPapuBot(userMsg) {
@@ -633,9 +635,10 @@ async function clearPapuBotChat() {
     if (!ok) return;
     _papubotHistory = [];
     _papubotLoaded = false;
+    try { localStorage.removeItem('papubot_history_' + currentUser.nick); } catch (e) {}
     try {
         await window._fbSetDoc(
-            window._fbDoc(window._db, 'papubot_chats', currentUser.nick),
+            window._fbDoc(window._db, 'vaults', 'papubot_' + currentUser.nick),
             { messages: '[]', updatedAt: window._fbServerTimestamp() }
         );
     } catch (e) {}
@@ -694,17 +697,7 @@ function getWeekKey(dt) {
 }
 
 async function trackActivity() {
-    if (!currentUser || !window._db) return;
-    const week = getWeekKey();
-    try {
-        const docRef = window._fbDoc(window._db, 'weekly_activity', week + '_' + currentUser.nick);
-        const snap = await window._fbGetDoc(docRef);
-        if (snap.exists()) {
-            await window._fbUpdateDoc(docRef, { count: window._fbIncrement(1) });
-        } else {
-            await window._fbSetDoc(docRef, { nick: currentUser.nick, week: week, count: 1 });
-        }
-    } catch(e) { console.error('trackActivity:', e); }
+    // Actividad semanal se calcula desde /transactions (evita llamada 404 a weekly_activity)
 }
 
 async function loadTopSemanal() {
@@ -712,12 +705,20 @@ async function loadTopSemanal() {
     const container = document.getElementById('top-content');
     if (!container) return;
     container.innerHTML = '<div class="empty-msg"><i class="fa-solid fa-spinner fa-spin"></i> Cargando ranking semanal...</div>';
-    const week = getWeekKey();
     try {
-        const snap = await window._fbGetDocs(window._fbCollection(window._db, 'weekly_activity'));
-        const rows = [];
-        snap.forEach(d => { if (d.data().week === week) rows.push({ nick: d.data().nick, count: d.data().count || 0 }); });
-        rows.sort((a, b) => b.count - a.count);
+        const txSnap = await window._fbGetDocs(window._fbCollection(window._db, 'transactions'));
+        const weekAgo = Date.now() - 7 * 86400000;
+        const counts = {};
+        txSnap.forEach(d => {
+            const t = d.data();
+            const ts = t.timestamp ? new Date(t.timestamp).getTime() : 0;
+            if (ts && ts < weekAgo) return;
+            const actor = t.from_user || t.from;
+            if (actor && actor !== 'Sistema' && actor !== 'Banco' && actor !== 'Bóveda Compartida' && actor !== 'Nobleza de las Flores') {
+                counts[actor] = (counts[actor] || 0) + 1;
+            }
+        });
+        const rows = Object.entries(counts).map(([nick, count]) => ({ nick, count })).sort((a, b) => b.count - a.count);
 
         const userSnap = await window._fbGetDocs(window._fbCollection(window._db, 'users'));
         const usersMap = {};
