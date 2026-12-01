@@ -226,7 +226,7 @@ function showPage(pageId) {
         case 'papubot':     loadPapuBot();       break;
         case 'top':         loadTopSemanal();    break;
         case 'inversiones': loadInvestments();   break;
-        case 'rewards':     loadRewards();       break;
+        case 'rewards':     loadRewards(); if(typeof initCouponUI==='function') initCouponUI(); break;
         case 'solicitudes': loadSolicitudes();   break;
         case 'perfiles':    loadPerfiles();      break;
         case 'perfil':      loadProfile();       break;
@@ -704,6 +704,7 @@ async function loadDashboard() {
     if (!currentUser || !bankAccount) return;
     try { bankAccount = await apiFetch('GET', '/bank/' + currentUser.nick); } catch(e) {}
     if (typeof renderDashboardBirthdayBanner === 'function') renderDashboardBirthdayBanner();
+    if (typeof refreshNotifBell === 'function') refreshNotifBell();
     const bal = bankAccount.balance || 0;
     const tier = getBankTier(bal);
 

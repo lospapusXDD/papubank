@@ -35,6 +35,8 @@
 
 <!-- Manifest (PWA) -->
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
 </head>
 <body>
@@ -357,6 +359,13 @@
       </div>
       <div class="header-right">
         <div id="papu-clock" class="papu-clock"></div>
+        <div style="position:relative;">
+          <button class="btn-icon" id="notif-bell-btn" onclick="if(typeof toggleNotifPopover==='function') toggleNotifPopover()" title="Notificaciones" style="position:relative;">
+            <i class="fa-solid fa-bell" style="font-size:18px;color:var(--text-main);"></i>
+            <span id="notif-bell-badge" style="display:none;position:absolute;top:-3px;right:-4px;background:#ff4466;color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:10px;min-width:16px;text-align:center;">0</span>
+          </button>
+          <div id="notif-bell-popover" class="glass-card" style="display:none;position:absolute;right:0;top:38px;width:300px;max-height:360px;overflow-y:auto;z-index:9999;padding:12px;border-color:var(--primary);box-shadow:0 10px 30px rgba(0,0,0,0.6);"></div>
+        </div>
         <div class="header-user-widget">
           <div class="header-user-text">
             <span id="header-user-nick" style="font-weight:700;font-size:13px;"></span>
@@ -896,6 +905,17 @@
     <!-- ════════ PAGE: REWARDS ════════ -->
     <section class="page" id="page-rewards">
       <div class="page-inner">
+        <div class="glass-card" id="coupon-redeem-card" style="margin-bottom:18px;border-color:rgba(251,191,36,0.35);background:linear-gradient(135deg,rgba(251,191,36,0.08),rgba(0,0,0,0));">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <h3 class="section-title" style="margin-bottom:0;font-size:14px;"><i class="fa-solid fa-ticket" style="color:var(--gold);"></i> Canjear Cupón / Código</h3>
+            <button class="btn btn-secondary" id="btn-admin-create-coupon" onclick="if(typeof showCreateCouponModal==='function') showCreateCouponModal()" style="display:none;font-size:10px;padding:4px 10px;"><i class="fa-solid fa-plus"></i> Crear Cupón (Admin)</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" class="form-control" id="coupon-code-input" placeholder="Escribe tu código (ej: PAPU2026)..." style="flex:1;text-transform:uppercase;" onkeydown="if(event.key==='Enter' && typeof redeemCouponUI==='function') redeemCouponUI()">
+            <button class="btn btn-primary" onclick="if(typeof redeemCouponUI==='function') redeemCouponUI()" style="white-space:nowrap;"><i class="fa-solid fa-gift"></i> Canjear</button>
+          </div>
+          <div id="coupon-admin-list" style="margin-top:10px;"></div>
+        </div>
         <div id="rewards-content"><div class="empty-msg"><i class="fa-solid fa-spinner fa-spin"></i> Cargando...</div></div>
       </div>
     </section>
@@ -2143,7 +2163,7 @@ window.resolveAvatar = function(av) {
 <script src="js/social/chat.js?v=24"></script>
   <script src="js/social/board.js?v=20"></script>
   <script src="js/social/comments.js?v=26"></script>
-  <script src="js/social/social.js?v=28"></script>
+  <script src="js/social/social.js?v=29"></script>
   <script src="js/social/logros.js?v=18"></script>
   <script src="js/fandoms/ben10.js?v=22"></script>
   <script src="js/fandoms/mha.js?v=22"></script>
@@ -2165,7 +2185,7 @@ window.resolveAvatar = function(av) {
   <script src="js/social/extras.js?v=24"></script>
   <script src="js/social/minigames.js?v=20"></script>
 <script src="js/social/media-player.js?v=23"></script>
-<script src="js/core/app.js?v=30"></script>
+<script src="js/core/app.js?v=31"></script>
 
 <!-- ════════════════════════════════════════════════════════════
      INLINE HELPERS (small things that need DOM)
