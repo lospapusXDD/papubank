@@ -32,6 +32,7 @@
 
 <!-- Main Styles -->
 <link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/admin.css?v=1">
 
 <!-- Manifest (PWA) -->
 <link rel="manifest" href="manifest.json">
@@ -1579,119 +1580,259 @@ function installPapusBankPWA() {
       </div>
     </section>
 
-    <!-- ════════ PAGE: ADMIN (GOD MODE) ════════ -->
+    <!-- ════════ PAGE: ADMIN (GOD MODE) · Panel de Control v2 ════════ -->
     <section class="page" id="page-admin">
-      <div class="page-inner">
+      <div class="page-inner adm">
 
-        <!-- SECURITY GATEWAY (Hidden by default, shown if not unlocked) -->
-        <div id="god-mode-gateway" class="glass-card text-center" style="margin-top:40px; border-color:var(--danger); box-shadow:0 0 30px rgba(255,68,102,0.3);">
-          <div style="font-size:48px; color:var(--danger); margin-bottom:16px;"><i class="fa-solid fa-radiation"></i></div>
-          <h2 style="font-family:'Orbitron',sans-serif; color:var(--danger);">ACCESO RESTRINGIDO</h2>
-          <p style="color:var(--text-muted); font-size:12px; margin-bottom:24px;">Este panel contiene poder destructivo. Ingresa la Clave Maestra de Dios para continuar.</p>
-          <div class="form-group" style="max-width:300px; margin:0 auto;">
-            <input type="password" id="god-password-input" class="form-control text-center" placeholder="Clave Maestra..." style="font-family:'Orbitron',sans-serif; font-weight:bold; letter-spacing:1px; color:var(--danger);">
+        <!-- PUERTA DE ACCESO (se muestra mientras God Mode está bloqueado) -->
+        <div id="god-mode-gateway" class="adm-gate">
+          <div class="adm-gate-card">
+            <div class="adm-gate-logo"><i class="fa-solid fa-building-columns"></i></div>
+            <div class="adm-eyebrow">PapusBank · Zona restringida</div>
+            <h2 class="adm-gate-title">Panel de Control</h2>
+            <p class="adm-gate-text">Acceso exclusivo para Owner/Admin. Las acciones de este panel afectan a la economía de todo el clan.</p>
+            <form class="adm-gate-form" onsubmit="unlockGodMode(); return false;" autocomplete="off">
+              <label class="adm-label" for="god-password-input">Clave maestra</label>
+              <div class="adm-input-wrap">
+                <i class="fa-solid fa-key"></i>
+                <input type="password" id="god-password-input" class="adm-input" placeholder="••••••••" autocomplete="off">
+                <button type="button" class="adm-icon-btn" onclick="admTogglePassword()" title="Mostrar/ocultar"><i class="fa-solid fa-eye" id="god-password-eye"></i></button>
+              </div>
+              <div class="adm-gate-error" id="god-gate-error"></div>
+              <button type="submit" class="adm-btn adm-btn-primary adm-btn-block" id="god-unlock-btn">
+                <i class="fa-solid fa-unlock-keyhole"></i> Entrar al panel
+              </button>
+            </form>
+            <div class="adm-gate-foot"><i class="fa-solid fa-shield-halved"></i> Sesión del panel solo en esta pestaña · se bloquea al recargar</div>
           </div>
-          <button class="btn btn-danger" style="margin-top:16px; padding:10px 30px; font-weight:bold; text-transform:uppercase; letter-spacing:1px;" onclick="unlockGodMode()">
-            <i class="fa-solid fa-unlock-keyhole"></i> Autenticar
-          </button>
         </div>
 
-        <!-- GOD MODE DASHBOARD (Hidden until unlocked) -->
-        <div id="god-mode-dashboard" style="display:none;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid rgba(255,68,102,0.3); padding-bottom:10px;">
-            <h2 class="section-title" style="margin:0; color:var(--danger);"><i class="fa-solid fa-biohazard"></i> GOD MODE DASHBOARD</h2>
-            <button class="btn btn-secondary" style="font-size:11px;" onclick="lockGodMode()"><i class="fa-solid fa-lock"></i> Bloquear</button>
-          </div>
+        <!-- PANEL (oculto hasta desbloquear) -->
+        <div id="god-mode-dashboard" class="adm-shell" style="display:none;">
 
-          <!-- Stats Overview -->
-          <div id="admin-stats-container" class="grid-container" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:24px;">
-            <div class="empty-msg"><i class="fa-solid fa-spinner fa-spin"></i> Cargando stats...</div>
-          </div>
-
-          <!-- MODULE 1: MACROECONOMY -->
-          <h3 class="section-title" style="font-size:14px; color:var(--gold);"><i class="fa-solid fa-globe"></i> Control Macroecónomico</h3>
-          <div class="grid-container" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-bottom:24px;">
-            <button class="btn btn-secondary" onclick="godAirdropGlobal()" style="text-align:left;"><i class="fa-solid fa-parachute-box" style="color:var(--primary)"></i> Airdrop Global</button>
-            <button class="btn btn-secondary" onclick="godEconomicCrisis()" style="text-align:left;"><i class="fa-solid fa-arrow-trend-down" style="color:var(--danger)"></i> Provocar Crisis (-10%)</button>
-            <button class="btn btn-secondary" onclick="godEconomicBoom()" style="text-align:left;"><i class="fa-solid fa-arrow-trend-up" style="color:#00ffaa"></i> Provocar Boom (+10%)</button>
-            <button class="btn btn-danger" onclick="godFreezeAll()" style="text-align:left;"><i class="fa-solid fa-snowflake"></i> Congelar Todo</button>
-            <button class="btn btn-secondary" onclick="adminPayInterest()" id="pay-interest-btn" style="text-align:left;"><i class="fa-solid fa-percent" style="color:var(--gold)"></i> Pagar Intereses</button>
-            <button class="btn btn-danger" onclick="godResetAllBalances()" style="text-align:left;"><i class="fa-solid fa-trash-can"></i> Wipe Base de Datos ⚠️</button>
-            <button class="btn btn-secondary" onclick="godRepairDatabase()" style="text-align:left; border-color:var(--secondary);"><i class="fa-solid fa-screwdriver-wrench" style="color:var(--secondary);"></i> Reparar Cuentas Dañadas 🔧</button>
-            <button class="btn btn-secondary" onclick="godBackupDatabase()" style="text-align:left; border-color:#00ffaa;color:#00ffaa;"><i class="fa-solid fa-download"></i> Backup Completo 📦</button>
-          </div>
-
-          <!-- MODULE 2: MARKET MANIPULATION -->
-          <h3 class="section-title" style="font-size:14px; color:var(--secondary);"><i class="fa-solid fa-shop"></i> Manipulación de Mercado</h3>
-          <div class="grid-container" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-bottom:24px;">
-            <button class="btn btn-secondary" onclick="godFlashSale()" style="text-align:left;"><i class="fa-solid fa-tags" style="color:var(--secondary)"></i> Flash Sale (50% Off)</button>
-            <button class="btn btn-secondary" onclick="godResetCooldowns()" style="text-align:left;"><i class="fa-solid fa-clock-rotate-left" style="color:var(--primary)"></i> Resetear Cooldowns</button>
-            <button class="btn btn-secondary" onclick="adminResetConfig()" style="text-align:left;"><i class="fa-solid fa-gear"></i> Configuración Interna</button>
-            <button class="btn btn-secondary" onclick="godAddStoreItem()" style="text-align:left;"><i class="fa-solid fa-cart-plus"></i> Crear Item Mágico</button>
-          </div>
-
-          <!-- MODULE 2.5: RENOMBRAR USUARIOS -->
-          <h3 class="section-title" style="font-size:14px; color:var(--primary);"><i class="fa-solid fa-pen"></i> Renombrar Usuarios</h3>
-          <div class="glass-card" style="border-color:var(--primary);margin-bottom:24px;">
-            <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">Cambia el nick de un usuario. Se actualizará en todas sus transacciones y datos.</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input class="form-control" id="admin-rename-old" type="text" placeholder="Nick actual" style="flex:1;min-width:120px;">
-              <input class="form-control" id="admin-rename-new" type="text" placeholder="Nuevo nick" style="flex:1;min-width:120px;">
-              <button class="btn btn-primary" onclick="adminRenameUser()" style="font-size:11px;"><i class="fa-solid fa-pen"></i> Renombrar</button>
-            </div>
-          </div>
-
-          <!-- MODULE 3: REPORTS -->
-          <h3 class="section-title" style="font-size:14px; color:var(--danger);"><i class="fa-solid fa-flag"></i> Reports de Usuarios</h3>
-          <div class="grid-container" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-bottom:24px;">
-            <button class="btn btn-secondary" onclick="loadAdminReports()" style="text-align:left;"><i class="fa-solid fa-inbox" style="color:var(--danger)"></i> Ver Reports</button>
-          </div>
-
-          <!-- MODULE 4: EVENTOS DEL CLAN -->
-          <h3 class="section-title" style="font-size:14px; color:var(--gold);"><i class="fa-solid fa-fire"></i> Eventos del Clan</h3>
-          <div class="glass-card" style="border-color:rgba(255,215,0,0.35); margin-bottom:24px;">
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:12px;">
-              <input class="form-control" id="event-title-input" type="text" placeholder="Título (ej: Semana sin comisiones)">
-              <input class="form-control" id="event-desc-input" type="text" placeholder="Descripción (opcional)">
-              <select class="form-control" id="event-type-select">
-                <option value="sin_comision">🔥 Sin comisión en transferencias</option>
-                <option value="doble_karma">❤️ Karma x2</option>
-              </select>
-              <input class="form-control" id="event-days-input" type="number" min="1" max="30" value="3" placeholder="Días">
-            </div>
-            <button class="btn btn-primary" onclick="createEvent()" style="font-size:12px;"><i class="fa-solid fa-fire" style="color:var(--gold)"></i> Crear Evento</button>
-            <div style="margin-top:14px; border-top:1px solid rgba(255,255,255,0.06); padding-top:12px;">
-              <div id="admin-events-list"><div class="empty-msg">Cargando eventos...</div></div>
-            </div>
-          </div>
-
-          <!-- Accounts list & User God Management -->
-          <div class="glass-card" style="border-color:var(--danger);">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
-              <h3 class="section-title" style="font-size:14px;margin:0;color:var(--danger);"><i class="fa-solid fa-users-rays"></i> Gestión Divina de Usuarios</h3>
+          <!-- Navegación lateral del panel -->
+          <aside class="adm-nav">
+            <div class="adm-brand">
+              <div class="adm-brand-logo"><i class="fa-solid fa-building-columns"></i></div>
               <div>
-                <button class="btn btn-primary" style="font-size:11px;" onclick="adminOpenCreateUser()"><i class="fa-solid fa-user-plus"></i> Crear Nuevo</button>
-                <button class="btn btn-secondary" style="font-size:11px;" onclick="loadAdminAccounts()"><i class="fa-solid fa-rotate"></i> Refrescar</button>
+                <div class="adm-brand-name">PapusBank</div>
+                <div class="adm-brand-sub">Panel de Control</div>
               </div>
             </div>
-            <div style="overflow-x:auto;">
-              <table class="data-table" style="font-size:11px;">
-                <thead>
-                  <tr>
-                    <th>Usuario</th>
-                    <th>Saldo</th>
-                    <th>Rango</th>
-                    <th>Estado</th>
-                    <th>Acciones Divinas</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-accounts-list">
-                  <tr><td colspan="5" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> Cargando...</td></tr>
-                </tbody>
-              </table>
+            <nav class="adm-nav-list" id="adm-nav">
+              <button class="adm-nav-item active" data-sec="overview" onclick="admShowSection('overview')"><i class="fa-solid fa-gauge-high"></i><span>Resumen</span></button>
+              <button class="adm-nav-item" data-sec="users" onclick="admShowSection('users')"><i class="fa-solid fa-users"></i><span>Usuarios</span><em class="adm-nav-count" id="adm-nav-users-count">–</em></button>
+              <button class="adm-nav-item" data-sec="economy" onclick="admShowSection('economy')"><i class="fa-solid fa-coins"></i><span>Economía</span></button>
+              <button class="adm-nav-item" data-sec="market" onclick="admShowSection('market')"><i class="fa-solid fa-store"></i><span>Mercado</span></button>
+              <button class="adm-nav-item" data-sec="events" onclick="admShowSection('events')"><i class="fa-solid fa-fire"></i><span>Eventos</span></button>
+              <button class="adm-nav-item" data-sec="moderation" onclick="admShowSection('moderation')"><i class="fa-solid fa-gavel"></i><span>Moderación</span></button>
+            </nav>
+            <div class="adm-nav-foot">
+              <div class="adm-api" id="adm-api-status"><span class="adm-dot"></span><span>Comprobando API…</span></div>
+              <button class="adm-btn adm-btn-ghost adm-btn-block" onclick="lockGodMode()"><i class="fa-solid fa-lock"></i> Bloquear panel</button>
             </div>
+          </aside>
+
+          <!-- Contenido -->
+          <div class="adm-main">
+            <header class="adm-topbar">
+              <div>
+                <div class="adm-eyebrow" id="adm-crumb">Panel de Control</div>
+                <h2 class="adm-title" id="adm-section-title">Resumen</h2>
+              </div>
+              <div class="adm-topbar-actions">
+                <span class="adm-updated" id="adm-last-updated"></span>
+                <button class="adm-btn adm-btn-ghost" onclick="admRefreshAll()" title="Recargar datos"><i class="fa-solid fa-rotate"></i><span> Actualizar</span></button>
+              </div>
+            </header>
+
+            <!-- ── RESUMEN ── -->
+            <section class="adm-section active" data-sec="overview">
+              <div id="admin-stats-container" class="adm-stats">
+                <div class="adm-skel"></div><div class="adm-skel"></div><div class="adm-skel"></div><div class="adm-skel"></div>
+              </div>
+              <div class="adm-grid-2">
+                <div class="adm-card">
+                  <div class="adm-card-head"><h3><i class="fa-solid fa-trophy"></i> Cuentas con más saldo</h3><button class="adm-link" onclick="admShowSection('users')">Ver todas</button></div>
+                  <div id="adm-top-accounts" class="adm-mini-list"><div class="adm-empty">Cargando…</div></div>
+                </div>
+                <div class="adm-card">
+                  <div class="adm-card-head"><h3><i class="fa-solid fa-bolt"></i> Accesos rápidos</h3></div>
+                  <div class="adm-quick">
+                    <button class="adm-quick-btn" onclick="adminOpenCreateUser()"><i class="fa-solid fa-user-plus"></i><span>Crear usuario</span></button>
+                    <button class="adm-quick-btn" onclick="godAirdropGlobal()"><i class="fa-solid fa-parachute-box"></i><span>Airdrop global</span></button>
+                    <button class="adm-quick-btn" onclick="adminPayInterest()"><i class="fa-solid fa-percent"></i><span>Pagar intereses</span></button>
+                    <button class="adm-quick-btn" onclick="loadAdminReports()"><i class="fa-solid fa-flag"></i><span>Ver reports</span></button>
+                    <button class="adm-quick-btn" onclick="godBackupDatabase()"><i class="fa-solid fa-download"></i><span>Backup</span></button>
+                    <button class="adm-quick-btn" onclick="admShowSection('events')"><i class="fa-solid fa-fire"></i><span>Nuevo evento</span></button>
+                  </div>
+                  <div class="adm-card-head" style="margin-top:18px;"><h3><i class="fa-solid fa-clock"></i> Actividad reciente</h3></div>
+                  <div id="adm-recent-logins" class="adm-mini-list"><div class="adm-empty">Cargando…</div></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ── USUARIOS ── -->
+            <section class="adm-section" data-sec="users">
+              <div class="adm-card">
+                <div class="adm-toolbar">
+                  <div class="adm-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="search" id="adm-user-search" class="adm-input" placeholder="Buscar por nick o rango…" oninput="admRenderUsers()">
+                  </div>
+                  <select id="adm-user-filter" class="adm-select" onchange="admRenderUsers()">
+                    <option value="all">Todos</option>
+                    <option value="active">Activos</option>
+                    <option value="frozen">Congelados</option>
+                    <option value="banned">Baneados</option>
+                    <option value="staff">Staff</option>
+                    <option value="vip">VIP</option>
+                  </select>
+                  <select id="adm-user-sort" class="adm-select" onchange="admRenderUsers()">
+                    <option value="balance-desc">Saldo ↓</option>
+                    <option value="balance-asc">Saldo ↑</option>
+                    <option value="nick">Nick A–Z</option>
+                    <option value="login">Último acceso</option>
+                    <option value="tx">Transacciones</option>
+                  </select>
+                  <div class="adm-toolbar-spacer"></div>
+                  <button class="adm-btn adm-btn-ghost" onclick="loadAdminAccounts(true)"><i class="fa-solid fa-rotate"></i><span> Refrescar</span></button>
+                  <button class="adm-btn adm-btn-primary" onclick="adminOpenCreateUser()"><i class="fa-solid fa-user-plus"></i><span> Crear usuario</span></button>
+                </div>
+                <div class="adm-result-count" id="adm-user-count"></div>
+                <div class="adm-table-wrap">
+                  <table class="adm-table">
+                    <thead>
+                      <tr>
+                        <th>Usuario</th>
+                        <th>Saldo</th>
+                        <th>Rango</th>
+                        <th>Estado</th>
+                        <th>Último acceso</th>
+                        <th class="adm-th-actions">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-accounts-list">
+                      <tr><td colspan="6" class="adm-td-msg"><i class="fa-solid fa-spinner fa-spin"></i> Cargando…</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- ── ECONOMÍA ── -->
+            <section class="adm-section" data-sec="economy">
+              <div class="adm-group-title">Distribución</div>
+              <div class="adm-actions-grid">
+                <button class="adm-action" onclick="godAirdropGlobal()"><i class="fa-solid fa-parachute-box adm-c-primary"></i><div><strong>Airdrop global</strong><span>Suma PPC a todas las cuentas.</span></div></button>
+                <button class="adm-action" onclick="adminPayInterest()" id="pay-interest-btn"><i class="fa-solid fa-percent adm-c-gold"></i><div><strong>Pagar intereses</strong><span>Aplica el interés configurado a los saldos.</span></div></button>
+              </div>
+              <div class="adm-group-title">Ciclos económicos</div>
+              <div class="adm-actions-grid">
+                <button class="adm-action" onclick="godEconomicBoom()"><i class="fa-solid fa-arrow-trend-up adm-c-green"></i><div><strong>Boom (+10%)</strong><span>Sube un 10% todos los saldos.</span></div></button>
+                <button class="adm-action" onclick="godEconomicCrisis()"><i class="fa-solid fa-arrow-trend-down adm-c-danger"></i><div><strong>Crisis (−10%)</strong><span>Baja un 10% todos los saldos.</span></div></button>
+              </div>
+              <div class="adm-group-title">Mantenimiento</div>
+              <div class="adm-actions-grid">
+                <button class="adm-action" onclick="godRepairDatabase()"><i class="fa-solid fa-screwdriver-wrench adm-c-green"></i><div><strong>Reparar cuentas</strong><span>Corrige cuentas dañadas o incompletas.</span></div></button>
+                <button class="adm-action" onclick="godBackupDatabase()"><i class="fa-solid fa-download adm-c-primary"></i><div><strong>Backup completo</strong><span>Descarga una copia JSON de los datos.</span></div></button>
+              </div>
+              <div class="adm-danger-zone">
+                <div class="adm-danger-head"><i class="fa-solid fa-triangle-exclamation"></i> Zona de peligro</div>
+                <div class="adm-danger-row">
+                  <div><strong>Congelar todo el banco</strong><span>Nadie podrá transferir hasta descongelar cuentas.</span></div>
+                  <button class="adm-btn adm-btn-danger-outline" onclick="godFreezeAll()"><i class="fa-solid fa-snowflake"></i> Congelar todo</button>
+                </div>
+                <div class="adm-danger-row">
+                  <div><strong>Wipe de saldos</strong><span>Resetea los saldos de toda la base de datos. Irreversible.</span></div>
+                  <button class="adm-btn adm-btn-danger" onclick="godResetAllBalances()"><i class="fa-solid fa-trash-can"></i> Wipe</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- ── MERCADO ── -->
+            <section class="adm-section" data-sec="market">
+              <div class="adm-actions-grid">
+                <button class="adm-action" onclick="godFlashSale()"><i class="fa-solid fa-tags adm-c-green"></i><div><strong>Flash Sale (50%)</strong><span>Descuento temporal en la tienda.</span></div></button>
+                <button class="adm-action" onclick="godResetCooldowns()"><i class="fa-solid fa-clock-rotate-left adm-c-primary"></i><div><strong>Resetear cooldowns</strong><span>Libera los tiempos de espera.</span></div></button>
+                <button class="adm-action" onclick="godAddStoreItem()"><i class="fa-solid fa-cart-plus adm-c-purple"></i><div><strong>Crear item mágico</strong><span>Añade un objeto a la tienda.</span></div></button>
+                <button class="adm-action" onclick="adminResetConfig()"><i class="fa-solid fa-sliders adm-c-gold"></i><div><strong>Configuración del banco</strong><span>Interés, comisión, saldo inicial, préstamos (solo Owner).</span></div></button>
+              </div>
+            </section>
+
+            <!-- ── EVENTOS ── -->
+            <section class="adm-section" data-sec="events">
+              <div class="adm-grid-2">
+                <div class="adm-card">
+                  <div class="adm-card-head"><h3><i class="fa-solid fa-plus"></i> Nuevo evento del clan</h3></div>
+                  <div class="adm-form">
+                    <label class="adm-label" for="event-title-input">Título</label>
+                    <input class="adm-input" id="event-title-input" type="text" placeholder="Ej: Semana sin comisiones">
+                    <label class="adm-label" for="event-desc-input">Descripción <em>(opcional)</em></label>
+                    <input class="adm-input" id="event-desc-input" type="text" placeholder="Se mostrará en el dashboard">
+                    <div class="adm-form-row">
+                      <div>
+                        <label class="adm-label" for="event-type-select">Tipo</label>
+                        <select class="adm-select" id="event-type-select">
+                          <option value="sin_comision">🔥 Sin comisión en transferencias</option>
+                          <option value="doble_karma">❤️ Karma x2</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="adm-label" for="event-days-input">Duración (días)</label>
+                        <input class="adm-input" id="event-days-input" type="number" min="1" max="30" value="3">
+                      </div>
+                    </div>
+                    <button class="adm-btn adm-btn-primary" onclick="createEvent()"><i class="fa-solid fa-fire"></i> Crear evento</button>
+                  </div>
+                </div>
+                <div class="adm-card">
+                  <div class="adm-card-head"><h3><i class="fa-solid fa-calendar-check"></i> Eventos activos</h3><button class="adm-link" onclick="typeof loadActiveEvents==='function' && loadActiveEvents()">Recargar</button></div>
+                  <div id="admin-events-list"><div class="adm-empty">Cargando eventos…</div></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ── MODERACIÓN ── -->
+            <section class="adm-section" data-sec="moderation">
+              <div class="adm-grid-2">
+                <div class="adm-card">
+                  <div class="adm-card-head"><h3><i class="fa-solid fa-flag"></i> Reports de usuarios</h3></div>
+                  <p class="adm-muted">Revisa, resuelve o elimina los reports pendientes de la comunidad.</p>
+                  <button class="adm-btn adm-btn-primary" onclick="loadAdminReports()"><i class="fa-solid fa-inbox"></i> Abrir bandeja de reports</button>
+                </div>
+                <div class="adm-card">
+                  <div class="adm-card-head"><h3><i class="fa-solid fa-pen"></i> Renombrar usuario</h3></div>
+                  <p class="adm-muted">Cambia el nick de un usuario y mueve su cuenta bancaria. Su contraseña sigue funcionando.</p>
+                  <div class="adm-form">
+                    <div class="adm-form-row">
+                      <div>
+                        <label class="adm-label" for="admin-rename-old">Nick actual</label>
+                        <input class="adm-input" id="admin-rename-old" type="text" placeholder="nick_actual" list="adm-nick-list">
+                      </div>
+                      <div>
+                        <label class="adm-label" for="admin-rename-new">Nuevo nick</label>
+                        <input class="adm-input" id="admin-rename-new" type="text" placeholder="nuevo_nick">
+                      </div>
+                    </div>
+                    <datalist id="adm-nick-list"></datalist>
+                    <button class="adm-btn adm-btn-primary" onclick="adminRenameUser()"><i class="fa-solid fa-pen"></i> Renombrar</button>
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
+
+        <!-- Panel lateral de usuario (acciones agrupadas) -->
+        <div class="adm-drawer-backdrop" id="adm-drawer-backdrop" onclick="admCloseUser()"></div>
+        <aside class="adm-drawer" id="adm-drawer" aria-hidden="true">
+          <div class="adm-drawer-head">
+            <div class="adm-drawer-user" id="adm-drawer-user"></div>
+            <button class="adm-icon-btn" onclick="admCloseUser()" title="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="adm-drawer-body" id="adm-drawer-body"></div>
+        </aside>
 
       </div>
     </section>
@@ -2214,7 +2355,8 @@ window.resolveAvatar = function(av) {
   <script src="js/social/extras.js?v=24"></script>
   <script src="js/social/minigames.js?v=20"></script>
 <script src="js/social/media-player.js?v=23"></script>
-<script src="js/core/app.js?v=32"></script>
+<script src="js/core/app.js?v=33"></script>
+<script src="js/core/admin-panel.js?v=1"></script>
 
 <!-- ════════════════════════════════════════════════════════════
      INLINE HELPERS (small things that need DOM)
