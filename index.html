@@ -22,16 +22,20 @@
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
 
 <!-- FontAwesome -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></noscript>
 
 <!-- QR (2FA setup) -->
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
 <!-- Main Styles -->
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 <link rel="stylesheet" href="css/admin.css?v=1">
 <link rel="stylesheet" href="css/motion.css?v=1">
 <link rel="stylesheet" href="css/twofa.css?v=1">
@@ -43,7 +47,10 @@
 <!-- Manifest (PWA) -->
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
+<style>html.pb-resume #auth-overlay{display:none}</style>
 <script>
+// Si hay sesión guardada no mostramos el login mientras arranca (evita el parpadeo)
+try{var _s=localStorage.getItem('papubank_snap_v1');if(_s&&localStorage.getItem('papubank_jwt'))document.documentElement.classList.add('pb-resume');}catch(e){}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 window._deferredPWA = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window._deferredPWA = e; });
@@ -179,7 +186,7 @@ function installPapusBankPWA() {
 
     <!-- User mini-card in sidebar -->
     <div class="sidebar-user">
-      <img id="sidebar-user-avatar" src="assets/avatars/avt_gojo.jpg" alt="Avatar" class="sidebar-avatar">
+      <img loading="lazy" decoding="async" id="sidebar-user-avatar" src="assets/avatars/avt_gojo.jpg" alt="Avatar" class="sidebar-avatar">
       <div class="sidebar-user-info">
         <strong id="sidebar-user-nick">—</strong>
         <span data-balance style="font-size:10px;color:var(--primary);">0 PPC</span>
@@ -544,7 +551,7 @@ function installPapusBankPWA() {
           <!-- Selected recipient banner -->
           <div id="transfer-recipient-banner" style="display:none;background:rgba(0,212,255,0.06);border-color:var(--primary);padding:12px;margin-bottom:15px;" class="glass-card">
             <div style="display:flex;align-items:center;gap:10px;">
-              <img id="transfer-recipient-avatar" src="assets/avatars/avt_gojo.jpg" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--primary);">
+              <img loading="lazy" decoding="async" id="transfer-recipient-avatar" src="assets/avatars/avt_gojo.jpg" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--primary);">
               <div>
                 <div style="font-weight:700;font-size:14px;" id="transfer-recipient-name">—</div>
                 <div style="font-size:11px;color:var(--text-muted);" id="transfer-recipient-bal">—</div>
@@ -985,7 +992,7 @@ function installPapusBankPWA() {
       <div class="page-inner">
         <div class="profile-hero glass-card" style="position: relative; display:flex; align-items:center; flex-wrap:wrap; gap:20px;">
           <div class="profile-avatar-wrap" style="flex-shrink:0; z-index:2;">
-            <img id="profile-avatar" src="assets/avatars/avt_gojo.jpg" alt="Avatar" class="profile-avatar-img">
+            <img loading="lazy" decoding="async" id="profile-avatar" src="assets/avatars/avt_gojo.jpg" alt="Avatar" class="profile-avatar-img">
             <div class="profile-avatar-ring"></div>
           </div>
 
@@ -1024,28 +1031,28 @@ function installPapusBankPWA() {
         <div class="glass-card" style="margin-bottom: 20px;">
           <h3 class="section-title" style="font-size:14px;"><i class="fa-solid fa-user-gear" style="color:var(--primary);"></i> Cambiar Avatar</h3>
           <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(60px, 1fr));gap:10px;margin-bottom:15px;" id="avatar-selection-grid">
-            <img src="assets/avatars/avt_gojo.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_gojo.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_sukuna.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_sukuna.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_guts.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_guts.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_rimuru.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_rimuru.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_lucy.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_lucy.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_tomoko.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_tomoko.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_konata.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_konata.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_roxy.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_roxy.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_kuroki.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_kuroki.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_l.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_l.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_kira.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_kira.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_chito.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_chito.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_ben10.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_ben10.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_frieren_icon.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_frieren_icon.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_frieren_extra.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_frieren_extra.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_kasane_teto.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_kasane_teto.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_miku_nakano.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_miku_nakano.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_mikuu.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_mikuu.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_neru.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_neru.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_roxy2.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_roxy2.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_teto.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_teto.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img src="assets/avatars/avt_misterio.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_misterio.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_gojo.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_gojo.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_sukuna.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_sukuna.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_guts.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_guts.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_rimuru.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_rimuru.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_lucy.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_lucy.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_tomoko.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_tomoko.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_konata.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_konata.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_roxy.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_roxy.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_kuroki.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_kuroki.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_l.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_l.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_kira.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_kira.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_chito.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_chito.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_ben10.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_ben10.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_frieren_icon.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_frieren_icon.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_frieren_extra.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_frieren_extra.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_kasane_teto.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_kasane_teto.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_miku_nakano.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_miku_nakano.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_mikuu.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_mikuu.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_neru.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_neru.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_roxy2.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_roxy2.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_teto.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_teto.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_misterio.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_misterio.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
           </div>
           <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px; margin-top: 15px;">
             <h4 style="font-family:'Orbitron',sans-serif;font-size:11px;color:var(--text-muted);margin-bottom:10px;"><i class="fa-solid fa-palette" style="color:var(--gold);"></i> Avatares Anime <span style="font-size:9px;">(100)</span></h4>
@@ -1067,7 +1074,7 @@ function installPapusBankPWA() {
               </button>
             </div>
             <div id="avatar-url-preview" style="display:none; justify-content:center;">
-              <img id="avatar-url-preview-img" src="assets/avatars/avt_gojo.jpg" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--primary);">
+              <img loading="lazy" decoding="async" id="avatar-url-preview-img" src="assets/avatars/avt_gojo.jpg" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--primary);">
             </div>
             <span style="font-size:10px; color:var(--text-muted); text-align:center;">Cualquier link de imagen de internet funciona.</span>
             <div style="border-top:1px solid rgba(255,255,255,0.05); padding-top:10px; text-align:center;">
@@ -2046,7 +2053,7 @@ function installPapusBankPWA() {
     </div>
     <div class="modal-body" style="max-height:70vh;overflow-y:auto;">
       <div id="profile-view-header" style="display:flex; align-items:center; gap:14px; margin-bottom:16px;">
-        <img id="profile-view-avatar" src="assets/avatars/avt_gojo.jpg" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--dark-border);">
+        <img loading="lazy" decoding="async" id="profile-view-avatar" src="assets/avatars/avt_gojo.jpg" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--dark-border);">
         <div style="flex:1;">
           <div id="profile-view-nick" style="font-family:'Orbitron',sans-serif;font-weight:700;color:var(--primary);font-size:15px;"></div>
           <div id="profile-view-rank" style="font-size:11px;color:var(--text-muted);margin-top:2px;"></div>
@@ -2113,7 +2120,7 @@ function installPapusBankPWA() {
 </div>
 
 <!-- Hidden Audio Element for Background Music -->
-<audio id="papu-bg-music"></audio>
+<audio id="papu-bg-music" preload="none"></audio>
 
 <!-- ════════════════════════════════════════════════════════════
      FLOATING LYRICS PANEL
@@ -2159,12 +2166,25 @@ function installPapusBankPWA() {
   window._apiCache = {};
   const CACHE_TTL = 60000;
 
-  async function apiFetch(method, path, body) {
-    const cacheKey = method + ':' + path;
+  // Peticiones GET idénticas en vuelo se comparten (evita pedir lo mismo 2-3 veces al arrancar)
+  window._apiInflight = {};
+  function apiFetch(method, path, body) {
     if (method === 'GET' && !body) {
-      const cached = window._apiCache[cacheKey];
-      if (cached && Date.now() - cached.ts < CACHE_TTL) return cached.data;
+      const key = 'GET:' + path;
+      const cached = window._apiCache[key];
+      if (cached && Date.now() - cached.ts < CACHE_TTL) return Promise.resolve(cached.data);
+      if (window._apiInflight[key]) return window._apiInflight[key];
+      const p = _apiFetchRaw(method, path, body);
+      window._apiInflight[key] = p;
+      const clear = () => { if (window._apiInflight[key] === p) delete window._apiInflight[key]; };
+      p.then(clear, clear);
+      return p;
     }
+    return _apiFetchRaw(method, path, body);
+  }
+
+  async function _apiFetchRaw(method, path, body) {
+    const cacheKey = method + ':' + path;
 
     const headers = { 'Content-Type': 'application/json' };
     if (window._apiToken) headers['Authorization'] = 'Bearer ' + window._apiToken;
@@ -2206,6 +2226,7 @@ function installPapusBankPWA() {
     }
     if (method !== 'GET') {
       Object.keys(window._apiCache).forEach(k => delete window._apiCache[k]);
+      window._apiInflight = {};
     }
     return data;
   }
@@ -2376,7 +2397,7 @@ window.resolveAvatar = function(av) {
   <script src="js/social/extras.js?v=24"></script>
   <script src="js/social/minigames.js?v=20"></script>
 <script src="js/social/media-player.js?v=23"></script>
-<script src="js/core/app.js?v=35"></script>
+<script src="js/core/app.js?v=36"></script>
 <script src="js/core/twofa.js?v=1"></script>
 <script src="js/core/ui-refresh.js?v=1"></script>
 <script src="js/core/redesign.js?v=1"></script>
