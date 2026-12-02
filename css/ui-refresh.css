@@ -1,0 +1,94 @@
+/* ═══════════════════════════════════════════════════════════════════
+   PapusBank · Pulido de interfaz  — css/ui-refresh.css
+   Retoques sobre login, dashboard y navegación (sin tocar la lógica):
+   foco accesible, avisos de login, saludo del dashboard, tarjetas y
+   estadísticas en móvil, barra lateral y scrollbars.
+   Se carga DESPUÉS de style.css / motion.css.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ───────────── Base ───────────── */
+::selection { background: rgba(0, 212, 255, .32); color: #fff; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
+html { scrollbar-width: thin; scrollbar-color: rgba(0, 212, 255, .35) transparent; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0, 212, 255, .22); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 212, 255, .45); background-clip: padding-box; border: 2px solid transparent; }
+
+/* ───────────── Login ───────────── */
+#login-error:not(:empty), #register-error:not(:empty) {
+    display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 12px; margin-bottom: 12px !important;
+    font-size: 12px !important; line-height: 1.4; color: #ff8aa0 !important;
+    background: rgba(255, 68, 102, .09); border: 1px solid rgba(255, 68, 102, .3); border-radius: 10px;
+    animation: tf-shake .45s cubic-bezier(.36, .07, .19, .97);
+}
+#login-error:not(:empty)::before, #register-error:not(:empty)::before { content: '\f06a'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 12px; }
+.btn-submit:disabled {
+    cursor: progress; filter: saturate(.75); opacity: .85; transform: none !important;
+}
+#login-btn:disabled::before, #register-btn:disabled::before {
+    content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px;
+    border: 2px solid rgba(0, 0, 0, .35); border-top-color: #000; border-radius: 50%; animation: pb-spin .7s linear infinite;
+}
+.input-field input::placeholder { color: rgba(209, 240, 255, .28); }
+.pb-caps {
+    display: none; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: #ffcf6b;
+}
+.pb-caps.is-on { display: flex; }
+#pass-eye-btn { width: 30px; height: 30px; border-radius: 8px !important; display: grid; place-items: center; transition: background .15s, color .15s; }
+#pass-eye-btn:hover { background: rgba(0, 212, 255, .1) !important; color: var(--primary) !important; }
+
+@media (max-width: 768px) {
+    .overlay-content { text-align: center; margin: 0 auto; }
+    .overlay-content .btn-ghost { margin: 6px auto 0; display: block; }
+}
+
+/* ───────────── Barra lateral ───────────── */
+.sidebar-link { position: relative; transition: background .18s, color .18s, padding-left .18s, border-left-color .18s; }
+#sidebar:not(.collapsed) .sidebar-link.active { background: linear-gradient(90deg, rgba(0, 212, 255, .18), rgba(0, 212, 255, .03)); box-shadow: inset 0 0 18px rgba(0, 212, 255, .06); }
+.sidebar-link.active i { color: var(--primary); filter: drop-shadow(0 0 6px rgba(0, 212, 255, .6)); }
+.nav-section-label { display: flex; align-items: center; gap: 8px; }
+.nav-section-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(0, 212, 255, .18), transparent); }
+#sidebar.collapsed .nav-section-label::after { display: none; }
+
+/* ───────────── Dashboard ───────────── */
+.pb-greet { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+.pb-greet-title { font: 700 22px 'Inter', 'Poppins', sans-serif; color: #fff; letter-spacing: -.01em; line-height: 1.25; }
+.pb-greet-title b { background: linear-gradient(90deg, var(--primary), var(--secondary)); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; }
+.pb-greet-sub { margin-top: 3px; font-size: 12.5px; color: var(--text-muted); }
+.pb-greet-chip {
+    flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; cursor: pointer;
+    font: 600 12px 'Inter', 'Poppins', sans-serif; color: var(--text-main);
+    background: rgba(10, 22, 44, .7); border: 1px solid var(--dark-border); border-radius: 999px; transition: border-color .18s, background .18s, transform .18s;
+}
+.pb-greet-chip i { color: var(--secondary); }
+.pb-greet-chip:hover { border-color: var(--primary); background: rgba(0, 212, 255, .08); transform: translateY(-1px); }
+
+.stat-card { transition: border-color .2s, background .2s, transform .2s, box-shadow .2s; }
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0, 0, 0, .28), 0 0 22px rgba(0, 212, 255, .08); }
+.stat-card > div:last-child { min-width: 0; }
+.bank-card-balance { font-variant-numeric: tabular-nums; letter-spacing: .5px; }
+.empty-msg { padding: 28px 12px; }
+.glass-card .btn[onclick*="showPage"] { white-space: nowrap; }
+
+@media (max-width: 768px) {
+    .pb-greet { align-items: center; margin-bottom: 12px; }
+    .pb-greet-title { font-size: 18px; }
+    .pb-greet-sub { font-size: 11.5px; }
+    .pb-greet-chip { padding: 8px 11px; }
+    .pb-greet-chip span { display: none; }
+    .bank-card-balance { font-size: 34px !important; }
+    .stat-card { padding: 11px !important; gap: 10px !important; min-width: 0; }
+    .stat-icon { width: 36px !important; height: 36px !important; flex: none; font-size: 14px; }
+    .stat-label { font-size: 9px; letter-spacing: .2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-value { font-size: 12.5px; }
+}
+@media (max-width: 480px) {
+    .bank-card-balance { font-size: 30px !important; }
+    .quick-action-btn { font-size: 10px !important; border-radius: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #login-error:not(:empty), #register-error:not(:empty) { animation: none; }
+    .stat-card:hover, .pb-greet-chip:hover { transform: none; }
+}

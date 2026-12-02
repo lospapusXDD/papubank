@@ -384,7 +384,7 @@ window.doLogin = async function() {
         const res = await apiFetch('POST', '/auth/login', { nick, password: pass });
 
         if (res.twofaRequired || res.twofa_required) {
-            const conf = await resolveTwofaLogin(nick, res.tempToken);
+            const conf = await resolveTwofaLogin(nick, res.tempToken, res);
             if (!conf) {
                 errEl.textContent = 'Verificación 2FA cancelada';
                 btn.disabled = false; btn.textContent = 'INGRESAR AL BANCO';
@@ -537,7 +537,7 @@ async function tryAutoLogin() {
                 document.getElementById('login-nick').value = nick;
                 document.getElementById('login-pass').value = '';
                 document.getElementById('login-error').textContent = 'Ingresa el código de 2 pasos';
-                const conf = await resolveTwofaLogin(nick, res.tempToken);
+                const conf = await resolveTwofaLogin(nick, res.tempToken, res);
                 if (!conf) return;
                 await completeLogin(conf, nick);
                 return;
