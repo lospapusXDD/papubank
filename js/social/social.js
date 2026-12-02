@@ -800,7 +800,7 @@ async function refreshNotifBell() {
         }
     } catch (e) {}
     if (!_notifTimer) {
-        _notifTimer = setInterval(() => { if (currentUser) refreshNotifBell(); }, 30000);
+        _notifTimer = setInterval(() => { if (currentUser && !document.hidden) refreshNotifBell(); }, 30000);
     }
 }
 

@@ -703,8 +703,10 @@ function updateBalanceDisplays() {
 async function loadDashboard() {
     if (!currentUser || !bankAccount) return;
     try { bankAccount = await apiFetch('GET', '/bank/' + currentUser.nick); } catch(e) {}
-    if (typeof renderDashboardBirthdayBanner === 'function') renderDashboardBirthdayBanner();
-    if (typeof refreshNotifBell === 'function') refreshNotifBell();
+    setTimeout(() => {
+        if (typeof renderDashboardBirthdayBanner === 'function') renderDashboardBirthdayBanner();
+        if (typeof refreshNotifBell === 'function') refreshNotifBell();
+    }, 350);
     const bal = bankAccount.balance || 0;
     const tier = getBankTier(bal);
 
@@ -2328,13 +2330,14 @@ function skipIntro() {
 }
 
 function updatePapuClock() {
+    if (document.hidden) return;
     const el = document.getElementById('papu-clock');
     if (!el) return;
     const now = new Date();
     const h = String(now.getHours()).padStart(2, '0');
     const m = String(now.getMinutes()).padStart(2, '0');
     const s = String(now.getSeconds()).padStart(2, '0');
-    el.innerHTML = `${h}:${m}:${s} <span style="font-size:9px;">UTC-5</span>`;
+    el.textContent = `${h}:${m}:${s} UTC-5`;
 }
 
 setInterval(updatePapuClock, 1000);

@@ -84,7 +84,7 @@ body {
     width: var(--sidebar-width);
     background: rgba(4, 10, 22, 0.95);
     border-right: 1px solid var(--dark-border);
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(6px);
     display: flex;
     flex-direction: column;
     position: fixed;
@@ -578,7 +578,7 @@ body {
     height: 90px;
     background: rgba(3, 8, 20, 0.95);
     border-top: 1px solid var(--dark-border);
-    backdrop-filter: blur(15px);
+    backdrop-filter: blur(6px);
     z-index: 2000;
     display: flex;
     align-items: center;
@@ -741,7 +741,7 @@ body {
     z-index: 1800;
     display: none;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(6px);
     animation: slideUp 0.3s ease;
 }
 
@@ -809,7 +809,7 @@ body {
     position: fixed;
     inset: 0;
     background: rgba(3, 8, 20, 0.85);
-    backdrop-filter: blur(15px);
+    backdrop-filter: blur(6px);
     z-index: 8000;
     display: flex;
     align-items: center;
@@ -1160,7 +1160,6 @@ body {
         url('https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1920&auto=format&fit=crop');
     background-size: cover;
     background-position: center;
-    backdrop-filter: blur(16px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1173,9 +1172,9 @@ body {
   position: relative;
   width: 900px;
   height: 520px;
-  background: rgba(6, 14, 32, 0.45);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  background: rgba(6, 14, 32, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(0, 212, 255, 0.18);
   border-top: 1px solid rgba(0, 212, 255, 0.3);
   border-radius: 16px;
@@ -1360,7 +1359,7 @@ body {
 
 .btn-ghost {
   background: rgba(0, 212, 255, 0.08);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(6px);
   border: 1px solid var(--primary);
   color: var(--primary);
   padding: 0.6rem 2rem;
@@ -1428,7 +1427,7 @@ body {
     width: var(--sidebar-width);
     background: rgba(4,10,22,0.97);
     border-right: 1px solid var(--dark-border);
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(6px);
     display: flex;
     flex-direction: column;
     position: fixed;
@@ -1563,7 +1562,7 @@ body {
     height: var(--header-height);
     background: rgba(4,10,22,0.95);
     border-bottom: 1px solid var(--dark-border);
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(6px);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1900,7 +1899,7 @@ body {
     background: rgba(4,10,22,0.97);
     border: 1px solid var(--dark-border);
     border-radius: 14px 14px 0 0;
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(6px);
     display: flex;
     flex-direction: column;
     overflow: hidden;
