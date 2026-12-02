@@ -395,25 +395,16 @@ function renderRecentTx(container, txs) {
         }
 
         const item = document.createElement('div');
-        item.className = 'glass-card';
-        item.style.padding = '12px 18px';
-        item.style.marginBottom = '10px';
-        item.style.display = 'flex';
-        item.style.justifyContent = 'space-between';
-        item.style.alignItems = 'center';
+        item.className = 'tx-row tx-row--recent ' + (isIncome ? 'is-in' : 'is-out');
         item.innerHTML = `
-            <div style="display:flex; align-items:center; gap:12px;">
-                <div style="width:30px; height:30px; border-radius:50%; background:rgba(0,0,0,0.2); display:flex; align-items:center; justify-content:center; color:${iconColor};">
-                    <i class="${icon}"></i>
-                </div>
-                <div>
-                    <div style="font-size:12px; font-weight:600;">${isIncome ? 'Recibido de ' + esc(from) : 'Enviado a ' + esc(to)}</div>
-                    <div style="font-size:10px; color:var(--text-muted);">${esc(tx.note) || 'Transferencia'} · ${esc(tx.type || 'Transferencia')}</div>
-                </div>
+            <div class="tx-icon"><i class="${icon}"></i></div>
+            <div class="tx-details">
+                <div class="tx-type">${isIncome ? 'Recibido de ' + esc(from) : 'Enviado a ' + esc(to)}</div>
+                <div class="tx-meta">${esc(tx.note) || 'Transferencia'} · ${esc(tx.type || 'Transferencia')}</div>
             </div>
-            <div class="text-right">
-                <div style="font-family:'Orbitron',sans-serif; font-size:13px; font-weight:bold; color:${iconColor};">${prefix}${Number(tx.amount || 0).toLocaleString()} PPC</div>
-                <div style="font-size:9px; color:var(--text-muted);">${dateStr}</div>
+            <div class="tx-right">
+                <div class="tx-amount ${isIncome ? 'positive' : 'negative'}">${prefix}${Number(tx.amount || 0).toLocaleString()} PPC</div>
+                <div class="tx-date">${dateStr}</div>
             </div>
         `;
         container.appendChild(item);
@@ -439,7 +430,7 @@ function renderHistoryTx(container, txs) {
         }
 
         const row = document.createElement('div');
-        row.className = 'tx-row';
+        row.className = 'tx-row ' + (isIncome ? 'is-in' : 'is-out');
         row.innerHTML = `
             <div class="tx-icon" style="background:${isIncome ? 'rgba(0,255,170,0.1)' : 'rgba(255,68,102,0.1)'}; color:${isIncome ? 'var(--secondary)' : 'var(--danger)'};">
                 <i class="${isIncome ? 'fa-solid fa-arrow-down-long' : 'fa-solid fa-arrow-up-long'}"></i>
@@ -453,6 +444,7 @@ function renderHistoryTx(container, txs) {
             </div>
             <div class="tx-amount ${isIncome ? 'positive' : 'negative'}" data-csv="${Number(tx.amount || 0)}">
                 ${isIncome ? '+' : '-'}${Number(tx.amount || 0).toLocaleString()} PPC
+                <small class="tx-date">${dateStr}</small>
             </div>
         `;
         container.appendChild(row);
