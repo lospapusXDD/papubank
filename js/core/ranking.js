@@ -25,7 +25,7 @@
   function rankChip(u) {
     try { const k = getRankKey(u); const r = (window.RANKS || RANKS)[k]; if (!r || k === 'user') return ''; return `<span class="badge-tag ${esc(r.cls)} rk-badge"><i class="${esc(r.icon)}"></i> ${esc(r.label)}</span>`; } catch (e) { return ''; }
   }
-  const crChip = c => (c ? `<span class="rk-cr" style="--nb:${esc(c.color || '#f9a8d4')}" title="Nobleza de las Flores · ${esc(c.tierName || '')}"><i class="${esc(c.icon || 'fa-solid fa-spa')}"></i> ${esc(c.name)}</span>` : '');
+  const crChip = c => (c ? `<span class="rk-cr" style="--nb:${esc(c.color || '#f9a8d4')}" title="Rango de pareja · ${esc(c.tierName || '')}"><i class="${esc(c.icon || 'fa-solid fa-spa')}"></i> ${esc(c.name)}</span>` : '');
   function avatarHTML(u, size) {
     const r = ring(u.profile_ring);
     const cls = r.startsWith('rk-') ? ' ' + r : '';
@@ -120,7 +120,7 @@
     const showPodium = !S.q && list.length >= 1;
     const rest = showPodium ? list.slice(3) : list;
     let html = '';
-    if (!list.length) html = `<div class="rk-empty"><i class="fa-solid fa-${tab === 'parejas' ? 'heart-crack' : 'ghost'}"></i> ${S.q ? 'Nadie coincide con “' + esc(S.q) + '”.' : tab === 'parejas' ? 'Todavía no hay parejas. ¡Pide pareja en Nobleza de las Flores!' : 'Aún no hay nadie aquí.'}</div>`;
+    if (!list.length) html = `<div class="rk-empty"><i class="fa-solid fa-${tab === 'parejas' ? 'heart-crack' : 'ghost'}"></i> ${S.q ? 'Nadie coincide con “' + esc(S.q) + '”.' : tab === 'parejas' ? 'Todavía no hay parejas. ¡Pide pareja en Parejas!' : 'Aún no hay nadie aquí.'}</div>`;
     else html = (showPodium ? podiumHTML(list.slice(0, 3), tab) : '') + (rest.length ? `<div class="rk-list">${rest.map(e => rowHTML(e, tab, max)).join('')}</div>` : '');
     body.innerHTML = html;
     // mi posición

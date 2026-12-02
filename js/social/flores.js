@@ -40,7 +40,7 @@ const FLORES_WITHDRAW_APPROVAL_THRESHOLD = 100000;
 const FLORES_PARTNER_BIRTHDAY_BONUS = 15000;
 const FLORES_DAY = 86400000;
 
-let _floresActiveContainerId = 'flores-container';
+let _floresActiveContainerId = 'pareja-container';
 let _floresActiveTab = 'chat';
 let _floresChatTimer = null;
 let _floresClockTimer = null;
@@ -203,7 +203,7 @@ async function _floresClaim(path) {
 async function loadFloresPage(containerId) {
     if (!currentUser || !window._db) return;
     if (containerId) _floresActiveContainerId = containerId;
-    const container = document.getElementById(_floresActiveContainerId) || document.getElementById('flores-container');
+    const container = document.getElementById(_floresActiveContainerId) || document.getElementById('pareja-container');
     if (!container) return;
     stopFloresChatPolling();
     _floresInvalidate();
@@ -250,7 +250,7 @@ function renderFloresEmpty(container) {
                 <img src="assets/gifts/heart.svg" alt=""><span class="cp-orbit o1">🌸</span><span class="cp-orbit o2">💌</span><span class="cp-orbit o3">✨</span>
             </div>
             <div class="cp-empty-copy">
-                <div class="cp-kicker"><i class="fa-solid fa-spa"></i> Nobleza de las Flores</div>
+                <div class="cp-kicker"><i class="fa-solid fa-heart"></i> Parejas</div>
                 <h2>Encuentra a tu persona favorita del clan</h2>
                 <p>Con pareja desbloqueas chat privado, cartas de amor, bóveda compartida, regalos con animaciones y rangos que suben cada día que pasan juntos.</p>
                 <div class="cp-empty-actions">
@@ -670,7 +670,7 @@ async function sendFloresRequest(targetNick) {
     if (!target || !currentUser) return;
     try {
         if (_fApiOk()) await apiFetch('POST', '/flores/request', { to: target });
-        else await _floresPost(target, `[FLORES_REQ:pending] 💌 ${currentUser.nick} quiere ser tu pareja. Ve a Nobleza de las Flores para aceptarla.`);
+        else await _floresPost(target, `[FLORES_REQ:pending] 💌 ${currentUser.nick} quiere ser tu pareja. Ve a Parejas para aceptarla.`);
         closeFloresModal();
         showToast(`Solicitud enviada a ${target} 💌`, '#ff69b4');
         if (window.PapuGiftFX) PapuGiftFX.play('flores_letter', { to: target, name: 'Solicitud de pareja', duration: 3200 });
