@@ -850,17 +850,33 @@ function toggleNotifPopover() {
 }
 
 async function markAllNotifsRead() {
-    if (!window._db || !_notifItems.length) return;
+    if (!currentUser) return;
     const toMark = [..._notifItems];
     _notifItems = [];
     const badge = document.getElementById('notif-bell-badge');
     if (badge) badge.style.display = 'none';
     const pop = document.getElementById('notif-bell-popover');
     if (pop) pop.style.display = 'none';
-    for (const n of toMark) {
-        await window._fbUpdateDoc(window._fbDoc(window._db, 'messages', n.id), { read: true }).catch(() => {});
+    try {
+        if (typeof apiFetch !== 'function') throw new Error('api');
+        await apiFetch('PUT', '/messages/read-all', { ids: toMark.map(n => n.id) });
+        showToast && showToast('Notificaciones marcadas como leídas ✓', '#00ffaa');
+    } catch (e) {
+        let ok = 0;
+        for (const n of toMark) {
+            try {
+                if (typeof apiFetch === 'function') {
+                    await apiFetch('PUT', '/messages/' + n.id, { read: true });
+                } else {
+                    await window._fbUpdateDoc(window._fbDoc(window._db, 'messages', n.id), { read: true });
+                }
+                ok++;
+            } catch (err) {}
+        }
+        if (ok) showToast && showToast('Notificaciones marcadas como leídas ✓', '#00ffaa');
+        else showToast && showToast('No se pudieron marcar las notificaciones', '#ff4466');
     }
-    showToast && showToast('Notificaciones marcadas como leÃ­das âœ“', '#00ffaa');
+    if (typeof refreshNotifBell === 'function') refreshNotifBell();
 }
 
 /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ CUPONES / CÃ“DIGOS CANJEABLES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */

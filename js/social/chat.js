@@ -1,4 +1,18 @@
 /* Chat integrado — panel pequeño */
+const PAPUBANK_CHAT_GEN = 2;
+(function _clearStaleClanChatCache() {
+    try {
+        const key = 'papubank_clanchat_gen';
+        if (localStorage.getItem(key) !== String(PAPUBANK_CHAT_GEN)) {
+            localStorage.setItem(key, String(PAPUBANK_CHAT_GEN));
+            if (window._apiCache) {
+                Object.keys(window._apiCache).forEach(k => {
+                    if (/GET:\/chat$/i.test(k) || /GET:\/chat\?/i.test(k)) delete window._apiCache[k];
+                });
+            }
+        }
+    } catch (e) {}
+})();
 let _chatOpen = false;
 let _chatTimer = null;
 let _chatSending = false;
