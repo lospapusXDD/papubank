@@ -25,7 +25,8 @@
         "nsis",
         "portable"
       ],
-      "icon": "icon.png"
+      "icon": "icon.png",
+      "signAndEditExecutable": false
     },
     "linux": {
       "target": [
