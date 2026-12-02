@@ -36,7 +36,19 @@
 <!-- Manifest (PWA) -->
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}</script>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+window._deferredPWA = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window._deferredPWA = e; });
+function installPapusBankPWA() {
+  if (window._deferredPWA) {
+    window._deferredPWA.prompt();
+    window._deferredPWA.userChoice.finally(() => { window._deferredPWA = null; });
+  } else {
+    showToast ? showToast('En Chrome/Edge/Android abre el menú (⋮) → "Instalar PapusBank" / "Agregar a inicio"', '#00d4ff') : alert('Abre el menú de tu navegador → Instalar PapusBank');
+  }
+}
+</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
 </head>
 <body>
@@ -325,6 +337,9 @@
       </a>
       <a href="#" class="sidebar-link" id="nav-secrets" onclick="showPage('secrets'); return false;">
         <i class="fa-solid fa-lock"></i><span>Logros Secretos</span>
+      </a>
+      <a href="#" class="sidebar-link" id="nav-download" onclick="showPage('perfil'); setTimeout(()=>document.getElementById('download-app-card')?.scrollIntoView({behavior:'smooth'}),250); return false;">
+        <i class="fa-solid fa-download" style="color:var(--secondary);"></i><span>Descargar App</span>
       </a>
 
       <!-- Admin — shown only if admin/owner -->
@@ -1078,6 +1093,20 @@
           <button class="btn btn-primary btn-full" onclick="changePassword()">
             <i class="fa-solid fa-lock"></i> Actualizar Contraseña
           </button>
+        </div>
+
+        <!-- Descargar App -->
+        <div class="glass-card" id="download-app-card" style="margin-top:16px;border-color:rgba(0,255,170,0.35);background:linear-gradient(135deg,rgba(0,255,170,0.06),rgba(0,212,255,0.05));">
+          <h3 class="section-title" style="font-size:14px;"><i class="fa-solid fa-download" style="color:var(--secondary);"></i> Descargar PapusBank App</h3>
+          <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">Instala PapusBank como aplicación en Windows, Mac, Linux o Android y ábrelo directo desde tu escritorio o celular.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="installPapusBankPWA()" style="flex:1;min-width:190px;font-size:11px;">
+              <i class="fa-solid fa-mobile-screen-button"></i> Instalar App (PC / Android / Mac / Linux)
+            </button>
+            <a class="btn btn-secondary" href="https://github.com/lospapusXDD/papubank/releases/tag/v1.0.0" target="_blank" rel="noopener" style="flex:1;min-width:170px;font-size:11px;text-align:center;text-decoration:none;">
+              <i class="fa-brands fa-windows"></i> Descargar Windows (.exe)
+            </a>
+          </div>
         </div>
       </div>
     </section>
