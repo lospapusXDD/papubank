@@ -84,7 +84,15 @@
     return m;
   }
   function escKey(e) { if (e.key === 'Escape') closeModal(); }
-  function closeModal() { const m = document.getElementById('tn-modal'); if (m) m.remove(); document.removeEventListener('keydown', escKey); }
+  function closeModal() { const s = document.getElementById('tn-modal-stack'); if (s) { s.remove(); return; } const m = document.getElementById('tn-modal'); if (m) m.remove(); document.removeEventListener('keydown', escKey); }
+  function stackModal(html, cls) {
+    const prev = document.getElementById('tn-modal-stack'); if (prev) prev.remove();
+    const m = document.createElement('div'); m.className = 'tn-modal ' + (cls || ''); m.id = 'tn-modal-stack';
+    m.innerHTML = html;
+    m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+    document.body.appendChild(m);
+    return m;
+  }
 
   function coupleBlock(it) {
     const c = (S.cat && S.cat.me && S.cat.me.couple) || null; if (!c) return '';
@@ -510,7 +518,7 @@
     return { pan, apply, setZoom(z) { pan.zoom = Math.min(3, Math.max(1, z)); apply(); }, fit: () => ({ x: 0.5 - (pan.x / ((view.clientWidth || 1) * 2)), y: 0.5 - (pan.y / ((view.clientHeight || 1) * 2)), zoom: pan.zoom }) };
   }
   function openBannerPicker(p, onPicked) {
-    const m = modal(`<div class="tn-sheet wide bn-sheet" role="dialog" aria-modal="true" aria-label="Subir banner"><div class="tn-sheet-in">
+    const m = stackModal(`<div class="tn-sheet wide bn-sheet" role="dialog" aria-modal="true" aria-label="Subir banner"><div class="tn-sheet-in">
       <h3><i class="fa-solid fa-image"></i> Subir banner</h3>
       <p class="bn-lead">Elige una foto, un gif o un video de hasta 15 segundos con audio. Arrástralo al recuadro o selecciónalo de tu celular o PC.</p>
       <div class="bn-drop" data-drop tabindex="0">
@@ -577,9 +585,9 @@
     m.querySelector('[data-pick]').onclick = ev => { ev.stopPropagation(); inp.click(); };
     inp.onchange = () => acceptFile(inp.files && inp.files[0]);
     zoom.oninput = () => { if (panCtl) panCtl.setZoom(parseFloat(zoom.value) || 1); };
-    m.querySelector('[data-x]').onclick = () => { cleanup(); closeModal(); };
+    m.querySelector('[data-x]').onclick = () => { cleanup(); m.remove(); };
     m.querySelector('[data-clear]').onclick = async () => {
-      try { await apiFetch('DELETE', '/perfil/banner'); cleanup(); closeModal(); toast('Banner quitado', '#94a3b8'); onPicked({ banner: '', bannerKind: null, bannerPoster: null, bannerFit: null }); }
+      try { await apiFetch('DELETE', '/perfil/banner'); cleanup(); m.remove(); toast('Banner quitado', '#94a3b8'); onPicked({ banner: '', bannerKind: null, bannerPoster: null, bannerFit: null }); }
       catch (e) { setWarn(e.message); }
     };
     ok.onclick = async () => {
@@ -597,7 +605,7 @@
           const poster = await exportPoster(media, view, panCtl.pan);
           res = await postBanner(media._file, media._file.name || 'banner.mp4', { poster, posterName: 'poster.jpg', fit });
         }
-        cleanup(); closeModal(); toast('Banner subido ✓', '#00ffaa');
+        cleanup(); m.remove(); toast('Banner subido ✓', '#00ffaa');
         onPicked({ banner: res.banner, bannerKind: res.bannerKind, bannerPoster: res.bannerPoster || null, bannerFit: (res.profile && res.profile.bannerFit) || fit || null });
       } catch (e) { setWarn(e.message); ok.disabled = false; }
     };
