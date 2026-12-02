@@ -1157,7 +1157,7 @@ body {
         radial-gradient(circle at 20% 30%, rgba(0, 212, 255, 0.25) 0%, transparent 40%),
         radial-gradient(circle at 80% 70%, rgba(217, 70, 239, 0.2) 0%, transparent 40%),
         linear-gradient(rgba(3, 9, 20, 0.75), rgba(3, 9, 20, 0.75)),
-        url('https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1920&auto=format&fit=crop');
+        url('https://images.unsplash.com/photo-1519681393784-d120267933ba?q=55&w=1600&auto=format&fit=crop');
     background-size: cover;
     background-position: center;
     display: flex;

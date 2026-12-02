@@ -404,6 +404,7 @@ window.doLogin = async function() {
 };
 
 window.doLogout = function() {
+    localStorage.removeItem(_SNAP_KEY);
     localStorage.removeItem(SESSION_KEY);
     localStorage.removeItem('papus_session_v2');
     localStorage.removeItem('papubank_jwt');
@@ -499,19 +500,38 @@ async function tryAutoLogin() {
         });
 
         if (savedJwt) {
+            // Pintado instantáneo: si hay una copia local de la última sesión, mostramos
+            // el dashboard al tiro y lo refrescamos con el servidor en paralelo.
+            const snap = _readSessionSnapshot(nick);
+            let painted = false;
+            if (snap) {
+                try {
+                    window._apiToken = savedJwt;
+                    currentUser = Object.assign({}, snap.user, { nick });
+                    bankAccount = snap.bank;
+                    document.getElementById('auth-overlay').style.display = 'none';
+                    updateBalanceDisplays();
+                    updateNavUI();
+                    showPage('dashboard');
+                    painted = true;
+                } catch(e) { painted = false; }
+            }
             try {
                 window._apiToken = savedJwt;
-                const bankData = await apiFetch('GET', '/bank/' + encodeURIComponent(nick));
-                const userData = await apiFetch('GET', '/users/' + encodeURIComponent(nick));
+                const [bankData, userData] = await Promise.all([
+                    apiFetch('GET', '/bank/' + encodeURIComponent(nick)),
+                    apiFetch('GET', '/users/' + encodeURIComponent(nick)),
+                    loadConfig()
+                ]);
                 currentUser = { nick };
                 Object.assign(currentUser, Object.fromEntries(Object.entries(userData).filter(([, v]) => v != null)));
                 currentUser.nick = nick;
                 bankAccount = bankData;
                 document.getElementById('auth-overlay').style.display = 'none';
-                await loadConfig();
                 updateBalanceDisplays();
                 updateNavUI();
-                showPage('dashboard');
+                if (!painted) showPage('dashboard');
+                else if (document.getElementById('page-dashboard')?.classList.contains('active')) loadDashboard();
                 await loadRingsInventory();
                 if (typeof loadInventorySettings === 'function') await loadInventorySettings();
                 if (typeof initMediaPlayer === 'function') initMediaPlayer();
@@ -524,11 +544,15 @@ async function tryAutoLogin() {
             } catch(e) {
                 window._apiToken = null;
                 localStorage.removeItem('papubank_jwt');
+                if (painted) {
+                    // La copia local no sirvió: volvemos al flujo normal de login
+                    document.getElementById('auth-overlay').style.display = 'flex';
+                }
             }
         }
 
         const { hash } = JSON.parse(savedSession);
-        if (!hash) return;
+        if (!hash) { document.getElementById('auth-overlay').style.display = 'flex'; return; }
         try {
             const res = await apiFetch('POST', '/auth/login', { nick, hash });
 
@@ -558,6 +582,11 @@ async function tryAutoLogin() {
         console.warn('Auto-login error:', e.message);
     } finally {
         _autoLoginRunning = false;
+        document.documentElement.classList.remove('pb-resume');
+        if (!currentUser) {
+            const o = document.getElementById('auth-overlay');
+            if (o && o.style.display === 'none') o.style.display = 'flex';
+        }
     }
 }
 
@@ -609,6 +638,7 @@ function grantRankLocal(rankKey) {
 
 async function initBankAccount() {
     if (!currentUser) return;
+    const cfgPromise = loadConfig(); // en paralelo con banco/usuario
     try {
         const [bankData, userData] = await Promise.all([
             apiFetch('GET', '/bank/' + currentUser.nick),
@@ -631,8 +661,32 @@ async function initBankAccount() {
             bankAccount = bankAccount || { balance: 0, totalIn: 0, totalOut: 0, txCount: 0 };
         }
     }
-    await loadConfig();
+    await cfgPromise;
     updateBalanceDisplays();
+}
+
+// ── Copia local de la sesión (para pintar el dashboard sin esperar al servidor) ──
+const _SNAP_KEY = 'papubank_snap_v1';
+const _SNAP_SKIP = /hash|pass|secret|token|otp|backup|code|email|ip$/i;
+function _saveSessionSnapshot() {
+    try {
+        if (!currentUser || !currentUser.nick || !bankAccount) return;
+        const user = {};
+        for (const [k, v] of Object.entries(currentUser)) {
+            if (_SNAP_SKIP.test(k) || typeof v === 'function') continue;
+            user[k] = v;
+        }
+        const json = JSON.stringify({ v: 1, nick: currentUser.nick, ts: Date.now(), user, bank: bankAccount });
+        if (json.length < 200000) localStorage.setItem(_SNAP_KEY, json);
+    } catch(e) {}
+}
+function _readSessionSnapshot(nick) {
+    try {
+        const s = JSON.parse(localStorage.getItem(_SNAP_KEY) || 'null');
+        if (!s || s.v !== 1 || s.nick !== nick || !s.user || !s.bank) return null;
+        if (Date.now() - s.ts > 7 * 24 * 3600 * 1000) return null;
+        return s;
+    } catch(e) { return null; }
 }
 
 async function refreshBankAccount() {
@@ -667,6 +721,8 @@ async function loadConfig() {
 
 function updateBalanceDisplays() {
     if (!bankAccount || !currentUser) return;
+    clearTimeout(updateBalanceDisplays._snapT);
+    updateBalanceDisplays._snapT = setTimeout(_saveSessionSnapshot, 500);
     const bal = bankAccount.balance || 0;
     const nick = currentUser.nick;
     const accNum = genAccountNumber(nick);
