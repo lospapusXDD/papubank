@@ -236,61 +236,29 @@ async function loadAchievements() {
     }
 }
 
+/* Logros con recompensa: el servidor verifica requisitos, cobra una sola vez y registra la transacción.
+   (Antes se intentaba sumar el saldo desde el navegador; el servidor lo ignoraba y el aviso se repetía.) */
+let _achBusy = null, _achLast = 0, _achAgain = false;
 async function checkAchievements() {
-    if (!currentUser || !window._db) return;
-    try {
-        const db = window._db;
-        const nick = currentUser.nick;
-        const [userSnap, accSnap] = await Promise.all([
-            window._fbGetDoc(window._fbDoc(db, 'users', nick)),
-            window._fbGetDoc(window._fbDoc(db, 'bank_accounts', nick))
-        ]);
-        const u = userSnap.exists() ? userSnap.data() : {};
-        const a = accSnap.exists() ? accSnap.data() : {};
-        const unlocked = u.logros || [];
-
-        if (typeof checkSecretAchievements === 'function') checkSecretAchievements();
-
-        let investments = 0;
+    if (!currentUser || typeof apiFetch !== 'function') return;
+    try { if (typeof checkSecretAchievements === 'function') checkSecretAchievements(); } catch (e) {}
+    if (_achBusy) { _achAgain = true; return _achBusy; }
+    const wait = Math.max(0, 7000 - (Date.now() - _achLast));
+    _achBusy = (async () => {
+        if (wait) await new Promise(r => setTimeout(r, wait));
+        _achLast = Date.now();
         try {
-            const invSnap = await window._fbGetDocs(window._fbCollection(db, 'bank_accounts', nick, 'investments'));
-            investments = invSnap.size;
-        } catch(e) {}
-
-        const newly = [];
-        for (const ach of ACHIEVEMENTS) {
-            if (unlocked.includes(ach.id)) continue;
-            let ok = false;
-            try { ok = ach.cond(u, a, { investments }); } catch(e) { ok = false; }
-            if (ok) newly.push(ach);
-        }
-        if (!newly.length) return;
-
-        const accRef = window._fbDoc(db, 'bank_accounts', nick);
-        let totalReward = 0;
-        for (const ach of newly) totalReward += ach.reward;
-        
-        // Aplicar multiplicador de rango al total de recompensas
-        const mult = (typeof getRankMultiplier === 'function') ? getRankMultiplier(u) : 1;
-        const finalReward = Math.round(totalReward * mult);
-        
-        await window._fbUpdateDoc(accRef, { balance: window._fbIncrement(finalReward) });
-        await window._fbUpdateDoc(window._fbDoc(db, 'users', nick), {
-            logros: window._fbArrayUnion(...newly.map(x => x.id))
-        });
-        try {
-            await window._fbAddDoc(window._fbCollection(db, 'transactions'), {
-                from: 'Sistema', to: nick, amount: finalReward,
-                type: 'Logro', note: 'Logros: ' + newly.map(x => x.name).join(', ') + ` (×${mult.toFixed(2)})`,
-                timestamp: window._fbServerTimestamp()
-            });
-        } catch(e) {}
-        // onSnapshot ya actualiza bankAccount automáticamente
-
-        const names = newly.map(x => `<b style="color:var(--gold)">${escHTML(x.name)}</b>`).join(', ');
-        showToast('🏆 ¡Logro desbloqueado: ' + newly.map(x => x.name).join(', ') + '! +' + finalReward.toLocaleString() + ' PPC (×' + mult.toFixed(2) + ')', 'var(--gold)');
-        loadAchievements();
-    } catch(e) {}
+            const r = await apiFetch('POST', '/logros/claim', {});
+            if (!r || !Array.isArray(r.claimed) || !r.claimed.length) return;
+            try { if (typeof bankAccount !== 'undefined' && bankAccount && r.balance != null) bankAccount.balance = r.balance; } catch (e) {}
+            try { currentUser.logros = Array.from(new Set([...(currentUser.logros || []), ...r.claimed.map(x => x.id)])); } catch (e) {}
+            try { if (typeof updateBalanceDisplays === 'function') updateBalanceDisplays(); } catch (e) {}
+            const mult = Number(r.multiplier) || 1;
+            showToast('🏆 ¡Logro desbloqueado: ' + r.claimed.map(x => x.name).join(', ') + '! +' + Math.round(r.total).toLocaleString('es') + ' PPC' + (mult > 1 ? ' (×' + mult.toFixed(2) + ')' : ''), 'var(--gold)');
+            try { loadAchievements(); } catch (e) {}
+        } catch (e) { /* sin conexión o límite: se reintenta en la próxima acción */ }
+    })().finally(() => { _achBusy = null; if (_achAgain) { _achAgain = false; setTimeout(checkAchievements, 0); } });
+    return _achBusy;
 }
 
 /* ─────────────── EVENTOS DEL CLAN ─────────────── */

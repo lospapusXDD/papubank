@@ -30,7 +30,7 @@
   const bal = () => { try { return parseFloat(bankAccount && bankAccount.balance) || 0; } catch (e) { return 0; } };
   const pusd = () => { try { return parseFloat(currentUser && currentUser.pusdBalance) || 0; } catch (e) { return 0; } };
   function art(it, big) {
-    if (it.img) return `<img src="${esc(it.img)}" alt="" loading="lazy" onerror="this.remove()">`;
+    if (it.img) return `<img src="${esc(it.img)}" alt="" loading="lazy" onerror="this.nextElementSibling&&(this.nextElementSibling.hidden=false);this.remove()"><i class="${esc(it.icon || 'fa-solid fa-gift')}" hidden${big ? ' style="font-size:54px"' : ''}></i>`;
     return `<i class="${esc(it.icon || 'fa-solid fa-gift')}"${big ? ' style="font-size:54px"' : ''}></i>`;
   }
   const colorOf = it => (it.color && /^#[0-9a-f]{3,8}$/i.test(it.color) ? it.color : (it.kind === 'premium' ? '#fbbf24' : it.kind === 'ring' ? '#e879f9' : '#22d3ee'));
@@ -154,6 +154,7 @@
       if (EQUIPPABLE(it.kind) && !cat.equipped.has(id)) return equip(id, true, after);
       return toast('Ya tienes ' + it.name, '#fbbf24');
     }
+    if (reqBlocked(it, cat)) return toast('🔒 ' + it.name + ' requiere ' + (it.requirementLabel || it.requirement), '#fbbf24');
     const r = await confirmBuy(it);
     if (!r) return;
     await applyLocal(it, r, r.equipped ? true : undefined);
@@ -231,32 +232,72 @@
     else if (v.sort === 'name') list = list.slice().sort((a, b) => a.name.localeCompare(b.name));
     return list;
   }
+  const reqBlocked = (it, cat) => !!(it.requirement && cat.me && cat.me.reqOk && cat.me.reqOk[it.id] === false);
   function cardHTML(it, cat) {
     const own = cat.owned.has(it.id), eq = cat.equipped.has(it.id), cnt = (cat.me.counts || {})[it.id] || 0;
     let btn;
     if (eq) btn = it.group === 'olimpo' ? `<button class="tn-btn eq off" disabled><i class="fa-solid fa-check"></i> Equipado</button>` : `<button class="tn-btn eq" data-unequip="${esc(it.id)}"><i class="fa-solid fa-check"></i> Equipado · quitar</button>`;
     else if (own && EQUIPPABLE(it.kind)) btn = `<button class="tn-btn eq" data-equip="${esc(it.id)}"><i class="fa-solid fa-shirt"></i> Equipar</button>`;
     else if (own) btn = `<button class="tn-btn ghost off" disabled><i class="fa-solid fa-check"></i> Lo tienes</button>`;
+    else if (reqBlocked(it, cat)) btn = `<button class="tn-btn off" data-req="${esc(it.id)}" aria-disabled="true"><i class="fa-solid fa-lock"></i> Requiere ${esc(it.requirementLabel || it.requirement)}</button>`;
     else { const ok = canAfford(it); btn = `<button class="tn-btn buy${ok ? '' : ' off'}" data-buy="${esc(it.id)}"${ok ? '' : ' aria-disabled="true"'}><i class="fa-solid fa-${ok ? 'bag-shopping' : 'lock'}"></i> ${ok ? 'Comprar' : 'Saldo insuficiente'}</button>`; }
-    const tags = (eq ? '<span class="tn-tag r eq">Equipado</span>' : own ? '<span class="tn-tag r own">✓ Tuyo</span>' : cnt ? `<span class="tn-tag r own">x${cnt}</span>` : '') + (it.sale ? '<span class="tn-tag sale">-50%</span>' : it.both ? '<span class="tn-tag">PPC + P-USD</span>' : '');
+    const tags = (eq ? '<span class="tn-tag r eq">Equipado</span>' : own ? '<span class="tn-tag r own">✓ Tuyo</span>' : cnt ? `<span class="tn-tag r own">x${cnt}</span>` : '') + (it.requirement && !own ? `<span class="tn-tag req${reqBlocked(it, cat) ? '' : ' ok'}" title="Requisito"><i class="fa-solid fa-${reqBlocked(it, cat) ? 'lock' : 'unlock'}"></i> ${esc(it.requirementLabel || it.requirement)}</span>` : '') + (it.sale ? '<span class="tn-tag sale">-50%</span>' : it.both ? '<span class="tn-tag">PPC + P-USD</span>' : '');
     return `<article class="tn-card${own ? ' owned' : ''}" style="--c:${colorOf(it)}"><div class="tn-art" data-preview="${esc(it.id)}" role="button" tabindex="0" aria-label="Ver ${esc(it.name)}">${art(it)}${tags}</div>
       <div class="tn-body"><h4>${esc(it.name)}</h4><p>${esc(it.desc || ((cat.groups || {})[it.group] || ''))}</p><div class="tn-price">${priceHTML(it)}</div>${btn}</div></article>`;
   }
-  async function renderShop(sectionId, lock) {
+  /* Páginas de fandom y aros: la tienda se incrusta arriba y se ocultan las rejillas antiguas (los minijuegos se quedan). */
+  const LEGACY_RX = /-(ranks-grid|items-grid|treasures-grid|inventory|item-card|container)$|^rings-grid$/;
+  function embedHost(sec) {
+    const inner = sec.querySelector('.page-inner') || sec;
+    let host = inner.querySelector(':scope > .tn-page');
+    if (!host) { host = document.createElement('div'); host.className = 'tn-page tn-embed'; inner.prepend(host); }
+    [...inner.children].forEach((el, i, all) => {
+      if (el === host) return;
+      if (el.classList.contains('empty-msg')) { el.classList.add('tn-legacy-hidden'); return; }
+      const legacy = (el.id && LEGACY_RX.test(el.id)) || (el.matches('.glass-card.text-center, .glass-card') && i <= 1 && !el.querySelector('[onclick*="Minigame"], [id*="games"]'))
+        || (el.matches('h3.section-title') && all[i + 1] && all[i + 1].id && LEGACY_RX.test(all[i + 1].id));
+      if (legacy) el.classList.add('tn-legacy-hidden');
+    });
+    return host;
+  }
+  const FAN = {
+    chainsaw: ['#ff4444', 'fa-skull'], mushoku: ['#60a5fa', 'fa-hat-wizard'], vocaloid: ['#39c5bb', 'fa-music'], bocchi: ['#f472b6', 'fa-guitar'], berserk: ['#ef4444', 'fa-khanda'],
+    elfen: ['#f9a8d4', 'fa-hand'], rezero: ['#a78bfa', 'fa-rotate-left'], rimuru: ['#38bdf8', 'fa-droplet'], deathnote: ['#e5e7eb', 'fa-book-skull'], ben10: ['#4ade80', 'fa-clock'],
+    godzilla: ['#4ade80', 'fa-dragon'], mha: ['#fbbf24', 'fa-bolt'], nanatsu: ['#e84393', 'fa-dragon'], frieren: ['#bce6ff', 'fa-wand-sparkles'], jjk: ['#ff4466', 'fa-hand-sparkles'], aros: ['#e879f9', 'fa-ring']
+  };
+  function fandomAch(group) {
+    const n = group.toUpperCase() + '_ACHIEVEMENTS'; let A = window[n];
+    if (!A && /^[A-Z0-9]+_ACHIEVEMENTS$/.test(n)) { try { A = new Function('return typeof ' + n + ' !== "undefined" ? ' + n + ' : null')(); } catch (e) { A = null; } }
+    if (!Array.isArray(A) || !A.length) return '';
+    let mine = []; try { mine = currentUser.logros || []; } catch (e) {}
+    const got = A.filter(a => mine.includes(a.id)).length;
+    return `<div class="tn-ach"><h4><i class="fa-solid fa-trophy"></i> Logros del fandom <span>${got}/${A.length}</span></h4><div class="tn-ach-row">${A.map(a => { const on = mine.includes(a.id); return `<div class="tn-ach-i${on ? ' on' : ''}" title="${esc(a.desc || '')}"><i class="${esc(a.icon || 'fa-solid fa-trophy')}"></i><div><b>${esc(a.name)}</b><small>${esc(a.desc || '')}${a.reward ? ' · +' + fmt(a.reward) + ' PPC' : ''}</small></div>${on ? '<i class="fa-solid fa-circle-check ok"></i>' : ''}</div>`; }).join('')}</div></div>`;
+  }
+  async function renderShop(sectionId, lock, opts) {
     const sec = document.getElementById(sectionId); if (!sec) return;
-    current = { sectionId, lock };
+    opts = opts || (current && current.sectionId === sectionId ? current.opts : null) || null;
+    current = { sectionId, lock, opts };
+    if (opts && opts.embed) embedHost(sec);
     const v = S.view[sectionId] = Object.assign({ group: lock || 'tienda', sub: '', q: '', sort: '', afford: false }, S.view[sectionId] || {});
     if (lock) v.group = lock;
     if (!sec.querySelector('.tn-page')) sec.innerHTML = `<div class="tn-page"><div class="tn-grid">${'<div class="tn-skel"></div>'.repeat(6)}</div></div>`;
     let cat; try { cat = await load(); } catch (e) { sec.querySelector('.tn-page').innerHTML = `<div class="tn-empty">No se pudo cargar la tienda (${esc(e.message)}). <button class="tn-btn ghost" onclick="Tienda.renderShop('${sectionId}'${lock ? ",'" + lock + "'" : ''})">Reintentar</button></div>`; return; }
-    const title = lock === 'olimpo' ? ['fa-crown', 'Rangos del Olimpo', 'Rangos con multiplicador. Se cobran en el servidor y se equipan al instante.'] : lock === 'premium' ? ['fa-gem', 'Tienda Premium', 'Cosméticos, mascotas, boosters y títulos. Paga en PPC o P-USD.'] : ['fa-shop', 'Tiendas PapusBank', 'Todas las tiendas en un solo lugar: clan, rangos, fandoms, aros y premium.'];
+    const meta = FAN[lock];
+    const title = opts && opts.embed && meta ? [meta[1], esc(cat.groups[lock] || lock), lock === 'aros' ? 'Aros para tu perfil. Algunos piden requisitos que el servidor verifica antes de cobrar.' : 'Rangos y artículos del fandom. El servidor cobra el precio real y los equipas al instante.'] : lock === 'olimpo' ? ['fa-crown', 'Rangos del Olimpo', 'Rangos con multiplicador. Se cobran en el servidor y se equipan al instante.'] : lock === 'premium' ? ['fa-gem', 'Tienda Premium', 'Cosméticos, mascotas, boosters y títulos. Paga en PPC o P-USD.'] : ['fa-shop', 'Tiendas PapusBank', 'Todas las tiendas en un solo lugar: clan, rangos, fandoms, aros y premium.'];
     const count = g => cat.items.filter(i => i.group === g).length;
     const chips = lock ? '' : `<div class="tn-chips" role="tablist">${CHIP_ORDER.filter(g => count(g)).map(g => `<button class="tn-chip${v.group === g ? ' on' : ''}" data-group="${g}" role="tab" aria-selected="${v.group === g}">${esc(cat.groups[g] || g)}<span class="n">${count(g)}</span></button>`).join('')}<button class="tn-chip${v.group === 'mine' ? ' on' : ''}" data-group="mine"><i class="fa-solid fa-box-archive"></i> Mis artículos<span class="n">${cat.owned.size}</span></button></div>`;
     const subs = v.group === 'tienda' && !lock ? `<div class="tn-chips">${[['', 'Todo'], ...Object.entries(MARKET_CATS)].map(([k, l]) => `<button class="tn-chip${v.sub === k ? ' on' : ''}" data-sub="${k}">${l}</button>`).join('')}</div>` : '';
     const list = filterItems(cat, v);
-    const sale = cat.flashSale && cat.flashSale.active ? `<div class="tn-sale"><i class="fa-solid fa-bolt"></i> <b>FLASH SALE 50%</b> en la Tienda del Clan · termina ${new Date(cat.flashSale.endsAt).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</div>` : '';
+    const sale = cat.flashSale && cat.flashSale.active && (!lock || lock === 'tienda') ? `<div class="tn-sale"><i class="fa-solid fa-bolt"></i> <b>FLASH SALE 50%</b> en la Tienda del Clan · termina ${new Date(cat.flashSale.endsAt).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</div>` : '';
+    let heroX = '';
+    if (opts && opts.embed) {
+      const all = cat.items.filter(i => i.group === lock), mineN = all.filter(i => cat.owned.has(i.id)).length;
+      const eq = all.find(i => cat.equipped.has(i.id));
+      heroX = `<div class="tn-prog"><div><small>${lock === 'aros' ? 'Aro equipado' : 'Equipado'}</small><b>${eq ? esc(eq.name) : 'Ninguno'}</b></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${all.length}" aria-valuenow="${mineN}"><i style="width:${all.length ? Math.round(mineN / all.length * 100) : 0}%"></i></div><small>Colección ${mineN}/${all.length}</small></div>`;
+    }
+    sec.querySelector('.tn-page').style.setProperty('--fan', meta ? meta[0] : '');
     sec.querySelector('.tn-page').innerHTML = `
-      <section class="tn-hero"><div class="tn-hero-main"><h2><i class="fa-solid ${title[0]}"></i> ${title[1]}</h2><p>${title[2]}</p></div>
+      <section class="tn-hero${meta && opts && opts.embed ? ' fan' : ''}"><div class="tn-hero-main"><h2><i class="fa-solid ${title[0]}"></i> ${title[1]}</h2><p>${title[2]}</p>${heroX}</div>
         <div class="tn-wallet"><div><small>Saldo</small><b>${fmt(bal())} PPC</b></div><div class="pusd"><small>P-USD</small><b>$${fmt(pusd())}</b></div><div><small>Tus artículos</small><b style="color:#fff">${cat.owned.size}</b></div></div></section>
       ${sale}
       <div class="tn-tools"><label class="tn-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="Buscar en ${lock ? esc(title[1]) : 'todas las tiendas'}…" value="${esc(v.q)}" data-q aria-label="Buscar"></label>
@@ -264,8 +305,10 @@
         <label class="tn-chip${v.afford ? ' on' : ''}" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-afford ${v.afford ? 'checked' : ''} style="display:none">Puedo pagarlo</label></div>
       ${chips}${subs}
       <div class="tn-grid">${list.length ? list.map(i => cardHTML(i, cat)).join('') : '<div class="tn-empty" style="grid-column:1/-1"><i class="fa-solid fa-ghost"></i> No hay artículos con esos filtros.</div>'}</div>
+      ${opts && opts.embed && lock !== 'aros' ? fandomAch(lock) : ''}
       ${!lock && v.group === 'mine' ? '<div class="glass-card" style="margin:0;padding:16px 18px"><h4 style="margin:0 0 10px;font-size:13px;color:#fff"><i class="fa-solid fa-receipt"></i> Últimas compras</h4><div class="tn-hist" data-hist>Cargando…</div></div>' : ''}`;
     wire(sec, sectionId, lock);
+    if (opts && opts.embed) { const g = document.getElementById(lock + '-games-section'); if (g) g.style.display = cat.items.some(i => i.group === lock && i.kind === 'rank' && cat.owned.has(i.id)) ? 'block' : 'none'; }
     if (!lock && v.group === 'mine') history(sec.querySelector('[data-hist]'));
   }
   async function history(el) {
@@ -274,12 +317,13 @@
     catch (e) { el.textContent = 'No se pudo cargar el historial.'; }
   }
   function wire(sec, id, lock) {
-    const v = S.view[id]; const re = () => renderShop(id, lock);
+    const v = S.view[id]; const re = () => renderShop(id, lock, current && current.sectionId === id ? current.opts : null);
     sec.querySelectorAll('[data-group]').forEach(b => b.onclick = () => { v.group = b.dataset.group; v.sub = ''; re(); });
     sec.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { v.sub = b.dataset.sub; re(); });
     const q = sec.querySelector('[data-q]'); let t; if (q) q.oninput = () => { clearTimeout(t); t = setTimeout(() => { v.q = q.value; re().then(() => { const n = sec.querySelector('[data-q]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 220); };
     const so = sec.querySelector('[data-sort]'); if (so) so.onchange = () => { v.sort = so.value; re(); };
     const af = sec.querySelector('[data-afford]'); if (af) af.onchange = () => { v.afford = af.checked; re(); };
+    sec.querySelectorAll('[data-req]').forEach(b => b.onclick = () => buy(b.dataset.req));
     sec.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { if (b.classList.contains('off')) return toast('Saldo insuficiente', '#ff4466'); buy(b.dataset.buy); });
     sec.querySelectorAll('[data-equip]').forEach(b => b.onclick = () => equip(b.dataset.equip, true));
     sec.querySelectorAll('[data-unequip]').forEach(b => b.onclick = () => equip(b.dataset.unequip, false));
@@ -289,8 +333,12 @@
     const m = modal(`<div class="tn-sheet"><div class="tn-sheet-art tn-art" style="--c:${colorOf(it)};height:170px">${art(it, true)}<button class="tn-x" data-x aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button></div><div class="tn-sheet-in"><div class="sub">${esc(KIND_LABEL[it.kind])} · ${esc(S.cat.groups[it.group] || '')}</div><h3>${esc(it.name)}</h3><div class="sub" style="color:#c7d5ee">${esc(it.desc || '')}</div><div class="tn-price">${priceHTML(it)}</div><button class="tn-btn ghost" data-x>Cerrar</button></div></div>`);
     m.querySelectorAll('[data-x]').forEach(b => b.onclick = closeModal);
   }
-  function rerender() { if (current && document.getElementById(current.sectionId) && document.getElementById(current.sectionId).classList.contains('active')) renderShop(current.sectionId, current.lock); else if (current) renderShop(current.sectionId, current.lock); }
+  function rerender() { if (current) renderShop(current.sectionId, current.lock, current.opts); }
 
+  for (const [g, C] of Object.entries(FANDOMS)) window['load' + C + 'Page'] = () => renderShop('page-' + g, g, { embed: true });
+  window.loadRingsPage = () => renderShop('page-rings', 'aros', { embed: true });
+  const _rpr = window.renderProfileRings;
+  window.renderProfileRings = function (el) { if (!el || el.id === 'rings-grid') return renderShop('page-rings', 'aros', { embed: true }); return _rpr ? _rpr.apply(this, arguments) : undefined; };
   window.renderMarket = () => renderShop('page-market');
   window.filterMarket = () => renderShop('page-market');
   window.loadRankShop = () => renderShop('page-rangos', 'olimpo');
