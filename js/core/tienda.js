@@ -20,7 +20,7 @@
     if (S.loading) return S.loading;
     try { delete window._apiCache['GET:/tienda/catalog']; } catch (e) {}
     S.loading = apiFetch('GET', '/tienda/catalog').then(c => {
-      c.byId = {}; c.items.forEach(i => { c.byId[i.id] = i; });
+      if (window.PBRankPhotos) window.PBRankPhotos.fix(c.items); c.byId = {}; c.items.forEach(i => { c.byId[i.id] = i; });
       c.me = c.me || { owned: [], equipped: [], counts: {}, balance: (window.bankAccount || {}).balance || 0, pusd: 0 };
       c.owned = new Set(c.me.owned); c.equipped = new Set(c.me.equipped);
       S.cat = c; S.ts = Date.now(); return c;
