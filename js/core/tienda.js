@@ -12,8 +12,8 @@
   const toast = (m, c) => { try { showToast(m, c); } catch (e) {} };
   const S = { cat: null, ts: 0, loading: null, view: {} };
   const FIELD = g => (g === 'olimpo' ? 'rank' : g + 'Rank');
-  const KIND_LABEL = { rank: 'Rango', fitem: 'Artículo', relic: 'Reliquia', treasure: 'Tesoro Sagrado', market: 'Tienda del Clan', ring: 'Aro de perfil', premium: 'Premium' };
-  const EQUIPPABLE = k => k === 'rank' || k === 'ring' || k === 'premium';
+  const KIND_LABEL = { rank: 'Rango', fitem: 'Artículo', relic: 'Reliquia', treasure: 'Tesoro Sagrado', market: 'Tienda del Clan', ring: 'Aro de perfil', premium: 'Premium', couple: 'Rango de pareja' };
+  const EQUIPPABLE = k => k === 'rank' || k === 'ring' || k === 'premium' || k === 'couple';
 
   async function load(force) {
     if (!force && S.cat && Date.now() - S.ts < 30000) return S.cat;
@@ -53,6 +53,17 @@
   function fx(it, res) {
     const el = document.createElement('div');
     el.className = 'tn-fx'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    if (it.kind === 'couple' && res && res.couple) {
+      const cc = res.couple;
+      el.className = 'tn-fx tn-fx-couple'; el.setAttribute('role', 'status');
+      el.innerHTML = `<div class="tn-fx-card" style="--c:${colorOf(it)}"><div class="tn-fx-ray"></div><div class="ic">${art(it, true)}</div><small>Rango de pareja desbloqueado</small><h3>${esc(it.name)}</h3>
+        <div class="tn-fx-pair"><span><b>${esc(cc.mine)}</b><em>tú</em></span><i class="fa-solid fa-heart"></i><span><b>${esc(cc.theirs)}</b><em>${esc(cc.partner)}</em></span></div></div>`;
+      document.body.appendChild(el);
+      if (!RM()) { for (let i = 0; i < 18; i++) { const h = document.createElement('i'); h.className = 'fa-solid fa-heart tn-fx-heart'; h.style.left = (8 + Math.random() * 84) + '%'; h.style.animationDelay = (Math.random() * .9) + 's'; h.style.fontSize = (12 + Math.random() * 18) + 'px'; el.appendChild(h); }
+        if (typeof window.confetti === 'function') try { window.confetti({ particleCount: 90, spread: 80, origin: { y: .55 }, colors: [colorOf(it), '#ff9ccc', '#ffffff'], disableForReducedMotion: true, zIndex: 9600 }); } catch (e) {} }
+      setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 320); }, RM() ? 1800 : 2900);
+      return;
+    }
     const reward = res && res.reward ? `<p>+${fmt(res.reward)} PPC recibidos</p>` : (res && res.equipped ? '<p>Equipado automáticamente</p>' : '');
     el.innerHTML = `<div class="tn-fx-card" style="--c:${colorOf(it)}"><div class="tn-fx-ray"></div><div class="ic">${art(it, true)}</div><small>${it.kind === 'rank' ? 'Rango desbloqueado' : '¡Compra completada!'}</small><h3>${esc(it.name)}</h3>${reward}</div>`;
     document.body.appendChild(el);
@@ -75,6 +86,14 @@
   function escKey(e) { if (e.key === 'Escape') closeModal(); }
   function closeModal() { const m = document.getElementById('tn-modal'); if (m) m.remove(); document.removeEventListener('keydown', escKey); }
 
+  function coupleBlock(it) {
+    const c = (S.cat && S.cat.me && S.cat.me.couple) || null; if (!c) return '';
+    const me = esc((window.currentUser && currentUser.nick) || 'Tú'), pa = esc(c.partner);
+    if (c.needSide) return `<div class="tn-couple"><div class="sub">¿Quién eres en la pareja? Tu pareja (${pa}) recibe el otro lado.</div>
+      <div class="tn-pay tn-side"><label><input type="radio" name="tnside" value="ella"> <i class="fa-solid fa-venus"></i> Ella · ${esc(it.ella)}</label><label><input type="radio" name="tnside" value="el"> <i class="fa-solid fa-mars"></i> Él · ${esc(it.el)}</label></div></div>`;
+    const mine = c.mySide === 'ella' ? it.ella : it.el, theirs = c.mySide === 'ella' ? it.el : it.ella;
+    return `<div class="tn-couple"><div class="tn-couple-row"><span><i class="fa-solid fa-${c.mySide === 'ella' ? 'venus' : 'mars'}"></i> ${me}<b>${esc(mine)}</b></span><i class="fa-solid fa-heart"></i><span><i class="fa-solid fa-${c.mySide === 'ella' ? 'mars' : 'venus'}"></i> ${pa}<b>${esc(theirs)}</b></span></div><div class="sub">Pagas tú y se les equipa a los dos.</div></div>`;
+  }
   function confirmBuy(it, opts) {
     return new Promise(resolve => {
       const p = it.finalPrice != null ? it.finalPrice : it.price;
@@ -86,6 +105,7 @@
           <div><div class="sub">${esc(KIND_LABEL[it.kind] || '')} · ${esc((S.cat.groups || {})[it.group] || it.group)}</div><h3>${esc(it.name)}</h3></div>
           ${it.desc ? `<div class="sub" style="font-size:12.5px;color:#c7d5ee">${esc(it.desc)}</div>` : ''}
           ${it.mult ? `<div class="sub"><i class="fa-solid fa-bolt" style="color:#fbbf24"></i> Multiplicador x${esc(it.mult)}</div>` : ''}
+          ${it.kind === 'couple' ? coupleBlock(it) : ''}
           ${either ? `<div class="tn-pay"><label><input type="radio" name="tnpay" value="ppc" ${defPay === 'ppc' ? 'checked' : ''}> ${fmt(p)} PPC</label><label><input type="radio" name="tnpay" value="pusd" ${defPay === 'pusd' ? 'checked' : ''}> $${fmt(it.price_usd)} P-USD</label></div>` : ''}
           <div class="tn-rows" data-rows></div>
           <div class="tn-warn" data-warn></div>
@@ -111,7 +131,9 @@
       m.querySelectorAll('[data-x]').forEach(b => b.addEventListener('click', () => { closeModal(); resolve(null); }));
       ok.addEventListener('click', async () => {
         ok.disabled = true; ok.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Procesando…'; warn.textContent = '';
-        try { const r = await apiFetch('POST', '/tienda/buy', { id: it.id, pay: pay() }); closeModal(); resolve(r); }
+        const sideEl = m.querySelector('input[name=tnside]:checked');
+        if (it.kind === 'couple' && m.querySelector('input[name=tnside]') && !sideEl) { warn.textContent = 'Elige tu lado: ella o él.'; ok.disabled = false; ok.innerHTML = '<i class="fa-solid fa-bag-shopping"></i> Confirmar compra'; return; }
+        try { const r = await apiFetch('POST', '/tienda/buy', Object.assign({ id: it.id, pay: pay() }, sideEl ? { side: sideEl.value } : {})); closeModal(); resolve(r); }
         catch (e) { warn.textContent = e.message || 'Error en la compra'; ok.disabled = false; ok.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Reintentar'; }
       });
       setTimeout(() => ok.focus(), 50);
@@ -154,7 +176,7 @@
       if (EQUIPPABLE(it.kind) && !cat.equipped.has(id)) return equip(id, true, after);
       return toast('Ya tienes ' + it.name, '#fbbf24');
     }
-    if (reqBlocked(it, cat)) return toast('🔒 ' + it.name + ' requiere ' + (it.requirementLabel || it.requirement), '#fbbf24');
+    if (reqBlocked(it, cat)) return toast(noCouple(it, cat) ? '💞 Los rangos de pareja necesitan que tengas pareja en Nobleza de las Flores' : '🔒 ' + it.name + ' requiere ' + (it.requirementLabel || it.requirement), '#fbbf24');
     const r = await confirmBuy(it);
     if (!r) return;
     await applyLocal(it, r, r.equipped ? true : undefined);
@@ -162,6 +184,7 @@
     toast(`¡${it.name} adquirido!${r.reward ? ' +' + fmt(r.reward) + ' PPC' : ''}`, '#00ffaa');
     await load(true).catch(() => {});
     rerender(); if (typeof after === 'function') { try { after(); } catch (e) {} }
+    if (it.kind === 'couple') paintCouple();
     try { if (typeof checkAchievements === 'function') checkAchievements(); } catch (e) {}
   }
 
@@ -174,6 +197,7 @@
       toast(on ? `${it.name} equipado` : `${it.name} quitado`, on ? '#fbbf24' : '#94a3b8');
       await load(true).catch(() => {});
       rerender(); if (typeof after === 'function') { try { after(); } catch (e) {} }
+      if (it.kind === 'couple') paintCouple();
     } catch (e) { toast('Error: ' + e.message, '#ff4466'); }
   }
 
@@ -213,7 +237,7 @@
   };
 
   /* ───────── Tienda unificada ───────── */
-  const CHIP_ORDER = ['tienda', 'olimpo', 'premium', 'aros', 'jjk', 'frieren', 'chainsaw', 'godzilla', 'mha', 'ben10', 'nanatsu', 'berserk', 'deathnote', 'elfen', 'rezero', 'rimuru', 'bocchi', 'vocaloid', 'mushoku'];
+  const CHIP_ORDER = ['tienda', 'olimpo', 'premium', 'aros', 'nobleza', 'jjk', 'frieren', 'chainsaw', 'godzilla', 'mha', 'ben10', 'nanatsu', 'berserk', 'deathnote', 'elfen', 'rezero', 'rimuru', 'bocchi', 'vocaloid', 'mushoku'];
   const MARKET_CATS = { cosmeticos: 'Cosméticos', regalos: 'Regalos y cajas', especiales: 'Especiales' };
   let current = null; // { sectionId, lock }
 
@@ -232,18 +256,19 @@
     else if (v.sort === 'name') list = list.slice().sort((a, b) => a.name.localeCompare(b.name));
     return list;
   }
-  const reqBlocked = (it, cat) => !!(it.requirement && cat.me && cat.me.reqOk && cat.me.reqOk[it.id] === false);
+  const noCouple = (it, cat) => it.kind === 'couple' && !!(cat.me && cat.me.nick) && !cat.me.couple;
+  const reqBlocked = (it, cat) => noCouple(it, cat) || !!(it.requirement && cat.me && cat.me.reqOk && cat.me.reqOk[it.id] === false);
   function cardHTML(it, cat) {
     const own = cat.owned.has(it.id), eq = cat.equipped.has(it.id), cnt = (cat.me.counts || {})[it.id] || 0;
     let btn;
     if (eq) btn = it.group === 'olimpo' ? `<button class="tn-btn eq off" disabled><i class="fa-solid fa-check"></i> Equipado</button>` : `<button class="tn-btn eq" data-unequip="${esc(it.id)}"><i class="fa-solid fa-check"></i> Equipado · quitar</button>`;
     else if (own && EQUIPPABLE(it.kind)) btn = `<button class="tn-btn eq" data-equip="${esc(it.id)}"><i class="fa-solid fa-shirt"></i> Equipar</button>`;
     else if (own) btn = `<button class="tn-btn ghost off" disabled><i class="fa-solid fa-check"></i> Lo tienes</button>`;
-    else if (reqBlocked(it, cat)) btn = `<button class="tn-btn off" data-req="${esc(it.id)}" aria-disabled="true"><i class="fa-solid fa-lock"></i> Requiere ${esc(it.requirementLabel || it.requirement)}</button>`;
+    else if (reqBlocked(it, cat)) btn = `<button class="tn-btn off" data-req="${esc(it.id)}" aria-disabled="true"><i class="fa-solid fa-lock"></i> ${noCouple(it, cat) ? 'Necesitas pareja' : 'Requiere ' + esc(it.requirementLabel || it.requirement)}</button>`;
     else { const ok = canAfford(it); btn = `<button class="tn-btn buy${ok ? '' : ' off'}" data-buy="${esc(it.id)}"${ok ? '' : ' aria-disabled="true"'}><i class="fa-solid fa-${ok ? 'bag-shopping' : 'lock'}"></i> ${ok ? 'Comprar' : 'Saldo insuficiente'}</button>`; }
     const tags = (eq ? '<span class="tn-tag r eq">Equipado</span>' : own ? '<span class="tn-tag r own">✓ Tuyo</span>' : cnt ? `<span class="tn-tag r own">x${cnt}</span>` : '') + (it.requirement && !own ? `<span class="tn-tag req${reqBlocked(it, cat) ? '' : ' ok'}" title="Requisito"><i class="fa-solid fa-${reqBlocked(it, cat) ? 'lock' : 'unlock'}"></i> ${esc(it.requirementLabel || it.requirement)}</span>` : '') + (it.sale ? '<span class="tn-tag sale">-50%</span>' : it.both ? '<span class="tn-tag">PPC + P-USD</span>' : '');
     return `<article class="tn-card${own ? ' owned' : ''}" style="--c:${colorOf(it)}"><div class="tn-art" data-preview="${esc(it.id)}" role="button" tabindex="0" aria-label="Ver ${esc(it.name)}">${art(it)}${tags}</div>
-      <div class="tn-body"><h4>${esc(it.name)}</h4><p>${esc(it.desc || ((cat.groups || {})[it.group] || ''))}</p><div class="tn-price">${priceHTML(it)}</div>${btn}</div></article>`;
+      <div class="tn-body"><h4>${esc(it.name)}</h4>${it.kind === 'couple' ? `<div class="tn-sides"><span><i class="fa-solid fa-venus"></i>${esc(it.ella)}</span><span><i class="fa-solid fa-mars"></i>${esc(it.el)}</span></div>` : `<p>${esc(it.desc || ((cat.groups || {})[it.group] || ''))}</p>`}<div class="tn-price">${priceHTML(it)}</div>${btn}</div></article>`;
   }
   /* Páginas de fandom y aros: la tienda se incrusta arriba y se ocultan las rejillas antiguas (los minijuegos se quedan). */
   const LEGACY_RX = /-(ranks-grid|items-grid|treasures-grid|inventory|item-card|container)$|^rings-grid$/;
@@ -263,7 +288,7 @@
   const FAN = {
     chainsaw: ['#ff4444', 'fa-skull'], mushoku: ['#60a5fa', 'fa-hat-wizard'], vocaloid: ['#39c5bb', 'fa-music'], bocchi: ['#f472b6', 'fa-guitar'], berserk: ['#ef4444', 'fa-khanda'],
     elfen: ['#f9a8d4', 'fa-hand'], rezero: ['#a78bfa', 'fa-rotate-left'], rimuru: ['#38bdf8', 'fa-droplet'], deathnote: ['#e5e7eb', 'fa-book-skull'], ben10: ['#4ade80', 'fa-clock'],
-    godzilla: ['#4ade80', 'fa-dragon'], mha: ['#fbbf24', 'fa-bolt'], nanatsu: ['#e84393', 'fa-dragon'], frieren: ['#bce6ff', 'fa-wand-sparkles'], jjk: ['#ff4466', 'fa-hand-sparkles'], aros: ['#e879f9', 'fa-ring']
+    godzilla: ['#4ade80', 'fa-dragon'], mha: ['#fbbf24', 'fa-bolt'], nanatsu: ['#e84393', 'fa-dragon'], frieren: ['#bce6ff', 'fa-wand-sparkles'], jjk: ['#ff4466', 'fa-hand-sparkles'], aros: ['#e879f9', 'fa-ring'], nobleza: ['#f9a8d4', 'fa-spa']
   };
   function fandomAch(group) {
     const n = group.toUpperCase() + '_ACHIEVEMENTS'; let A = window[n];
@@ -283,29 +308,29 @@
     if (!sec.querySelector('.tn-page')) sec.innerHTML = `<div class="tn-page"><div class="tn-grid">${'<div class="tn-skel"></div>'.repeat(6)}</div></div>`;
     let cat; try { cat = await load(); } catch (e) { sec.querySelector('.tn-page').innerHTML = `<div class="tn-empty">No se pudo cargar la tienda (${esc(e.message)}). <button class="tn-btn ghost" onclick="Tienda.renderShop('${sectionId}'${lock ? ",'" + lock + "'" : ''})">Reintentar</button></div>`; return; }
     const meta = FAN[lock];
-    const title = opts && opts.embed && meta ? [meta[1], esc(cat.groups[lock] || lock), lock === 'aros' ? 'Aros para tu perfil. Algunos piden requisitos que el servidor verifica antes de cobrar.' : 'Rangos y artículos del fandom. El servidor cobra el precio real y los equipas al instante.'] : lock === 'olimpo' ? ['fa-crown', 'Rangos del Olimpo', 'Rangos con multiplicador. Se cobran en el servidor y se equipan al instante.'] : lock === 'premium' ? ['fa-gem', 'Tienda Premium', 'Cosméticos, mascotas, boosters y títulos. Paga en PPC o P-USD.'] : ['fa-shop', 'Tiendas PapusBank', 'Todas las tiendas en un solo lugar: clan, rangos, fandoms, aros y premium.'];
+    const title = opts && (opts.embed || opts.mini) && meta ? [meta[1], esc(cat.groups[lock] || lock), lock === 'nobleza' ? 'Rangos de pareja de Kaoru Hana wa Rin to Saku. Uno paga con PPC y a los dos se les equipa su lado: ella y él.' : lock === 'aros' ? 'Aros para tu perfil. Algunos piden requisitos que el servidor verifica antes de cobrar.' : 'Rangos y artículos del fandom. El servidor cobra el precio real y los equipas al instante.'] : lock === 'olimpo' ? ['fa-crown', 'Rangos del Olimpo', 'Rangos con multiplicador. Se cobran en el servidor y se equipan al instante.'] : lock === 'premium' ? ['fa-gem', 'Tienda Premium', 'Cosméticos, mascotas, boosters y títulos. Paga en PPC o P-USD.'] : ['fa-shop', 'Tiendas PapusBank', 'Todas las tiendas en un solo lugar: clan, rangos, fandoms, aros y premium.'];
     const count = g => cat.items.filter(i => i.group === g).length;
     const chips = lock ? '' : `<div class="tn-chips" role="tablist">${CHIP_ORDER.filter(g => count(g)).map(g => `<button class="tn-chip${v.group === g ? ' on' : ''}" data-group="${g}" role="tab" aria-selected="${v.group === g}">${esc(cat.groups[g] || g)}<span class="n">${count(g)}</span></button>`).join('')}<button class="tn-chip${v.group === 'mine' ? ' on' : ''}" data-group="mine"><i class="fa-solid fa-box-archive"></i> Mis artículos<span class="n">${cat.owned.size}</span></button></div>`;
     const subs = v.group === 'tienda' && !lock ? `<div class="tn-chips">${[['', 'Todo'], ...Object.entries(MARKET_CATS)].map(([k, l]) => `<button class="tn-chip${v.sub === k ? ' on' : ''}" data-sub="${k}">${l}</button>`).join('')}</div>` : '';
     const list = filterItems(cat, v);
     const sale = cat.flashSale && cat.flashSale.active && (!lock || lock === 'tienda') ? `<div class="tn-sale"><i class="fa-solid fa-bolt"></i> <b>FLASH SALE 50%</b> en la Tienda del Clan · termina ${new Date(cat.flashSale.endsAt).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</div>` : '';
     let heroX = '';
-    if (opts && opts.embed) {
+    if (opts && (opts.embed || opts.mini)) {
       const all = cat.items.filter(i => i.group === lock), mineN = all.filter(i => cat.owned.has(i.id)).length;
       const eq = all.find(i => cat.equipped.has(i.id));
-      heroX = `<div class="tn-prog"><div><small>${lock === 'aros' ? 'Aro equipado' : 'Equipado'}</small><b>${eq ? esc(eq.name) : 'Ninguno'}</b></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${all.length}" aria-valuenow="${mineN}"><i style="width:${all.length ? Math.round(mineN / all.length * 100) : 0}%"></i></div><small>Colección ${mineN}/${all.length}</small></div>`;
+      heroX = `<div class="tn-prog"><div><small>${lock === 'aros' ? 'Aro equipado' : lock === 'nobleza' ? 'Rango de la pareja' : 'Equipado'}</small><b>${eq ? esc(eq.name) : 'Ninguno'}</b></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${all.length}" aria-valuenow="${mineN}"><i style="width:${all.length ? Math.round(mineN / all.length * 100) : 0}%"></i></div><small>Colección ${mineN}/${all.length}</small></div>`;
     }
     sec.querySelector('.tn-page').style.setProperty('--fan', meta ? meta[0] : '');
     sec.querySelector('.tn-page').innerHTML = `
-      <section class="tn-hero${meta && opts && opts.embed ? ' fan' : ''}"><div class="tn-hero-main"><h2><i class="fa-solid ${title[0]}"></i> ${title[1]}</h2><p>${title[2]}</p>${heroX}</div>
+      <section class="tn-hero${meta && opts && (opts.embed || opts.mini) ? ' fan' : ''}"><div class="tn-hero-main"><h2><i class="fa-solid ${title[0]}"></i> ${title[1]}</h2><p>${title[2]}</p>${heroX}</div>
         <div class="tn-wallet"><div><small>Saldo</small><b>${fmt(bal())} PPC</b></div><div class="pusd"><small>P-USD</small><b>$${fmt(pusd())}</b></div><div><small>Tus artículos</small><b style="color:#fff">${cat.owned.size}</b></div></div></section>
       ${sale}
-      <div class="tn-tools"><label class="tn-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="Buscar en ${lock ? esc(title[1]) : 'todas las tiendas'}…" value="${esc(v.q)}" data-q aria-label="Buscar"></label>
+      <div class="tn-tools"${opts && opts.mini ? ' hidden' : ''}><label class="tn-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="Buscar en ${lock ? esc(title[1]) : 'todas las tiendas'}…" value="${esc(v.q)}" data-q aria-label="Buscar"></label>
         <select class="tn-select" data-sort aria-label="Ordenar"><option value="">Destacados</option><option value="asc"${v.sort === 'asc' ? ' selected' : ''}>Precio ↑</option><option value="desc"${v.sort === 'desc' ? ' selected' : ''}>Precio ↓</option><option value="name"${v.sort === 'name' ? ' selected' : ''}>Nombre</option></select>
         <label class="tn-chip${v.afford ? ' on' : ''}" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-afford ${v.afford ? 'checked' : ''} style="display:none">Puedo pagarlo</label></div>
       ${chips}${subs}
       <div class="tn-grid">${list.length ? list.map(i => cardHTML(i, cat)).join('') : '<div class="tn-empty" style="grid-column:1/-1"><i class="fa-solid fa-ghost"></i> No hay artículos con esos filtros.</div>'}</div>
-      ${opts && opts.embed && lock !== 'aros' ? fandomAch(lock) : ''}
+      ${opts && opts.embed && lock !== 'aros' && lock !== 'nobleza' ? fandomAch(lock) : ''}
       ${!lock && v.group === 'mine' ? '<div class="glass-card" style="margin:0;padding:16px 18px"><h4 style="margin:0 0 10px;font-size:13px;color:#fff"><i class="fa-solid fa-receipt"></i> Últimas compras</h4><div class="tn-hist" data-hist>Cargando…</div></div>' : ''}`;
     wire(sec, sectionId, lock);
     if (opts && opts.embed) { const g = document.getElementById(lock + '-games-section'); if (g) g.style.display = cat.items.some(i => i.group === lock && i.kind === 'rank' && cat.owned.has(i.id)) ? 'block' : 'none'; }
@@ -360,7 +385,7 @@
     return `<div class="pf-card" style="--ac:${ac}"><div class="pf-banner"${bu ? ` style="background-image:url('${esc(bu)}')"` : ''}></div>
       <div class="pf-main"><div class="pf-av"><img src="${esc(resolveAvatar(p.avatar))}" alt="Avatar de ${esc(p.nick)}"></div>
         <div class="pf-id"><h2><span${nickStyle}>${esc(p.nick)}</span>${p.activeTitle ? `<span class="pf-title">${esc(p.activeTitle)}</span>` : ''}${p.isAdmin ? '<span class="pf-title" style="background:rgba(217,70,239,.18);color:#f0abfc">Staff</span>' : ''}</h2>
-          <div class="pf-chips">${ri ? `<span class="pf-chip"><i class="${esc(ri.icon)}" style="color:${esc(ri.color)}"></i>${esc(ri.label)}</span>` : ''}${p.couple ? `<span class="pf-chip love"><i class="fa-solid fa-heart"></i>Pareja de ${esc(p.couple.partner)}</span>` : ''}${p.birthday ? `<span class="pf-chip"><i class="fa-solid fa-cake-candles"></i>${esc(p.birthday)}</span>` : ''}<span class="pf-chip"><i class="fa-solid fa-heart" style="color:#34d399"></i>${fmt(p.karma)} karma</span><span class="pf-chip"><i class="fa-solid fa-calendar"></i>Desde ${new Date(p.createdAt || Date.now()).toLocaleDateString('es', { month: 'short', year: 'numeric' })}</span></div></div>
+          <div class="pf-chips">${ri ? `<span class="pf-chip"><i class="${esc(ri.icon)}" style="color:${esc(ri.color)}"></i>${esc(ri.label)}</span>` : ''}${p.couple ? `<span class="pf-chip love"><i class="fa-solid fa-heart"></i>Pareja de ${esc(p.couple.partner)}</span>` : ''}${p.coupleRank ? `<span class="pf-chip nob" style="--nb:${esc(p.coupleRank.color || '#f9a8d4')}" title="Nobleza de las Flores · ${esc(p.coupleRank.tierName)}"><i class="${esc(p.coupleRank.icon || 'fa-solid fa-spa')}"></i>${esc(p.coupleRank.name)}</span>` : ''}${p.birthday ? `<span class="pf-chip"><i class="fa-solid fa-cake-candles"></i>${esc(p.birthday)}</span>` : ''}<span class="pf-chip"><i class="fa-solid fa-heart" style="color:#34d399"></i>${fmt(p.karma)} karma</span><span class="pf-chip"><i class="fa-solid fa-calendar"></i>Desde ${new Date(p.createdAt || Date.now()).toLocaleDateString('es', { month: 'short', year: 'numeric' })}</span></div></div>
         <div class="pf-acts">${acts}</div></div>
       <div class="pf-bio${p.bio ? '' : ' empty'}">${p.bio ? esc(p.bio) : (self ? 'Aún no tienes biografía. Toca «Editar perfil» para escribir una.' : 'Sin biografía.')}</div>
       ${fr ? `<div class="pf-sec"><h4>Rangos equipados</h4><div class="pf-chips">${fr}</div></div>` : ''}
@@ -473,5 +498,15 @@
   window.filterPerfiles = function () { const q = ((document.getElementById('perfiles-search-input') || {}).value || '').trim().toLowerCase(); document.querySelectorAll('#perfiles-list .pf-li').forEach(c => { c.style.display = !q || c.dataset.nick.includes(q) ? '' : 'none'; }); };
   if (typeof window.loadProfile === 'function') { const orig = window.loadProfile; window.loadProfile = async function () { const r = await orig.apply(this, arguments); renderSelf(); return r; }; }
 
-  window.Tienda = { load, buy, equip, renderShop, openPublicProfile, renderSelf, _state: S };
+  async function paintCouple() {
+    const me = document.getElementById('flores-cr-me'), pa = document.getElementById('flores-cr-partner'); if (!me && !pa) return;
+    let cat; try { cat = await load(true); } catch (e) { return; }
+    const c = cat.me && cat.me.couple; const it = c && cat.items.find(i => i.kind === 'couple' && cat.equipped.has(i.id));
+    const host = document.getElementById('flores-cr-tier');
+    if (!it || !c.mySide) { if (me) me.innerHTML = ''; if (pa) pa.innerHTML = ''; if (host) host.innerHTML = `<button class="cp-nob-cta" onclick="switchFloresTab('rangos')"><i class="fa-solid fa-spa"></i> Consigan su rango de pareja</button>`; return; }
+    const mine = c.mySide === 'ella' ? it.ella : it.el, theirs = c.mySide === 'ella' ? it.el : it.ella;
+    if (me) me.innerHTML = `<i class="${esc(it.icon)}"></i> ${esc(mine)}`; if (pa) pa.innerHTML = `<i class="${esc(it.icon)}"></i> ${esc(theirs)}`;
+    if (host) host.innerHTML = `<span class="cp-nob" style="--nb:${colorOf(it)}"><i class="${esc(it.icon)}"></i> ${esc(it.name)}</span>`;
+  }
+  window.Tienda = { load, buy, equip, renderShop, openPublicProfile, renderSelf, paintCouple, _state: S };
 })();

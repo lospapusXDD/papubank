@@ -310,6 +310,7 @@ async function loadAndRenderIncomingRequests() {
 const FLORES_TABS = [
     ['chat', 'fa-solid fa-comments', 'Chat y cartas'],
     ['gifts', 'fa-solid fa-gift', 'Regalos'],
+    ['rangos', 'fa-solid fa-spa', 'Rangos de pareja'],
     ['vault', 'fa-solid fa-vault', 'Bóveda'],
     ['history', 'fa-solid fa-timeline', 'Nuestra historia'],
     ['ranking', 'fa-solid fa-trophy', 'Logros']
@@ -323,6 +324,7 @@ function switchFloresTab(tab) {
         b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     document.querySelectorAll('.flores-tab-panel').forEach(p => { p.hidden = p.dataset.panel !== tab; });
+    if (tab === 'rangos' && window.Tienda) Tienda.renderShop('flores-nobleza-shop', 'nobleza', { mini: true });
     if (tab === 'chat') { const c = document.getElementById('flores-chat-messages'); if (c) c.scrollTop = c.scrollHeight; }
 }
 
@@ -340,12 +342,13 @@ function renderFloresPartner(container, partner, days, rank, nextRank, startDate
             <div class="cp-hero-glow" aria-hidden="true"></div>
             <div class="cp-hero-head">
                 <span class="cp-chip"><i class="${rank.icon}"></i> ${rank.label}</span>
+                <span id="flores-cr-tier"></span>
                 <span class="cp-since"><i class="fa-regular fa-calendar"></i> Juntos desde ${formatFloresDate(startDate)}</span>
             </div>
             <div class="cp-couple">
-                <figure class="cp-person"><img src="${_fEsc(myAvatar)}" alt="" onerror="this.src='assets/avatars/avt_gojo.jpg'"><figcaption>${_fEsc(currentUser.nick)}</figcaption></figure>
+                <figure class="cp-person"><img src="${_fEsc(myAvatar)}" alt="" onerror="this.src='assets/avatars/avt_gojo.jpg'"><figcaption>${_fEsc(currentUser.nick)}<small class="cp-char" id="flores-cr-me"></small></figcaption></figure>
                 <div class="cp-bond" aria-hidden="true"><span class="cp-bond-line"></span><span class="cp-bond-heart">${rank.emoji}</span><span class="cp-bond-line"></span></div>
-                <figure class="cp-person"><img id="flores-partner-avatar" src="assets/avatars/avt_gojo.jpg" alt="" onerror="this.src='assets/avatars/avt_gojo.jpg'"><figcaption>${sp}</figcaption></figure>
+                <figure class="cp-person"><img id="flores-partner-avatar" src="assets/avatars/avt_gojo.jpg" alt="" onerror="this.src='assets/avatars/avt_gojo.jpg'"><figcaption>${sp}<small class="cp-char" id="flores-cr-partner"></small></figcaption></figure>
             </div>
             <p class="cp-motto" id="flores-couple-motto">“Juntos en las buenas y en los rangos 💕”</p>
             <div class="cp-counter" id="cp-counter" aria-label="Tiempo juntos">
@@ -399,6 +402,10 @@ function renderFloresPartner(container, partner, days, rank, nextRank, startDate
         </div>
       </div>
 
+      <div class="flores-tab-panel" data-panel="rangos" hidden>
+        <div id="flores-nobleza-shop"></div>
+      </div>
+
       <div class="flores-tab-panel" data-panel="gifts" hidden>
         <section class="glass-card cp-card">
             <div class="cp-card-head"><h3><i class="fa-solid fa-gift"></i> Regala algo especial</h3><span class="cp-muted">Cada regalo tiene su propia animación</span></div>
@@ -447,6 +454,7 @@ function renderFloresPartner(container, partner, days, rank, nextRank, startDate
     </div>`;
 
     switchFloresTab(_floresActiveTab);
+    try { if (window.Tienda && Tienda.paintCouple) Tienda.paintCouple(); } catch (e) {}
     _floresStartClock(startDate);
     _floresRenderAnniv(partner, startDate, days, nextRank);
     loadFloresPartnerCardExtras(partner);
