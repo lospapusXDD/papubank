@@ -3,7 +3,7 @@
 // - Imágenes propias: caché al tiro y se actualiza en segundo plano.
 // - Fuentes / librerías de CDN (URLs con versión): caché primero.
 // - API y audio: no se tocan.
-const VERSION = 'papubank-v3';
+const VERSION = 'papubank-v4';
 const SHELL = `${VERSION}-shell`;
 const STATIC = `${VERSION}-static`;
 const IMAGES = `${VERSION}-img`;
