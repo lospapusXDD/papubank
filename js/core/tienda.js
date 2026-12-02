@@ -84,7 +84,15 @@
     return m;
   }
   function escKey(e) { if (e.key === 'Escape') closeModal(); }
-  function closeModal() { const m = document.getElementById('tn-modal'); if (m) m.remove(); document.removeEventListener('keydown', escKey); }
+  function closeModal() { const s = document.getElementById('tn-modal-stack'); if (s) { s.remove(); return; } const m = document.getElementById('tn-modal'); if (m) m.remove(); document.removeEventListener('keydown', escKey); }
+  function stackModal(html, cls) {
+    const prev = document.getElementById('tn-modal-stack'); if (prev) prev.remove();
+    const m = document.createElement('div'); m.className = 'tn-modal ' + (cls || ''); m.id = 'tn-modal-stack';
+    m.innerHTML = html;
+    m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+    document.body.appendChild(m);
+    return m;
+  }
 
   function coupleBlock(it) {
     const c = (S.cat && S.cat.me && S.cat.me.couple) || null; if (!c) return '';
@@ -377,7 +385,232 @@
   window.renderPremiumShop = () => renderShop('page-premiumshop', 'premium');
 
   /* ───────── Perfiles 2.0 ───────── */
-  const bannerURL = b => { if (!b) return ''; const L = (window.BANNERS || []).find(x => x.id === b) || ((S.cat && S.cat.banners) || []).find(x => x.id === b); if (L) return L.file; return /^https:\/\/[^\s"'<>()]+$/.test(b) ? b : ''; };
+  const apiBase = () => (typeof API_BASE !== 'undefined' ? API_BASE : 'https://papusbank.serveousercontent.com/api');
+  const CUSTOM_BANNER = /^\/uploads\/banners\/[A-Za-z0-9._-]+$/;
+  const bannerURL = b => {
+    if (!b) return '';
+    const L = (window.BANNERS || []).find(x => x.id === b) || ((S.cat && S.cat.banners) || []).find(x => x.id === b);
+    if (L) return L.file;
+    if (CUSTOM_BANNER.test(b)) return apiBase() + b;
+    return /^https:\/\/[^\s"'<>()]+$/.test(b) ? b : '';
+  };
+  const isVideoBanner = p => !!(p && (p.bannerKind === 'video' || /\.(mp4|webm)(?:$|\?)/i.test(p.banner || '')));
+  const isCustomBanner = b => CUSTOM_BANNER.test(b || '') || /\.(webp|jpg|jpeg|png|gif|mp4|webm)(?:$|\?)/i.test(String(b || '')) && /^https:\/\//.test(String(b || '')) && String(b).includes('/uploads/banners/');
+  function bannerFitStyle(p) {
+    const f = (p && p.bannerFit) || null;
+    if (!f) return 'center';
+    return ((Number(f.x) || 0.5) * 100).toFixed(2) + '% ' + ((Number(f.y) || 0.5) * 100).toFixed(2) + '%';
+  }
+  function bannerMarkup(p) {
+    const bu = bannerURL(p.banner);
+    const pos = bannerFitStyle(p);
+    const zoom = Math.max(1, Math.min(3, Number((p.bannerFit || {}).zoom) || 1));
+    const size = zoom > 1.01 ? (zoom * 100).toFixed(1) + '%' : 'cover';
+    if (isVideoBanner(p) && bu) {
+      const poster = bannerURL(p.bannerPoster);
+      return `<div class="pf-banner pf-banner-media"><video src="${esc(bu)}"${poster ? ` poster="${esc(poster)}"` : ''} autoplay muted loop playsinline preload="metadata" style="object-position:${pos};transform:scale(${zoom})"></video><button type="button" class="pf-banner-sound" data-bsound aria-label="Activar sonido" title="Sonido"><i class="fa-solid fa-volume-xmark"></i></button></div>`;
+    }
+    const st = bu ? ` style="background-image:url('${esc(bu)}');background-position:${pos};background-size:${size}"` : '';
+    return `<div class="pf-banner"${st}></div>`;
+  }
+  function bindBanners(root) {
+    if (!root) return;
+    root.querySelectorAll('.pf-banner video').forEach(v => {
+      v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true;
+      const play = () => v.play().catch(() => {});
+      play(); v.addEventListener('canplay', play, { once: true });
+    });
+    root.querySelectorAll('[data-bsound]').forEach(btn => {
+      const v = btn.closest('.pf-banner') && btn.closest('.pf-banner').querySelector('video');
+      btn.onclick = ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        if (!v) return;
+        v.muted = !v.muted;
+        if (!v.muted) v.play().catch(() => {});
+        btn.classList.toggle('on', !v.muted);
+        btn.innerHTML = v.muted ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
+        btn.setAttribute('aria-label', v.muted ? 'Activar sonido' : 'Silenciar');
+      };
+    });
+  }
+  async function postBanner(blob, name, extra) {
+    const fd = new FormData();
+    fd.append('file', blob, name || blob.name || 'banner.webp');
+    if (extra && extra.poster) fd.append('poster', extra.poster, extra.posterName || 'poster.jpg');
+    if (extra && extra.fit) fd.append('fit', JSON.stringify(extra.fit));
+    const headers = {};
+    if (window._apiToken) headers.Authorization = 'Bearer ' + window._apiToken;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 90000);
+    let res;
+    try { res = await fetch(apiBase() + '/perfil/banner', { method: 'POST', headers, body: fd, signal: ctrl.signal }); }
+    catch (e) { clearTimeout(t); throw new Error(e.name === 'AbortError' ? 'La subida tardó demasiado' : 'Sin conexión al servidor'); }
+    clearTimeout(t);
+    const raw = await res.text();
+    let data = {};
+    try { data = raw ? JSON.parse(raw) : {}; } catch (e) { data = { error: raw || ('API error ' + res.status) }; }
+    if (!res.ok) throw new Error(data.error || 'API error ' + res.status);
+    try { Object.keys(window._apiCache || {}).forEach(k => delete window._apiCache[k]); window._apiInflight = {}; } catch (e) {}
+    return data;
+  }
+  function cropSource(media, view, pan) {
+    const vw = view.clientWidth || 1, vh = view.clientHeight || 1;
+    const iw = media.naturalWidth || media.videoWidth || 1;
+    const ih = media.naturalHeight || media.videoHeight || 1;
+    const cover = Math.max(vw / iw, vh / ih);
+    const zoom = Math.max(1, Number(pan.zoom) || 1);
+    const sw0 = vw / cover, sh0 = vh / cover;
+    const sw = sw0 / zoom, sh = sh0 / zoom;
+    let sx = (iw - sw) / 2 - (pan.x || 0) / (cover * zoom);
+    let sy = (ih - sh) / 2 - (pan.y || 0) / (cover * zoom);
+    sx = Math.min(Math.max(0, sx), Math.max(0, iw - sw));
+    sy = Math.min(Math.max(0, sy), Math.max(0, ih - sh));
+    return { sx, sy, sw, sh, iw, ih };
+  }
+  function canvasBlob(canvas, type, quality) {
+    return new Promise(resolve => canvas.toBlob(resolve, type, quality));
+  }
+  async function exportWebp(media, view, pan) {
+    const src = cropSource(media, view, pan);
+    const canvas = document.createElement('canvas');
+    canvas.width = 1500; canvas.height = 500;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(media, src.sx, src.sy, src.sw, src.sh, 0, 0, 1500, 500);
+    let last = null;
+    for (const q of [0.86, 0.76, 0.64, 0.5]) {
+      const blob = await canvasBlob(canvas, 'image/webp', q);
+      if (!blob) continue;
+      last = blob;
+      if (blob.size <= 2 * 1024 * 1024) return blob;
+    }
+    if (last && last.size <= 2 * 1024 * 1024) return last;
+    throw new Error('No se pudo comprimir la imagen a 2 MB');
+  }
+  async function exportPoster(media, view, pan) {
+    const src = cropSource(media, view, pan);
+    const canvas = document.createElement('canvas');
+    canvas.width = 1500; canvas.height = 500;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(media, src.sx, src.sy, src.sw, src.sh, 0, 0, 1500, 500);
+    return canvasBlob(canvas, 'image/jpeg', 0.85);
+  }
+  function attachPanZoom(view, media) {
+    const pan = { x: 0, y: 0, zoom: 1, drag: false, lx: 0, ly: 0 };
+    const apply = () => {
+      const vw = view.clientWidth || 1, vh = view.clientHeight || 1;
+      const iw = media.naturalWidth || media.videoWidth || 1;
+      const ih = media.naturalHeight || media.videoHeight || 1;
+      const cover = Math.max(vw / iw, vh / ih);
+      const dw = iw * cover * pan.zoom, dh = ih * cover * pan.zoom;
+      const maxX = Math.max(0, (dw - vw) / 2), maxY = Math.max(0, (dh - vh) / 2);
+      pan.x = Math.min(maxX, Math.max(-maxX, pan.x));
+      pan.y = Math.min(maxY, Math.max(-maxY, pan.y));
+      media.style.transform = `translate(${pan.x}px, ${pan.y}px) scale(${pan.zoom})`;
+    };
+    media.style.width = '100%'; media.style.height = '100%'; media.style.objectFit = 'cover'; media.style.transformOrigin = 'center center';
+    apply();
+    view.onpointerdown = ev => { pan.drag = true; pan.lx = ev.clientX; pan.ly = ev.clientY; try { view.setPointerCapture(ev.pointerId); } catch (e) {} view.style.cursor = 'grabbing'; };
+    view.onpointermove = ev => { if (!pan.drag) return; pan.x += ev.clientX - pan.lx; pan.y += ev.clientY - pan.ly; pan.lx = ev.clientX; pan.ly = ev.clientY; apply(); };
+    const end = () => { pan.drag = false; view.style.cursor = 'grab'; };
+    view.onpointerup = end; view.onpointercancel = end;
+    view.onkeydown = ev => {};
+    return { pan, apply, setZoom(z) { pan.zoom = Math.min(3, Math.max(1, z)); apply(); }, fit: () => ({ x: 0.5 - (pan.x / ((view.clientWidth || 1) * 2)), y: 0.5 - (pan.y / ((view.clientHeight || 1) * 2)), zoom: pan.zoom }) };
+  }
+  function openBannerPicker(p, onPicked) {
+    const m = stackModal(`<div class="tn-sheet wide bn-sheet" role="dialog" aria-modal="true" aria-label="Subir banner"><div class="tn-sheet-in">
+      <h3><i class="fa-solid fa-image"></i> Subir banner</h3>
+      <p class="bn-lead">Elige una foto, un gif o un video de hasta 15 segundos con audio. Arrástralo al recuadro o selecciónalo de tu celular o PC.</p>
+      <div class="bn-drop" data-drop tabindex="0">
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm" hidden data-file>
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <b>Soltar archivo aquí</b>
+        <span>jpg, png, webp o gif · máx. 2 MB &nbsp;·&nbsp; mp4 o webm · máx. 15 s y 8 MB</span>
+        <button type="button" class="tn-btn buy" data-pick><i class="fa-solid fa-folder-open"></i> Elegir archivo</button>
+      </div>
+      <div class="bn-stage" hidden data-stage>
+        <div class="bn-view" data-view></div>
+        <label class="bn-zoom">Zoom <input type="range" min="1" max="3" step="0.01" value="1" data-zoom></label>
+        <div class="bn-hint">Arrastra para acomodar. Las fotos se recortan a 1500×500.</div>
+      </div>
+      <div class="tn-warn" data-warn></div>
+      <div class="tn-actions"><button class="tn-btn ghost" data-x>Cancelar</button><button class="tn-btn ghost" data-clear>Quitar banner</button><button class="tn-btn buy" data-ok disabled><i class="fa-solid fa-check"></i> Usar este banner</button></div>
+    </div></div>`);
+    const drop = m.querySelector('[data-drop]'), inp = m.querySelector('[data-file]'), stage = m.querySelector('[data-stage]');
+    const view = m.querySelector('[data-view]'), zoom = m.querySelector('[data-zoom]'), warn = m.querySelector('[data-warn]');
+    const ok = m.querySelector('[data-ok]');
+    let media = null, kind = '', panCtl = null, objectUrl = '';
+    const setWarn = t => { warn.textContent = t || ''; };
+    const cleanup = () => { if (objectUrl) { try { URL.revokeObjectURL(objectUrl); } catch (e) {} objectUrl = ''; } };
+    const resetStage = () => { cleanup(); view.innerHTML = ''; media = null; kind = ''; panCtl = null; ok.disabled = true; stage.hidden = true; drop.hidden = false; setWarn(''); };
+    function acceptFile(file) {
+      if (!file) return;
+      const type = (file.type || '').toLowerCase();
+      const name = (file.name || '').toLowerCase();
+      const isVid = type.startsWith('video/') || /\.(mp4|webm)$/.test(name);
+      const isGif = type === 'image/gif' || name.endsWith('.gif');
+      const isImg = type.startsWith('image/') || /\.(jpe?g|png|webp|gif)$/.test(name);
+      if (!isVid && !isImg) return setWarn('Formato no válido. Usa jpg, png, webp, gif, mp4 o webm.');
+      if (isVid && file.size > 8 * 1024 * 1024) return setWarn('El video pesa más de 8 MB.');
+      if (!isVid && file.size > 2 * 1024 * 1024) return setWarn(isGif ? 'El gif pesa más de 2 MB.' : 'La imagen pesa más de 2 MB. Prueba con una más liviana.');
+      cleanup();
+      objectUrl = URL.createObjectURL(file);
+      kind = isVid ? 'video' : (isGif ? 'gif' : 'image');
+      view.innerHTML = '';
+      media = document.createElement(isVid ? 'video' : 'img');
+      if (isVid) { media.muted = true; media.loop = true; media.playsInline = true; media.autoplay = true; media.controls = false; media.preload = 'metadata'; }
+      media.src = objectUrl;
+      media.alt = '';
+      view.appendChild(media);
+      const ready = () => {
+        if (isVid) {
+          const d = Number(media.duration);
+          if (Number.isFinite(d) && d > 15.5) { resetStage(); return setWarn('El video puede durar máximo 15 segundos.'); }
+          media.play().catch(() => {});
+        }
+        panCtl = attachPanZoom(view, media);
+        zoom.value = '1';
+        stage.hidden = false; drop.hidden = true; ok.disabled = false; setWarn('');
+        media._file = file;
+      };
+      if (isVid) media.onloadedmetadata = ready;
+      else if (media.complete && media.naturalWidth) ready();
+      else media.onload = ready;
+      media.onerror = () => { resetStage(); setWarn('No se pudo leer el archivo.'); };
+    }
+    drop.addEventListener('dragover', ev => { ev.preventDefault(); drop.classList.add('over'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+    drop.addEventListener('drop', ev => { ev.preventDefault(); drop.classList.remove('over'); acceptFile(ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]); });
+    drop.onclick = ev => { if (ev.target.closest('[data-pick]')) return; inp.click(); };
+    m.querySelector('[data-pick]').onclick = ev => { ev.stopPropagation(); inp.click(); };
+    inp.onchange = () => acceptFile(inp.files && inp.files[0]);
+    zoom.oninput = () => { if (panCtl) panCtl.setZoom(parseFloat(zoom.value) || 1); };
+    m.querySelector('[data-x]').onclick = () => { cleanup(); m.remove(); };
+    m.querySelector('[data-clear]').onclick = async () => {
+      try { await apiFetch('DELETE', '/perfil/banner'); cleanup(); m.remove(); toast('Banner quitado', '#94a3b8'); onPicked({ banner: '', bannerKind: null, bannerPoster: null, bannerFit: null }); }
+      catch (e) { setWarn(e.message); }
+    };
+    ok.onclick = async () => {
+      if (!media || !media._file) return;
+      ok.disabled = true; setWarn('Subiendo…');
+      try {
+        const fit = panCtl ? panCtl.fit() : null;
+        let res;
+        if (kind === 'image') {
+          const blob = await exportWebp(media, view, panCtl.pan);
+          res = await postBanner(blob, 'banner.webp');
+        } else if (kind === 'gif') {
+          res = await postBanner(media._file, media._file.name || 'banner.gif', { fit });
+        } else {
+          const poster = await exportPoster(media, view, panCtl.pan);
+          res = await postBanner(media._file, media._file.name || 'banner.mp4', { poster, posterName: 'poster.jpg', fit });
+        }
+        cleanup(); m.remove(); toast('Banner subido ✓', '#00ffaa');
+        onPicked({ banner: res.banner, bannerKind: res.bannerKind, bannerPoster: res.bannerPoster || null, bannerFit: (res.profile && res.profile.bannerFit) || fit || null });
+      } catch (e) { setWarn(e.message); ok.disabled = false; }
+    };
+  }
+
   const rankInfo = k => { try { return (typeof ALL_MYTH_RANKS !== 'undefined' && ALL_MYTH_RANKS[k]) || (typeof RANKS !== 'undefined' && RANKS[k]) || null; } catch (e) { return null; } };
   const ago = d => { const s = (Date.now() - new Date(d).getTime()) / 1000; if (s < 3600) return Math.max(1, Math.floor(s / 60)) + ' min'; if (s < 86400) return Math.floor(s / 3600) + ' h'; return Math.floor(s / 86400) + ' d'; };
   function profileHTML(p, self) {
@@ -389,7 +622,7 @@
     const nickStyle = p.nickColor && /^#[0-9a-f]{3,8}$/i.test(p.nickColor) ? ` style="color:${p.nickColor}"` : '';
     const acts = self ? `<button class="tn-btn buy" data-pf-edit><i class="fa-solid fa-pen"></i> Editar perfil</button><button class="tn-btn ghost" data-pf-shop><i class="fa-solid fa-shop"></i> Tiendas</button>`
       : `<button class="tn-btn buy" data-pf="send"><i class="fa-solid fa-paper-plane"></i> Enviar PPC</button><button class="tn-btn ghost" data-pf="msg"><i class="fa-solid fa-envelope"></i> Mensaje</button><button class="tn-btn ghost" data-pf="karma"><i class="fa-solid fa-heart"></i> +1 Karma</button>${!p.couple && !(currentUser && (currentUser.parejaWith || currentUser.pareja_with)) ? '<button class="tn-btn ghost" data-pf="couple" style="color:#ff9ccc"><i class="fa-solid fa-heart-circle-plus"></i> Pedir pareja</button>' : ''}<button class="tn-btn ghost" data-pf="report" title="Reportar" aria-label="Reportar"><i class="fa-solid fa-flag"></i></button>`;
-    return `<div class="pf-card" style="--ac:${ac}"><div class="pf-banner"${bu ? ` style="background-image:url('${esc(bu)}')"` : ''}></div>
+    return `<div class="pf-card" style="--ac:${ac}">${bannerMarkup(p)}
       <div class="pf-main"><div class="pf-av"><img src="${esc(resolveAvatar(p.avatar))}" alt="Avatar de ${esc(p.nick)}"></div>
         <div class="pf-id"><h2><span${nickStyle}>${esc(p.nick)}</span>${p.activeTitle ? `<span class="pf-title">${esc(p.activeTitle)}</span>` : ''}${p.isAdmin ? '<span class="pf-title" style="background:rgba(217,70,239,.18);color:#f0abfc">Staff</span>' : ''}</h2>
           <div class="pf-chips">${ri ? `<span class="pf-chip"><i class="${esc(ri.icon)}" style="color:${esc(ri.color)}"></i>${esc(ri.label)}</span>` : ''}${p.couple ? `<span class="pf-chip love"><i class="fa-solid fa-heart"></i>Pareja de ${esc(p.couple.partner)}</span>` : ''}${p.coupleRank ? `<span class="pf-chip nob" style="--nb:${esc(p.coupleRank.color || '#f9a8d4')}" title="Rango de pareja · ${esc(p.coupleRank.tierName)}">${p.coupleRank.img ? `<img class="cr-thumb" src="${esc(p.coupleRank.img)}" alt="" loading="lazy" onerror="this.remove()">` : `<i class="${esc(p.coupleRank.icon || 'fa-solid fa-spa')}"></i>`}${esc(p.coupleRank.name)}</span>` : ''}${p.birthday ? `<span class="pf-chip"><i class="fa-solid fa-cake-candles"></i>${esc(p.birthday)}</span>` : ''}<span class="pf-chip"><i class="fa-solid fa-heart" style="color:#34d399"></i>${fmt(p.karma)} karma</span><span class="pf-chip"><i class="fa-solid fa-calendar"></i>Desde ${new Date(p.createdAt || Date.now()).toLocaleDateString('es', { month: 'short', year: 'numeric' })}</span></div></div>
@@ -427,6 +660,7 @@
     try {
       const p = await fetchProfile(nick);
       m.querySelector('[data-body]').innerHTML = profileHTML(p, false);
+      bindBanners(m.querySelector('[data-body]'));
       m.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => {
         const a = b.dataset.pf;
         if (a === 'send') { closeModal(); showPage('transfer'); setTimeout(() => { try { selectTransferRecipient(nick, document.querySelector(`.user-select-card[data-nick="${CSS.escape(nick)}"]`)); } catch (e) {} const i = document.getElementById('transfer-to'); if (i) i.value = nick; }, 400); }
@@ -450,6 +684,7 @@
       if (grid && grid !== root && grid.querySelector('#profile-balance')) grid.style.display = 'none';
     }
     try { const p = await fetchProfile(currentUser.nick); S.self = p; host.innerHTML = profileHTML(p, true);
+      bindBanners(host);
       host.querySelector('[data-pf-edit]').onclick = () => editor(p);
       host.querySelector('[data-pf-shop]').onclick = () => showPage('market');
     } catch (e) { host.innerHTML = `<div class="tn-empty">No se pudo cargar tu perfil 2.0 (${esc(e.message)}).</div>`; }
@@ -464,7 +699,15 @@
     const m = modal(`<div class="tn-sheet wide" role="dialog" aria-modal="true" aria-label="Editar perfil"><div class="tn-sheet-in">
       <h3><i class="fa-solid fa-pen"></i> Editar perfil</h3>
       <label class="tn-field">Biografía <textarea maxlength="280" data-bio placeholder="Cuéntale al clan quién eres…">${esc(p.bio || '')}</textarea><span data-cnt style="text-align:right;font-size:11px"></span></label>
-      <div class="tn-field">Banner<div class="tn-banners"><button data-ban="" class="${p.banner ? '' : 'on'}" style="background:linear-gradient(135deg,#0b1430,#1a1035)" aria-label="Sin banner"></button>${banners.map(b => `<button data-ban="${esc(b.id)}" class="${p.banner === b.id ? 'on' : ''}" style="background-image:url('${esc(b.file)}')" aria-label="${esc(b.label)}"></button>`).join('')}</div></div>
+      <div class="tn-field">Banner
+        <div class="bn-tools">
+          <button type="button" class="tn-btn buy" data-ban-up><i class="fa-solid fa-upload"></i> Subir banner</button>
+          <button type="button" class="tn-btn ghost" data-ban-reset>Quitar / restablecer</button>
+        </div>
+        <div class="bn-mini" data-ban-mini></div>
+        <div class="tn-banners"><button data-ban="" class="${p.banner ? '' : 'on'}" style="background:linear-gradient(135deg,#0b1430,#1a1035)" aria-label="Sin banner"></button>${banners.map(b => `<button data-ban="${esc(b.id)}" class="${p.banner === b.id ? 'on' : ''}" style="background-image:url('${esc(b.file)}')" aria-label="${esc(b.label)}"></button>`).join('')}</div>
+        <span class="bn-note">Puedes subir una foto, un gif o un video con audio desde tu celular o PC. Los de la lista siguen disponibles.</span>
+      </div>
       <label class="tn-field">Color de acento <input type="color" data-ac value="${esc(p.accent || '#22d3ee')}" style="height:42px;padding:4px"></label>
       <div class="tn-field">Vitrina (hasta 6 de tus artículos)<div class="tn-pick">${ownedItems.length ? ownedItems.map(i => `<label><input type="checkbox" value="${esc(i.id)}" ${sel.has(i.id) ? 'checked' : ''}>${esc(i.name)}</label>`).join('') : '<span>Compra algo en las tiendas para mostrarlo aquí.</span>'}</div></div>
       <div class="tn-field">Privacidad
@@ -475,8 +718,42 @@
       <div class="tn-warn" data-warn></div>
       <div class="tn-actions"><button class="tn-btn ghost" data-x>Cancelar</button><button class="tn-btn buy" data-save><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div></div></div>`);
     let banner = p.banner || '';
+    let bannerMeta = { bannerKind: p.bannerKind || null, bannerPoster: p.bannerPoster || null, bannerFit: p.bannerFit || null };
     const bio = m.querySelector('[data-bio]'), cnt = m.querySelector('[data-cnt]'); const upd = () => { cnt.textContent = bio.value.length + '/280'; }; bio.oninput = upd; upd();
-    m.querySelectorAll('[data-ban]').forEach(b => b.onclick = () => { banner = b.dataset.ban; m.querySelectorAll('[data-ban]').forEach(x => x.classList.toggle('on', x === b)); });
+    const mini = m.querySelector('[data-ban-mini]');
+    const paintMini = () => {
+      if (!mini) return;
+      const fake = { banner, bannerKind: bannerMeta.bannerKind, bannerPoster: bannerMeta.bannerPoster, bannerFit: bannerMeta.bannerFit };
+      if (isCustomBanner(banner) || isVideoBanner(fake) || CUSTOM_BANNER.test(banner)) {
+        mini.innerHTML = bannerMarkup(fake);
+        bindBanners(mini);
+        mini.hidden = false;
+      } else { mini.innerHTML = ''; mini.hidden = true; }
+    };
+    const selectPreset = (btn) => {
+      banner = btn.dataset.ban;
+      bannerMeta = { bannerKind: null, bannerPoster: null, bannerFit: null };
+      m.querySelectorAll('[data-ban]').forEach(x => x.classList.toggle('on', x === btn));
+      paintMini();
+    };
+    m.querySelectorAll('[data-ban]').forEach(b => b.onclick = () => selectPreset(b));
+    const markCustom = () => { m.querySelectorAll('[data-ban]').forEach(x => x.classList.remove('on')); };
+    m.querySelector('[data-ban-up]').onclick = () => openBannerPicker({ banner, ...bannerMeta }, picked => {
+      banner = picked.banner || '';
+      bannerMeta = { bannerKind: picked.bannerKind, bannerPoster: picked.bannerPoster, bannerFit: picked.bannerFit };
+      if (banner) markCustom(); else { const none = m.querySelector('[data-ban=""]'); if (none) none.classList.add('on'); }
+      paintMini();
+    });
+    m.querySelector('[data-ban-reset]').onclick = async () => {
+      try {
+        if (isCustomBanner(banner) || CUSTOM_BANNER.test(banner)) await apiFetch('DELETE', '/perfil/banner');
+      } catch (e) { m.querySelector('[data-warn]').textContent = e.message; return; }
+      const none = m.querySelector('[data-ban=""]');
+      banner = ''; bannerMeta = { bannerKind: null, bannerPoster: null, bannerFit: null };
+      m.querySelectorAll('[data-ban]').forEach(x => x.classList.toggle('on', x === none));
+      paintMini(); toast('Banner restablecido', '#94a3b8');
+    };
+    paintMini();
     m.querySelectorAll('.tn-pick input').forEach(c => c.onchange = () => { const on = m.querySelectorAll('.tn-pick input:checked'); if (on.length > 6) { c.checked = false; toast('Máximo 6 artículos en la vitrina', '#fbbf24'); } });
     m.querySelectorAll('[data-x]').forEach(b => b.onclick = closeModal);
     m.querySelector('[data-save]').onclick = async () => {

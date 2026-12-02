@@ -256,3 +256,52 @@ img[src*="assets/parejas/"] { object-fit: cover; object-position: 50% 22%; }
 .cr-thumb { width: 30px; height: 18px; border-radius: 5px; object-fit: cover; object-position: 50% 22%; vertical-align: -4px; margin-right: 2px; flex: none; }
 .pf-chip.nob .cr-thumb { width: 34px; height: 20px; }
 @media (max-width: 640px) { .cp-duo img { height: 160px; } }
+
+/* ───────── Banner propio (subida + video) ───────── */
+.pf-banner { position: relative; overflow: hidden; }
+.pf-banner-media { padding: 0; background: #0a1022; }
+.pf-banner video, .bn-mini .pf-banner video, .bn-view video, .bn-view img {
+  width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;
+}
+.pf-banner video { position: absolute; inset: 0; transform-origin: center center; }
+.pf-banner-sound {
+  position: absolute; right: 10px; bottom: 10px; z-index: 2;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.2);
+  background: rgba(8,12,28,.72); color: #fff; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(8px);
+}
+.pf-banner-sound:hover, .pf-banner-sound.on { background: rgba(34,211,238,.25); border-color: #22d3ee; color: #22d3ee; }
+.bn-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.bn-tools .tn-btn { padding: 8px 14px; font-size: 12.5px; }
+.bn-mini { margin-bottom: 8px; border-radius: 12px; overflow: hidden; }
+.bn-mini .pf-banner { height: 110px; border-radius: 12px; }
+.bn-note { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+.bn-lead { margin: 0 0 12px; font-size: 13px; color: #c7d5ee; line-height: 1.5; }
+.bn-drop {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  min-height: 160px; padding: 18px; text-align: center;
+  border: 1.5px dashed rgba(34,211,238,.4); border-radius: 16px;
+  background: rgba(34,211,238,.05); color: #c7d5ee; cursor: pointer;
+}
+.bn-drop i { font-size: 28px; color: #22d3ee; }
+.bn-drop b { font-size: 14px; color: #fff; }
+.bn-drop span { font-size: 11px; color: var(--text-muted); max-width: 420px; }
+.bn-drop.over { background: rgba(34,211,238,.14); border-color: #22d3ee; }
+.bn-stage { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.bn-view {
+  position: relative; width: 100%; aspect-ratio: 3 / 1; overflow: hidden;
+  border-radius: 14px; background: #070b18; cursor: grab; touch-action: none;
+}
+.bn-view img, .bn-view video { position: absolute; inset: 0; transform-origin: center center; }
+.bn-zoom { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-muted); }
+.bn-zoom input { flex: 1; accent-color: #22d3ee; }
+.bn-hint { font-size: 11px; color: var(--text-muted); }
+#tn-modal-stack { z-index: 9100; }
+.bn-drop[hidden], .bn-stage[hidden] { display: none !important; }
+.bn-sheet .tn-btn:disabled { opacity: .4; cursor: not-allowed; filter: grayscale(.15); pointer-events: none; }
+@media (max-width: 640px) {
+  .bn-mini .pf-banner { height: 88px; }
+  .pf-banner-sound { width: 32px; height: 32px; right: 8px; bottom: 8px; }
+}
