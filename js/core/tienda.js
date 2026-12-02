@@ -176,7 +176,7 @@
       if (EQUIPPABLE(it.kind) && !cat.equipped.has(id)) return equip(id, true, after);
       return toast('Ya tienes ' + it.name, '#fbbf24');
     }
-    if (reqBlocked(it, cat)) return toast(noCouple(it, cat) ? '💞 Los rangos de pareja necesitan que tengas pareja en Nobleza de las Flores' : '🔒 ' + it.name + ' requiere ' + (it.requirementLabel || it.requirement), '#fbbf24');
+    if (reqBlocked(it, cat)) return toast(noCouple(it, cat) ? '💞 Los rangos de pareja necesitan que tengas pareja en Parejas' : '🔒 ' + it.name + ' requiere ' + (it.requirementLabel || it.requirement), '#fbbf24');
     const r = await confirmBuy(it);
     if (!r) return;
     await applyLocal(it, r, r.equipped ? true : undefined);
@@ -392,7 +392,7 @@
     return `<div class="pf-card" style="--ac:${ac}"><div class="pf-banner"${bu ? ` style="background-image:url('${esc(bu)}')"` : ''}></div>
       <div class="pf-main"><div class="pf-av"><img src="${esc(resolveAvatar(p.avatar))}" alt="Avatar de ${esc(p.nick)}"></div>
         <div class="pf-id"><h2><span${nickStyle}>${esc(p.nick)}</span>${p.activeTitle ? `<span class="pf-title">${esc(p.activeTitle)}</span>` : ''}${p.isAdmin ? '<span class="pf-title" style="background:rgba(217,70,239,.18);color:#f0abfc">Staff</span>' : ''}</h2>
-          <div class="pf-chips">${ri ? `<span class="pf-chip"><i class="${esc(ri.icon)}" style="color:${esc(ri.color)}"></i>${esc(ri.label)}</span>` : ''}${p.couple ? `<span class="pf-chip love"><i class="fa-solid fa-heart"></i>Pareja de ${esc(p.couple.partner)}</span>` : ''}${p.coupleRank ? `<span class="pf-chip nob" style="--nb:${esc(p.coupleRank.color || '#f9a8d4')}" title="Nobleza de las Flores · ${esc(p.coupleRank.tierName)}"><i class="${esc(p.coupleRank.icon || 'fa-solid fa-spa')}"></i>${esc(p.coupleRank.name)}</span>` : ''}${p.birthday ? `<span class="pf-chip"><i class="fa-solid fa-cake-candles"></i>${esc(p.birthday)}</span>` : ''}<span class="pf-chip"><i class="fa-solid fa-heart" style="color:#34d399"></i>${fmt(p.karma)} karma</span><span class="pf-chip"><i class="fa-solid fa-calendar"></i>Desde ${new Date(p.createdAt || Date.now()).toLocaleDateString('es', { month: 'short', year: 'numeric' })}</span></div></div>
+          <div class="pf-chips">${ri ? `<span class="pf-chip"><i class="${esc(ri.icon)}" style="color:${esc(ri.color)}"></i>${esc(ri.label)}</span>` : ''}${p.couple ? `<span class="pf-chip love"><i class="fa-solid fa-heart"></i>Pareja de ${esc(p.couple.partner)}</span>` : ''}${p.coupleRank ? `<span class="pf-chip nob" style="--nb:${esc(p.coupleRank.color || '#f9a8d4')}" title="Rango de pareja · ${esc(p.coupleRank.tierName)}"><i class="${esc(p.coupleRank.icon || 'fa-solid fa-spa')}"></i>${esc(p.coupleRank.name)}</span>` : ''}${p.birthday ? `<span class="pf-chip"><i class="fa-solid fa-cake-candles"></i>${esc(p.birthday)}</span>` : ''}<span class="pf-chip"><i class="fa-solid fa-heart" style="color:#34d399"></i>${fmt(p.karma)} karma</span><span class="pf-chip"><i class="fa-solid fa-calendar"></i>Desde ${new Date(p.createdAt || Date.now()).toLocaleDateString('es', { month: 'short', year: 'numeric' })}</span></div></div>
         <div class="pf-acts">${acts}</div></div>
       <div class="pf-bio${p.bio ? '' : ' empty'}">${p.bio ? esc(p.bio) : (self ? 'Aún no tienes biografía. Toca «Editar perfil» para escribir una.' : 'Sin biografía.')}</div>
       ${fr ? `<div class="pf-sec"><h4>Rangos equipados</h4><div class="pf-chips">${fr}</div></div>` : ''}

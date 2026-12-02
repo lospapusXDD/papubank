@@ -144,6 +144,8 @@ window.closeInputModal = function(ok) {
 // ═══════════════════════════ PAGE ROUTING ═══════════════════════════
 
 function showPage(pageId) {
+    // La antigua página «Nobleza de las Flores» ya no existe: todo vive en Parejas (pestaña Rangos de pareja para los rangos).
+    if (pageId === 'flores') pageId = 'pareja';
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
 
@@ -186,7 +188,6 @@ function showPage(pageId) {
         godzilla: '<i class="fa-solid fa-dragon"></i> Godzilla',
         chainsaw: '<i class="fa-solid fa-saw"></i> Chainsaw Man',
         mushoku: '<i class="fa-solid fa-hat-wizard"></i> Mushoku Tensei',
-        flores: '<i class="fa-solid fa-spa"></i> Nobleza de las Flores',
         premium: '<i class="fa-solid fa-crown"></i> Cuentas Premium',
         stocks: '<i class="fa-solid fa-chart-line"></i> Bolsa',
         gifts: '<i class="fa-solid fa-gift"></i> Regalos',
