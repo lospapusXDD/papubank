@@ -218,7 +218,7 @@ const _olimpoRankRegistry = {};
 
 function getRankKey(user) {
     if (!user) return 'user';
-    if (user.nick === 'emilio' || user.nick === 'solariswat' || user.nick === 'insanlj5') return 'owner';
+    if (user.nick === 'emilio' || user.nick === 'solariswat' || user.nick === 'insanlj5') return 'owner'; // debe coincidir con src/config/owners.js del servidor (ranking staff)
     if (user.rank && RANKS[user.rank]) return user.rank;
     if (user.admin) return 'admin';
     const best = ['ben10Rank', 'ben10rank', 'mhaRank', 'mharank', 'godzillaRank', 'godzillarank', 'frierenRank', 'frierenrank', 'nanatsuRank', 'nanatsurank', 'jjkRank', 'jjkrank']
