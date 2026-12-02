@@ -207,7 +207,7 @@ async function loadNanatsuPage() {
 
             card.innerHTML = `
                 <div style="text-align:center;margin-bottom:10px;">
-                    <img src="${treasure.img}" alt="${treasure.name}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:2px solid ${owned ? 'var(--secondary)' : 'var(--dark-border)'};background:rgba(0,0,0,0.2);" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <img src="${/^assets\//.test(treasure.img || '') ? treasure.img : 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}" alt="${treasure.name}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:2px solid ${owned ? 'var(--secondary)' : 'var(--dark-border)'};background:rgba(0,0,0,0.2);" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
                     <div style="display:none;width:64px;height:64px;border-radius:12px;background:rgba(0,0,0,0.2);border:2px solid ${owned ? 'var(--secondary)' : 'var(--dark-border)'};align-items:center;justify-content:center;margin:0 auto 8px;color:${owned ? 'var(--secondary)' : 'var(--text-muted)'};font-size:24px;"><i class="${treasure.icon}"></i></div>
                     <div style="font-weight:700;font-size:13px;margin-top:8px;">${treasure.name}</div>
                     <div style="font-size:10px;color:var(--text-muted);">${treasure.owner ? `De ${_nanatsuRankRegistry[treasure.owner]?.label || treasure.owner}` : ''}</div>

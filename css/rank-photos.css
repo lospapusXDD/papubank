@@ -1,0 +1,23 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Fotos de rangos — encuadre correcto
+   Las fotos de rangos son retratos verticales (2:3) y se mostraban centradas
+   en marcos anchos/redondos, cortando la cabeza. Ahora se alinean arriba
+   (donde está la cara) y el marco de las tarjetas es un poco más alto.
+   ═══════════════════════════════════════════════════════════════════ */
+.tn-art { height: 150px; overflow: hidden; }
+.tn-art img { object-position: 50% 12%; opacity: 1; max-width: 100%; }
+.tn-fx-card .ic { overflow: hidden; }
+.tn-fx-card .ic img { object-position: 50% 12%; max-width: 100%; }
+img[src*="assets/images/ranks/"] { object-position: 50% 12%; }
+
+/* Cuerpo completo sobre fondo oscuro / transparente: se muestra entero dentro del marco */
+.tn-art img[src*="/ben10_"], .tn-art img[src*="/vocaloid_"],
+.tn-fx-card .ic img[src*="/ben10_"], .tn-fx-card .ic img[src*="/vocaloid_"] { object-fit: contain; object-position: 50% 50%; }
+img[src*="assets/images/ranks/ben10_"], img[src*="assets/images/ranks/vocaloid_"] { object-fit: contain; object-position: 50% 50%; background-color: #05070f; }
+
+/* Frieren: retratos cuadrados, la cara está en el tercio superior */
+img[src*="frieren_"][src*="_img.jpg"] { object-position: 50% 20%; }
+
+@media (max-width: 640px) {
+  .tn-art { height: 128px; }
+}
