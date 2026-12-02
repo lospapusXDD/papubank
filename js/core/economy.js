@@ -319,27 +319,14 @@ async function sellStock(stockKey, shares) {
 /* ─────────── REGALOS Y DONACIONES ─────────── */
 
 async function sendGift(toUser, amount, message) {
-    if (!window._db || !currentUser) return false;
-    
+    if (!currentUser) return false;
     try {
-        const accSnap = await window._fbGetDoc(window._fbDoc(window._db, 'bank_accounts', currentUser.nick));
-        const balance = accSnap.exists() ? (accSnap.data().balance || 0) : 0;
-        
-        if (balance < amount) return false;
-        
-        await window._fbUpdateDoc(window._fbDoc(window._db, 'bank_accounts', currentUser.nick), {
-            balance: window._fbIncrement(-amount)
-        });
-        
-        await window._fbUpdateDoc(window._fbDoc(window._db, 'bank_accounts', toUser), {
-            balance: window._fbIncrement(amount)
-        });
-        
-        await addTx({ type: 'Regalo', from: currentUser.nick, to: toUser, amount: amount, note: message || 'Regalo especial 🎁' });
-        
+        const r = await apiFetch('POST', '/gifts', { type: 'ppc', to: toUser, amount, note: message || '' });
+        if (r && r.giverBalance != null && window.bankAccount) bankAccount.balance = r.giverBalance;
+        if (typeof refreshBankAccount === 'function') await refreshBankAccount();
         return true;
-    } catch(e) {
-        console.error('Error sending gift:', e);
+    } catch (e) {
+        showToast((e && e.message) || 'Error al enviar regalo', '#ff4466');
         return false;
     }
 }
@@ -533,82 +520,44 @@ async function loadGiftRecipients() {
 }
 
 async function sendGiftPUSD(toUser, amount, message) {
-    if (!currentUser || !window._db) return false;
-    const myPusd = parseFloat(currentUser.pusdBalance) || 0;
-    if (myPusd < amount) { showToast('No tienes suficiente P-USD', '#ff4466'); return false; }
+    if (!currentUser) return false;
     try {
-        await window._fbUpdateDoc(window._fbDoc(window._db, 'users', currentUser.nick), { pusd_balance: window._fbIncrement(-amount) });
-        await window._fbUpdateDoc(window._fbDoc(window._db, 'users', toUser), { pusd_balance: window._fbIncrement(amount) });
-        currentUser.pusdBalance = parseFloat((myPusd - amount).toFixed(4));
-        await addTx({ type: 'Regalo P-USD', from: currentUser.nick, to: toUser, amount, note: message || `Regalo de $${amount} P-USD` });
-        const giftMsg = `🎁 ¡${currentUser.nick} te regaló $${amount} P-USD!${message ? ' "' + message + '"' : ''}`;
-        await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
-            from: currentUser.nick, fromNick: currentUser.nick, to: toUser, toNick: toUser,
-            msg: giftMsg, text: giftMsg,
-            read: false, timestamp: window._fbServerTimestamp()
-        });
+        const r = await apiFetch('POST', '/gifts', { type: 'pusd', to: toUser, amount, note: message || '' });
+        if (r && r.giverPusd != null) currentUser.pusdBalance = r.giverPusd;
         if (typeof _grantSecretAchievement === 'function') _grantSecretAchievement('gift_giver');
         return true;
     } catch (e) {
-        showToast('Error: ' + e.message, '#ff4466');
+        showToast((e && e.message) || 'Error al enviar P-USD', '#ff4466');
         return false;
     }
 }
 
 async function sendGiftRank(toUser, rankKey, message) {
-    if (!currentUser || !window._db || !bankAccount) return false;
+    if (!currentUser) return false;
     const rank = _getGiftableRanks().find(r => r.key === rankKey);
     if (!rank) { showToast('Rango no encontrado', '#ff4466'); return false; }
 
     try {
-        const targetSnap = await window._fbGetDoc(window._fbDoc(window._db, 'users', toUser));
-        const targetData = targetSnap.exists() ? targetSnap.data() : {};
-        const targetOwned = targetData.bought_ranks || targetData.boughtRanks || [];
-        if (targetOwned.includes(rankKey)) {
-            showToast(`${toUser} ya tiene ese rango`, '#ffaa00');
-            return false;
-        }
-
-        const ppcBal = bankAccount.balance || 0;
-        const pusdBal = parseFloat(currentUser.pusdBalance) || 0;
         let payMode = 'ppc';
         if (rank.needsBoth) {
-            if (ppcBal < rank.price || pusdBal < rank.price_usd) { showToast('Saldo insuficiente (requiere PPC y P-USD)', '#ff4466'); return false; }
             payMode = 'both';
-        } else if (rank.price_usd > 0 && pusdBal >= rank.price_usd && ppcBal >= rank.price) {
+        } else if (rank.price_usd > 0 && rank.price > 0) {
             const useUsd = await showConfirm('Método de Pago', `¿Pagar el regalo con $${rank.price_usd} P-USD?\n(No = pagar ${rank.price.toLocaleString()} PPC)`);
             payMode = useUsd ? 'pusd' : 'ppc';
-        } else if (ppcBal >= rank.price && rank.price > 0) {
-            payMode = 'ppc';
-        } else if (rank.price_usd > 0 && pusdBal >= rank.price_usd) {
+        } else if (rank.price_usd > 0 && !(rank.price > 0)) {
             payMode = 'pusd';
-        } else {
-            showToast('Saldo insuficiente para regalar este rango', '#ff4466');
-            return false;
         }
 
-        if (payMode === 'ppc' || payMode === 'both') {
-            await window._fbUpdateDoc(window._fbDoc(window._db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(-rank.price) });
-        }
-        if (payMode === 'pusd' || payMode === 'both') {
-            await window._fbUpdateDoc(window._fbDoc(window._db, 'users', currentUser.nick), { pusd_balance: window._fbIncrement(-rank.price_usd) });
-            currentUser.pusdBalance = parseFloat((pusdBal - rank.price_usd).toFixed(4));
-        }
-
-        await window._fbUpdateDoc(window._fbDoc(window._db, 'users', toUser), {
-            bought_ranks: window._fbArrayUnion(rankKey)
+        const r = await apiFetch('POST', '/gifts', {
+            type: 'rank', to: toUser, itemKey: rankKey, pay: payMode === 'both' ? 'ppc' : payMode, note: message || ''
         });
-        await addTx({ type: 'Regalo Rango', from: currentUser.nick, to: toUser, amount: payMode === 'pusd' ? rank.price_usd : rank.price, note: `Regalo rango ${rank.label}: ${message || ''}` });
-        const rankGiftMsg = `🎁🏅 ¡${currentUser.nick} te regaló el rango "${rank.label}" (${rank.fandom})!${message ? ' "' + message + '"' : ''}`;
-        await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
-            from: currentUser.nick, fromNick: currentUser.nick, to: toUser, toNick: toUser,
-            msg: rankGiftMsg, text: rankGiftMsg,
-            read: false, timestamp: window._fbServerTimestamp()
-        });
+        if (r && r.giverBalance != null && window.bankAccount) bankAccount.balance = r.giverBalance;
+        if (r && r.giverPusd != null) currentUser.pusdBalance = r.giverPusd;
+        if (typeof refreshBankAccount === 'function') await refreshBankAccount();
         if (typeof _grantSecretAchievement === 'function') _grantSecretAchievement('gift_giver');
         return true;
     } catch (e) {
-        showToast('Error: ' + e.message, '#ff4466');
+        showToast((e && e.message) || 'Error al regalar el rango', '#ff4466');
         return false;
     }
 }

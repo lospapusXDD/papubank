@@ -177,6 +177,10 @@ async function _pushFloresVaultEvent(pairId, partner, payload) {
 
 async function _floresServerVault(partner, create) {
     if (!_fApiOk()) return null;
+    try {
+        const mine = await apiFetch('GET', '/vault/mine');
+        if (mine && mine.id) return mine;
+    } catch (e) {}
     const id = _floresPairId(currentUser.nick, partner);
     try { return await apiFetch('GET', '/vault/' + encodeURIComponent(id)); }
     catch (e) {
@@ -208,10 +212,22 @@ async function loadFloresPage(containerId) {
     stopFloresChatPolling();
     _floresInvalidate();
     try {
-        const userSnap = await window._fbGetDoc(window._fbDoc(window._db, 'users', currentUser.nick));
-        const userData = userSnap.exists() ? userSnap.data() : {};
-        const partner = userData.parejaWith || userData.pareja_with || null;
-        const startDate = userData.parejaStartDate || userData.pareja_start_date || null;
+        let partner = null, startDate = null;
+        try {
+            if (_fApiOk()) {
+                const me = await apiFetch('GET', '/flores/me');
+                if (me && me.partner) {
+                    partner = me.partner;
+                    startDate = me.startDate || me.start_date || null;
+                }
+            }
+        } catch (eMe) {}
+        if (!partner) {
+            const userSnap = await window._fbGetDoc(window._fbDoc(window._db, 'users', currentUser.nick));
+            const userData = userSnap.exists() ? userSnap.data() : {};
+            partner = userData.parejaWith || userData.pareja_with || null;
+            startDate = userData.parejaStartDate || userData.pareja_start_date || null;
+        }
         currentUser.parejaWith = partner;
         currentUser.parejaStartDate = startDate;
         _floresPartner = partner;
