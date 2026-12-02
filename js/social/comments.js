@@ -9,20 +9,20 @@ async function loadProfileComments(targetNick) {
         const snap = await window._fbGetDocs(window._fbCollection(window._db, 'profiles', targetNick, 'comments'));
         const comments = [];
         snap.forEach(d => comments.push({ id: d.id, ...d.data() }));
-        comments.sort((a,b) => (b.created ? (b.created.toMillis ? b.created.toMillis() : new Date(b.created).getTime()) : 0) - (a.created ? (a.created.toMillis ? a.created.toMillis() : new Date(a.created).getTime()) : 0));
+        comments.sort((a,b) => (b.created_at && a.created_at) ? (new Date(b.created_at) - new Date(a.created_at)) : (b.created ? (b.created.toMillis ? b.created.toMillis() : new Date(b.created).getTime()) : 0) - (a.created ? (a.created.toMillis ? a.created.toMillis() : new Date(a.created).getTime()) : 0));
         container.innerHTML = '';
         if (!comments.length) container.innerHTML = '<div class="empty-msg">Aún no hay comentarios. Sé el primero.</div>';
         comments.forEach(c => {
-            const dateStr = c.created ? (c.created.toDate ? c.created.toDate().toLocaleString('es') : new Date(c.created).toLocaleString('es')) : '';
+            const _cd = c.created_at || c.created; const dateStr = _cd ? (_cd.toDate ? _cd.toDate() : new Date(_cd)).toLocaleString('es') : '';
             const el = document.createElement('div');
             el.style.cssText = 'display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);';
             el.innerHTML = `
                 <div style="flex:1;">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-                        <span style="font-size:11px;font-weight:700;color:var(--primary);">${escHTML(c.author || 'Anónimo')}</span>
+                        <span style="font-size:11px;font-weight:700;color:var(--primary);">${escHTML(c.author_nick || c.author || 'Anónimo')}</span>
                         <span style="font-size:9px;color:var(--text-muted);">${dateStr}</span>
                     </div>
-                    <p style="font-size:12px;color:var(--text-main);line-height:1.5;margin:0;">${escHTML(c.text || '')}</p>
+                    <p style="font-size:12px;color:var(--text-main);line-height:1.5;margin:0;">${escHTML(c.comment || c.text || '')}</p>
                 </div>
             `;
             container.appendChild(el);
@@ -38,7 +38,7 @@ async function postProfileComment(targetNick) {
     if (!text) { showToast ? showToast('Escribe un comentario', '#ff4466') : alert('Escribe un comentario'); return; }
     try {
         await window._fbAddDoc(window._fbCollection(window._db, 'profiles', targetNick, 'comments'), {
-            author: currentUser.nick, text: text, created: window._fbServerTimestamp()
+            comment: text
         });
         if (input) input.value = '';
         try {
