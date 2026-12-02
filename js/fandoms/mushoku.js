@@ -4,7 +4,7 @@
 
 const MUSHOKU_RANKS = [
     {
-        key: 'rudeus', img: 'assets/images/ranks/mushoku_rudeus.jpg',
+        key: 'rudeus', img: 'assets/images/ranks/mushoku_rudeus.webp',
         label: 'Rudeus Greyrat',
         icon: 'fa-solid fa-hat-wizard',
         weapon: 'La Magia Más Fuerte',
@@ -18,7 +18,7 @@ const MUSHOKU_RANKS = [
         grade: 'E'
     },
     {
-        key: 'eris', img: 'assets/images/ranks/mushoku_eris.jpg',
+        key: 'eris', img: 'assets/images/ranks/mushoku_eris.webp',
         label: 'Eris Boreas Greyrat',
         icon: 'fa-solid fa-shield-halved',
         weapon: 'Espada Roja',
@@ -32,7 +32,7 @@ const MUSHOKU_RANKS = [
         grade: 'D'
     },
     {
-        key: 'sylphie', img: 'assets/images/ranks/mushoku_sylphie.jpg',
+        key: 'sylphie', img: 'assets/images/ranks/mushoku_sylphie.webp',
         label: 'Sylphiette',
         icon: 'fa-solid fa-feather',
         weapon: 'Magia del Viento',
@@ -46,7 +46,7 @@ const MUSHOKU_RANKS = [
         grade: 'B'
     },
     {
-        key: 'roxanne', img: 'assets/images/ranks/mushoku_roxanne.jpg',
+        key: 'roxanne', img: 'assets/images/ranks/mushoku_roxanne.webp',
         label: 'Roxy Migurdia',
         icon: 'fa-solid fa-magic',
         weapon: 'Magia del Demonio',
@@ -60,7 +60,7 @@ const MUSHOKU_RANKS = [
         grade: 'A'
     },
     {
-        key: 'orsted', img: 'assets/images/ranks/mushoku_orsted.jpg',
+        key: 'orsted', img: 'assets/images/ranks/mushoku_orsted.webp',
         label: 'Orsted',
         icon: 'fa-solid fa-dragon',
         weapon: 'Dragon God Aura',

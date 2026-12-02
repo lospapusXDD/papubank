@@ -4,7 +4,7 @@
 
 const REZERO_RANKS = [
     {
-        key: 'subaru', img: 'assets/images/ranks/rezero_subaru.jpg',
+        key: 'subaru', img: 'assets/images/ranks/rezero_subaru.webp',
         label: 'Subaru Natsuki',
         icon: 'fa-solid fa-redo',
         weapon: 'Reset',
@@ -18,7 +18,7 @@ const REZERO_RANKS = [
         grade: 'E'
     },
     {
-        key: 'emilia', img: 'assets/images/ranks/rezero_emilia.jpg',
+        key: 'emilia', img: 'assets/images/ranks/rezero_emilia.webp',
         label: 'Emilia',
         icon: 'fa-solid fa-snowflake',
         weapon: 'Ice',
@@ -32,7 +32,7 @@ const REZERO_RANKS = [
         grade: 'D'
     },
     {
-        key: 'rem', img: 'assets/images/ranks/rezero_rem.jpg',
+        key: 'rem', img: 'assets/images/ranks/rezero_rem.webp',
         label: 'Rem',
         icon: 'fa-solid fa-broom',
         weapon: 'Morning Star',
@@ -46,7 +46,7 @@ const REZERO_RANKS = [
         grade: 'B'
     },
     {
-        key: 'ram', img: 'assets/images/ranks/rezero_ram.jpg',
+        key: 'ram', img: 'assets/images/ranks/rezero_ram.webp',
         label: 'Ram',
         icon: 'fa-solid fa-wand-sparkles',
         weapon: 'Wind',
@@ -60,7 +60,7 @@ const REZERO_RANKS = [
         grade: 'A'
     },
     {
-        key: 'roswaal', img: 'assets/images/ranks/rezero_roswaal.jpg',
+        key: 'roswaal', img: 'assets/images/ranks/rezero_roswaal.webp',
         label: 'Roswaal',
         icon: 'fa-solid fa-theater-masks',
         weapon: 'Jester',
@@ -74,7 +74,7 @@ const REZERO_RANKS = [
         grade: 'A'
     },
     {
-        key: 'satella', img: 'assets/images/ranks/rezero_satella.jpg',
+        key: 'satella', img: 'assets/images/ranks/rezero_satella.webp',
         label: 'Satella',
         icon: 'fa-solid fa-moon',
         weapon: 'Shadow',

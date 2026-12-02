@@ -13,7 +13,7 @@ const NANATSU_RANKS = [
         price_usd: 100,
         gradeTier: 1,
         mult: 1.5,
-        img: 'assets/images/ranks/nanatsu_diane.jpg',
+        img: 'assets/images/ranks/nanatsu_diane.webp',
         desc: 'Gigante del clan de los gigantes. Creation manipula la tierra. Gideon es un martillo de guerra de 2200 lbs.',
         grade: 'S'
     },
@@ -77,7 +77,7 @@ const NANATSU_RANKS = [
         price_usd: 1100,
         gradeTier: 2,
         mult: 4,
-        img: 'assets/images/ranks/nanatsu_meliodas.jpg',
+        img: 'assets/images/ranks/nanatsu_meliodas.webp',
         desc: 'Capitán de los 7 Pecados Capitales. Full Counter refleja cualquier ataque mágico. Lostvayne crea clones físicos.',
         grade: 'S'
     },
@@ -93,7 +93,7 @@ const NANATSU_RANKS = [
         price_usd: 1800,
         gradeTier: 3,
         mult: 5,
-        img: 'assets/images/ranks/nanatsu_merlin.jpg',
+        img: 'assets/images/ranks/nanatsu_merlin.webp',
         desc: 'La mejor maga de Britania. Infinity mantiene hechizos eternamente. Aldan revela y controla todo.',
         grade: 'SS'
     },
