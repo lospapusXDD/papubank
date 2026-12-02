@@ -299,6 +299,8 @@ img[src*="assets/parejas/"] { object-fit: cover; object-position: 50% 22%; }
 .bn-zoom input { flex: 1; accent-color: #22d3ee; }
 .bn-hint { font-size: 11px; color: var(--text-muted); }
 #tn-modal-stack { z-index: 9100; }
+.bn-drop[hidden], .bn-stage[hidden] { display: none !important; }
+.bn-sheet .tn-btn:disabled { opacity: .4; cursor: not-allowed; filter: grayscale(.15); pointer-events: none; }
 @media (max-width: 640px) {
   .bn-mini .pf-banner { height: 88px; }
   .pf-banner-sound { width: 32px; height: 32px; right: 8px; bottom: 8px; }
