@@ -304,23 +304,18 @@ async function createPoll() {
 
 /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ KARMA / REPUTACIÃ“N â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 async function giveKarma(targetNick) {
-    if (!currentUser || !window._db || !targetNick) return;
-    if (targetNick === currentUser.nick) { showToast ? showToast('No puedes darte karma a ti mismo', '#ff4466') : alert('No'); return; }
+    if (!currentUser || !targetNick) return;
+    if (String(targetNick).toLowerCase() === String(currentUser.nick).toLowerCase()) {
+        showToast ? showToast('No puedes darte karma a ti mismo', '#ff4466') : alert('No');
+        return;
+    }
     try {
-        const userRef = window._fbDoc(window._db, 'users', targetNick);
-        const snap = await window._fbGetDoc(userRef);
-        if (!snap.exists()) return;
-        const data = snap.data();
-        const fromMap = data.karmaFrom || {};
-        if (fromMap[currentUser.nick]) { showToast ? showToast('Ya le diste karma a este usuario', '#ffd700') : alert('Ya diste'); return; }
-        const karmaBonus = (typeof hasActiveEvent === 'function' && hasActiveEvent('doble_karma')) ? 2 : 1;
-        const patch = { karma: window._fbIncrement(karmaBonus) };
-        patch['karmaFrom.' + currentUser.nick] = true;
-        await window._fbUpdateDoc(userRef, patch);
-        showToast ? showToast('Karma +' + karmaBonus + ' enviado âœ“' + (karmaBonus > 1 ? ' (Evento Karma x2 ðŸ”¥)' : ''), '#00ffaa') : alert('+' + karmaBonus);
-        loadProfileComments(targetNick);
+        const r = await apiFetch('POST', '/social/karma', { to: targetNick });
+        const amount = (r && r.amount) || 1;
+        showToast ? showToast('Karma +' + amount + ' enviado ✓', '#00ffaa') : alert('+' + amount);
+        if (typeof loadProfileComments === 'function') loadProfileComments(targetNick);
         if (typeof viewUserProfile === 'function') viewUserProfile(targetNick);
-    } catch(e) { showToast ? showToast('Error: ' + e.message, '#ff4466') : alert('Error'); }
+    } catch (e) { showToast ? showToast('Error: ' + e.message, '#ff4466') : alert('Error'); }
 }
 
 /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ PAPUBOT (GROQ AI) â€” ConversaciÃ³n persistente por usuario â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
