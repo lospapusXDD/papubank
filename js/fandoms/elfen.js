@@ -4,7 +4,7 @@
 
 const ELFEN_RANKS = [
     {
-        key: 'lucy', img: 'assets/images/ranks/elfen_lucy.jpg',
+        key: 'lucy', img: 'assets/images/ranks/elfen_lucy.webp',
         label: 'Lucy / Nyu',
         icon: 'fa-solid fa-hands',
         weapon: 'Vectors',
@@ -32,7 +32,7 @@ const ELFEN_RANKS = [
         grade: 'D'
     },
     {
-        key: 'mariko', img: 'assets/images/ranks/elfen_mariko.jpg',
+        key: 'mariko', img: 'assets/images/ranks/elfen_mariko.webp',
         label: 'Mariko',
         icon: 'fa-solid fa-child-reaching',
         weapon: 'Explosion',
@@ -46,7 +46,7 @@ const ELFEN_RANKS = [
         grade: 'B'
     },
     {
-        key: 'kurama', img: 'assets/images/ranks/elfen_kurama.jpg',
+        key: 'kurama', img: 'assets/images/ranks/elfen_kurama.webp',
         label: 'Kurama',
         icon: 'fa-solid fa-rose',
         weapon: 'Rose',
@@ -60,7 +60,7 @@ const ELFEN_RANKS = [
         grade: 'A'
     },
     {
-        key: 'bando', img: 'assets/images/ranks/elfen_bando.jpg',
+        key: 'bando', img: 'assets/images/ranks/elfen_bando.webp',
         label: 'Bando',
         icon: 'fa-solid fa-gun',
         weapon: 'Gun',
@@ -74,7 +74,7 @@ const ELFEN_RANKS = [
         grade: 'A'
     },
     {
-        key: 'diclonius', img: 'assets/images/ranks/elfen_diclonius.jpg',
+        key: 'diclonius', img: 'assets/images/ranks/elfen_diclonius.webp',
         label: 'Reina Diclonius',
         icon: 'fa-solid fa-crown',
         weapon: 'Vectors Supreme',

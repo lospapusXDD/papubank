@@ -21,3 +21,8 @@ img[src*="frieren_"][src*="_img.jpg"] { object-position: 50% 20%; }
 @media (max-width: 640px) {
   .tn-art { height: 128px; }
 }
+
+/* Nuevos retratos de busto (3:2): la cara ya está encuadrada, no hace falta subir tanto el recorte */
+.tn-art img[src*="assets/images/ranks/"][src$=".webp"],
+.tn-fx-card .ic img[src*="assets/images/ranks/"][src$=".webp"],
+img[src*="assets/images/ranks/"][src$=".webp"] { object-position: 50% 28%; }

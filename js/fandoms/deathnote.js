@@ -4,7 +4,7 @@
 
 const DEATHNOTE_RANKS = [
     {
-        key: 'light', img: 'assets/images/ranks/deathnote_light.jpg',
+        key: 'light', img: 'assets/images/ranks/deathnote_light.webp',
         label: 'Light Yagami',
         icon: 'fa-solid fa-book',
         weapon: 'Death Note',
@@ -18,7 +18,7 @@ const DEATHNOTE_RANKS = [
         grade: 'E'
     },
     {
-        key: 'misa', img: 'assets/images/ranks/deathnote_misa.jpg',
+        key: 'misa', img: 'assets/images/ranks/deathnote_misa.webp',
         label: 'Misa Amane',
         icon: 'fa-solid fa-heart',
         weapon: 'Rem\'s Wings',
@@ -32,7 +32,7 @@ const DEATHNOTE_RANKS = [
         grade: 'D'
     },
     {
-        key: 'L', img: 'assets/images/ranks/deathnote_L.jpg',
+        key: 'L', img: 'assets/images/ranks/deathnote_L.webp',
         label: 'L Lawliet',
         icon: 'fa-solid fa-chess-knight',
         weapon: 'Magnifier',
@@ -46,7 +46,7 @@ const DEATHNOTE_RANKS = [
         grade: 'B'
     },
     {
-        key: 'ryuk', img: 'assets/images/ranks/deathnote_ryuk.jpg',
+        key: 'ryuk', img: 'assets/images/ranks/deathnote_ryuk.webp',
         label: 'Ryuk',
         icon: 'fa-solid fa-skull',
         weapon: 'Golden Apple',
@@ -60,7 +60,7 @@ const DEATHNOTE_RANKS = [
         grade: 'A'
     },
     {
-        key: 'near', img: 'assets/images/ranks/deathnote_near.jpg',
+        key: 'near', img: 'assets/images/ranks/deathnote_near.webp',
         label: 'Near',
         icon: 'fa-solid fa-puzzle-piece',
         weapon: 'Puzzle',

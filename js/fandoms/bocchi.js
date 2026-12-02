@@ -4,7 +4,7 @@
 
 const BOCCHI_RANKS = [
     {
-        key: 'bocchi', img: 'assets/images/ranks/bocchi_bocchi.jpg',
+        key: 'bocchi', img: 'assets/images/ranks/bocchi_bocchi.webp',
         label: 'Hitori Gotoh',
         icon: 'fa-solid fa-guitar',
         weapon: 'Guitar',
@@ -18,7 +18,7 @@ const BOCCHI_RANKS = [
         grade: 'E'
     },
     {
-        key: 'kita', img: 'assets/images/ranks/bocchi_kita.jpg',
+        key: 'kita', img: 'assets/images/ranks/bocchi_kita.webp',
         label: 'Kita Ikuyo',
         icon: 'fa-solid fa-microphone',
         weapon: 'Mic',
@@ -32,7 +32,7 @@ const BOCCHI_RANKS = [
         grade: 'D'
     },
     {
-        key: 'ryo', img: 'assets/images/ranks/bocchi_ryo.jpg',
+        key: 'ryo', img: 'assets/images/ranks/bocchi_ryo.webp',
         label: 'Yamada Ryo',
         icon: 'fa-solid fa-drum',
         weapon: 'Bass',
@@ -46,7 +46,7 @@ const BOCCHI_RANKS = [
         grade: 'B'
     },
     {
-        key: 'nijika', img: 'assets/images/ranks/bocchi_nijika.jpg',
+        key: 'nijika', img: 'assets/images/ranks/bocchi_nijika.webp',
         label: 'Ijichi Nijika',
         icon: 'fa-solid fa-drum',
         weapon: 'Drums',
@@ -74,7 +74,7 @@ const BOCCHI_RANKS = [
         grade: 'S'
     },
     {
-        key: 'legend', img: 'assets/images/ranks/bocchi_legend.jpg',
+        key: 'legend', img: 'assets/images/ranks/bocchi_legend.webp',
         label: 'Leyenda del Guitar Hero',
         icon: 'fa-solid fa-trophy',
         weapon: 'Star',

@@ -4,7 +4,7 @@
 
 const BERSERK_RANKS = [
     {
-        key: 'guts', img: 'assets/images/ranks/berserk_guts.jpg',
+        key: 'guts', img: 'assets/images/ranks/berserk_guts.webp',
         label: 'Guts',
         icon: 'fa-solid fa-hand-fist',
         weapon: 'Dragonslayer',
@@ -18,7 +18,7 @@ const BERSERK_RANKS = [
         grade: 'E'
     },
     {
-        key: 'casca', img: 'assets/images/ranks/berserk_casca.jpg',
+        key: 'casca', img: 'assets/images/ranks/berserk_casca.webp',
         label: 'Casca',
         icon: 'fa-solid fa-shield-halved',
         weapon: 'Sword',
@@ -32,7 +32,7 @@ const BERSERK_RANKS = [
         grade: 'D'
     },
     {
-        key: 'griffith', img: 'assets/images/ranks/berserk_griffith.jpg',
+        key: 'griffith', img: 'assets/images/ranks/berserk_griffith.webp',
         label: 'Griffith',
         icon: 'fa-solid fa-feather-pointed',
         weapon: 'Hawk',
@@ -46,7 +46,7 @@ const BERSERK_RANKS = [
         grade: 'B'
     },
     {
-        key: 'skull_knight', img: 'assets/images/ranks/berserk_skull_knight.jpg',
+        key: 'skull_knight', img: 'assets/images/ranks/berserk_skull_knight.webp',
         label: 'Skull Knight',
         icon: 'fa-solid fa-skull-crossbones',
         weapon: 'Sword of Actuation',
@@ -60,7 +60,7 @@ const BERSERK_RANKS = [
         grade: 'A'
     },
     {
-        key: 'ganishka', img: 'assets/images/ranks/berserk_ganishka.jpg',
+        key: 'ganishka', img: 'assets/images/ranks/berserk_ganishka.webp',
         label: 'Ganishka',
         icon: 'fa-solid fa-cloud-bolt',
         weapon: 'Fog',
@@ -74,7 +74,7 @@ const BERSERK_RANKS = [
         grade: 'A'
     },
     {
-        key: 'femto', img: 'assets/images/ranks/berserk_femto.jpg',
+        key: 'femto', img: 'assets/images/ranks/berserk_femto.webp',
         label: 'Femto',
         icon: 'fa-solid fa-dove',
         weapon: 'Behelit',
@@ -88,7 +88,7 @@ const BERSERK_RANKS = [
         grade: 'S'
     },
     {
-        key: 'god_hand', img: 'assets/images/ranks/berserk_god_hand.jpg',
+        key: 'god_hand', img: 'assets/images/ranks/berserk_god_hand.webp',
         label: 'God Hand',
         icon: 'fa-solid fa-hand-sparkles',
         weapon: 'Divine',

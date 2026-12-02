@@ -18,7 +18,7 @@ const RIMURU_RANKS = [
         grade: 'E'
     },
     {
-        key: 'shion', img: 'assets/images/ranks/rimuru_shion.jpg',
+        key: 'shion', img: 'assets/images/ranks/rimuru_shion.webp',
         label: 'Shion',
         icon: 'fa-solid fa-khanda',
         weapon: 'Knife',
@@ -32,7 +32,7 @@ const RIMURU_RANKS = [
         grade: 'D'
     },
     {
-        key: 'benimaru', img: 'assets/images/ranks/rimuru_benimaru.jpg',
+        key: 'benimaru', img: 'assets/images/ranks/rimuru_benimaru.webp',
         label: 'Benimaru',
         icon: 'fa-solid fa-fire',
         weapon: 'Flame',
@@ -46,7 +46,7 @@ const RIMURU_RANKS = [
         grade: 'B'
     },
     {
-        key: 'milim', img: 'assets/images/ranks/rimuru_milim.jpg',
+        key: 'milim', img: 'assets/images/ranks/rimuru_milim.webp',
         label: 'Milim Nava',
         icon: 'fa-solid fa-burst',
         weapon: 'Destruction',
@@ -60,7 +60,7 @@ const RIMURU_RANKS = [
         grade: 'A'
     },
     {
-        key: 'guy', img: 'assets/images/ranks/rimuru_guy.jpg',
+        key: 'guy', img: 'assets/images/ranks/rimuru_guy.webp',
         label: 'Guy Crimson',
         icon: 'fa-solid fa-gem',
         weapon: 'Ruby',
@@ -74,7 +74,7 @@ const RIMURU_RANKS = [
         grade: 'A'
     },
     {
-        key: 'rimuru_true', img: 'assets/images/ranks/rimuru_rimuru_true.jpg',
+        key: 'rimuru_true', img: 'assets/images/ranks/rimuru_rimuru_true.webp',
         label: 'Rimuru (True Demon Lord)',
         icon: 'fa-solid fa-crown',
         weapon: 'Demon Lord',
@@ -88,7 +88,7 @@ const RIMURU_RANKS = [
         grade: 'S'
     },
     {
-        key: 'rimuru_awakened', img: 'assets/images/ranks/rimuru_rimuru_awakened.jpg',
+        key: 'rimuru_awakened', img: 'assets/images/ranks/rimuru_rimuru_awakened.webp',
         label: 'Rimuru (Awakened)',
         icon: 'fa-solid fa-star',
         weapon: 'Ultimate',

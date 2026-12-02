@@ -4,7 +4,7 @@
 
 const CHAINSAW_RANKS = [
     {
-        key: 'denji', img: 'assets/images/ranks/chainsaw_denji.jpg',
+        key: 'denji', img: 'assets/images/ranks/chainsaw_denji.webp',
         label: 'Denji',
         icon: 'fa-solid fa-chainsaw',
         weapon: 'Chainsaw Man',
@@ -18,7 +18,7 @@ const CHAINSAW_RANKS = [
         grade: 'E'
     },
     {
-        key: 'power', img: 'assets/images/ranks/chainsaw_power.jpg',
+        key: 'power', img: 'assets/images/ranks/chainsaw_power.webp',
         label: 'Power',
         icon: 'fa-solid fa-skull',
         weapon: 'Blood Hammer',
@@ -32,7 +32,7 @@ const CHAINSAW_RANKS = [
         grade: 'D'
     },
     {
-        key: 'makima', img: 'assets/images/ranks/chainsaw_makima.jpg',
+        key: 'makima', img: 'assets/images/ranks/chainsaw_makima.webp',
         label: 'Makima',
         icon: 'fa-solid fa-spider',
         weapon: 'Control Chains',
@@ -46,7 +46,7 @@ const CHAINSAW_RANKS = [
         grade: 'B'
     },
     {
-        key: 'aki', img: 'assets/images/ranks/chainsaw_aki.jpg',
+        key: 'aki', img: 'assets/images/ranks/chainsaw_aki.webp',
         label: 'Aki Hayakawa',
         icon: 'fa-solid fa-bolt',
         weapon: 'Future Devil Contract',
@@ -60,7 +60,7 @@ const CHAINSAW_RANKS = [
         grade: 'A'
     },
     {
-        key: 'quanxi', img: 'assets/images/ranks/chainsaw_quanxi.jpg',
+        key: 'quanxi', img: 'assets/images/ranks/chainsaw_quanxi.webp',
         label: 'Quanxi',
         icon: 'fa-solid fa-wind',
         weapon: 'Crossbows of Light',
@@ -74,7 +74,7 @@ const CHAINSAW_RANKS = [
         grade: 'A'
     },
     {
-        key: 'reze', img: 'assets/images/ranks/chainsaw_reze.jpg',
+        key: 'reze', img: 'assets/images/ranks/chainsaw_reze.webp',
         label: 'Reze',
         icon: 'fa-solid fa-bomb',
         weapon: 'Bomb Hybrid',
@@ -88,7 +88,7 @@ const CHAINSAW_RANKS = [
         grade: 'S'
     },
     {
-        key: 'darkness', img: 'assets/images/ranks/chainsaw_darkness.jpg',
+        key: 'darkness', img: 'assets/images/ranks/chainsaw_darkness.webp',
         label: 'Darkness Devil',
         icon: 'fa-solid fa-moon',
         weapon: 'Darkness Blade',
