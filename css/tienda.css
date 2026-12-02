@@ -240,3 +240,19 @@
 .tn-series { margin-top: 0; }
 .tn-series-n { margin: 0 0 8px; font-size: 10.5px; color: var(--text-muted); letter-spacing: .02em; }
 @media (max-width: 640px) { .tn-couple-cta span { flex-basis: 100%; margin-left: 0; } #flores-nobleza-shop .tn-grid { grid-template-columns: 1fr; } }
+
+/* ── Foto de los dos juntos (assets/parejas/<id>.webp) ──
+   Horizontales ~16:10: se muestran con cover y encuadre algo arriba para que se vean las dos caras. */
+img[src*="assets/parejas/"] { object-fit: cover; object-position: 50% 22%; }
+.tn-card:has(img[src*="assets/parejas/"]) .tn-art { height: auto; aspect-ratio: 16 / 10; }
+.tn-art img[src*="assets/parejas/"] { opacity: 1; object-position: 50% 22%; }
+.tn-fx-card .ic.duo { width: min(280px, 78vw); height: 158px; border-radius: 18px; box-shadow: 0 10px 40px -10px var(--c); }
+.tn-fx-card .ic.duo img { object-position: 50% 22%; }
+.cp-duo { position: relative; margin: 12px 0 2px; border-radius: 16px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--nb, #f9a8d4) 50%, transparent); box-shadow: 0 8px 28px -12px var(--nb, #f9a8d4); }
+.cp-duo img { display: block; width: 100%; height: 190px; max-width: 100%; }
+.cp-duo figcaption { position: absolute; inset: auto 0 0 0; padding: 22px 12px 8px; display: flex; flex-direction: column; background: linear-gradient(transparent, rgba(5,7,15,.85)); color: #fff; font-size: 13px; }
+.cp-duo figcaption small { color: #ffc4e1; font-size: 10.5px; opacity: .9; }
+#flores-cr-photo:empty { display: none; }
+.cr-thumb { width: 30px; height: 18px; border-radius: 5px; object-fit: cover; object-position: 50% 22%; vertical-align: -4px; margin-right: 2px; flex: none; }
+.pf-chip.nob .cr-thumb { width: 34px; height: 20px; }
+@media (max-width: 640px) { .cp-duo img { height: 160px; } }
