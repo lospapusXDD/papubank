@@ -2,3 +2,5 @@ BACKUP_DATOS.json
 
 desktop/node_modules/
 desktop/dist/
+desktop-tauri/node_modules/
+desktop-tauri/src-tauri/target/
