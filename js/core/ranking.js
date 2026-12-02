@@ -25,7 +25,8 @@
   function rankChip(u) {
     try { const k = getRankKey(u); const r = (window.RANKS || RANKS)[k]; if (!r || k === 'user') return ''; return `<span class="badge-tag ${esc(r.cls)} rk-badge"><i class="${esc(r.icon)}"></i> ${esc(r.label)}</span>`; } catch (e) { return ''; }
   }
-  const crChip = c => (c ? `<span class="rk-cr" style="--nb:${esc(c.color || '#f9a8d4')}" title="Rango de pareja · ${esc(c.tierName || '')}"><i class="${esc(c.icon || 'fa-solid fa-spa')}"></i> ${esc(c.name)}</span>` : '');
+  const crIcon = c => (c && c.img ? `<img class="cr-thumb" src="${esc(c.img)}" alt="" loading="lazy" onerror="this.remove()">` : `<i class="${esc(c && c.icon || 'fa-solid fa-spa')}"></i>`);
+  const crChip = c => (c ? `<span class="rk-cr" style="--nb:${esc(c.color || '#f9a8d4')}" title="Rango de pareja · ${esc(c.tierName || '')}">${crIcon(c)} ${esc(c.name)}</span>` : '');
   function avatarHTML(u, size) {
     const r = ring(u.profile_ring);
     const cls = r.startsWith('rk-') ? ' ' + r : '';
@@ -93,7 +94,7 @@
       if (!e) return '<div class="rk-step empty"></div>';
       const place = e.pos, medal = ['', 'gold', 'silver', 'bronze'][place] || '';
       const who = tab === 'parejas'
-        ? `<div class="rk-duo">${avatarHTML(e.a, 64)}${avatarHTML(e.b, 64)}<span class="rk-duo-heart"><i class="fa-solid fa-heart"></i></span></div><b class="rk-p-name">${esc(e.a.nick)} <i class="fa-solid fa-heart" style="color:#ff6fae;font-size:.8em"></i> ${esc(e.b.nick)}</b>${e.tier ? `<span class="rk-cr" style="--nb:${esc(e.tier.color)}"><i class="${esc(e.tier.icon)}"></i> ${esc(e.tier.name)}</span>` : ''}`
+        ? `<div class="rk-duo">${avatarHTML(e.a, 64)}${avatarHTML(e.b, 64)}<span class="rk-duo-heart"><i class="fa-solid fa-heart"></i></span></div><b class="rk-p-name">${esc(e.a.nick)} <i class="fa-solid fa-heart" style="color:#ff6fae;font-size:.8em"></i> ${esc(e.b.nick)}</b>${e.tier ? `<span class="rk-cr" style="--nb:${esc(e.tier.color)}">${crIcon(e.tier)} ${esc(e.tier.name)}</span>` : ''}`
         : `${avatarHTML(e, 76)}<b class="rk-p-name">${nickHTML(e)}</b>${crChip(e.coupleRank) || rankChip(e)}`;
       return `<button type="button" class="rk-step p${place} ${medal}${isMine(e) ? ' mine' : ''}" style="--d:${[1, 0, 2][i] * 0.12}s" data-open="${esc(tab === 'parejas' ? e.a.nick : e.nick)}" aria-label="Puesto ${place}">
         ${place === 1 ? '<i class="fa-solid fa-crown rk-crown"></i>' : ''}
@@ -106,7 +107,7 @@
   function rowHTML(e, tab, max) {
     const pct = max > 0 ? Math.max(3, Math.round((Number(e.value) || 0) / max * 100)) : 0;
     const who = tab === 'parejas'
-      ? `<div class="rk-duo sm">${avatarHTML(e.a, 34)}${avatarHTML(e.b, 34)}</div><div class="rk-who"><b>${esc(e.a.nick)} <i class="fa-solid fa-heart" style="color:#ff6fae;font-size:.75em"></i> ${esc(e.b.nick)}</b><small>${e.tier ? `<span class="rk-cr" style="--nb:${esc(e.tier.color)}"><i class="${esc(e.tier.icon)}"></i> ${esc(e.tier.name)}</span>` : '<span class="rk-muted">Sin rango de pareja</span>'}${e.vault ? ` · bóveda ${short(e.vault)}` : ''}</small></div>`
+      ? `<div class="rk-duo sm">${avatarHTML(e.a, 34)}${avatarHTML(e.b, 34)}</div><div class="rk-who"><b>${esc(e.a.nick)} <i class="fa-solid fa-heart" style="color:#ff6fae;font-size:.75em"></i> ${esc(e.b.nick)}</b><small>${e.tier ? `<span class="rk-cr" style="--nb:${esc(e.tier.color)}">${crIcon(e.tier)} ${esc(e.tier.name)}</span>` : '<span class="rk-muted">Sin rango de pareja</span>'}${e.vault ? ` · bóveda ${short(e.vault)}` : ''}</small></div>`
       : `${avatarHTML(e, 38)}<div class="rk-who"><b>${nickHTML(e)}${e.active_title ? ` <em>「${esc(e.active_title)}」</em>` : ''}${isMine(e) ? ' <span class="rk-you">TÚ</span>' : ''}</b><small>${rankChip(e)}${crChip(e.coupleRank)}</small></div>`;
     return `<button type="button" class="rk-row${isMine(e) ? ' mine' : ''}" data-open="${esc(tab === 'parejas' ? e.a.nick : e.nick)}"><span class="rk-pos">${e.pos}</span>${who}
       <span class="rk-val"><b>${UNIT[tab](e.value)}</b><i class="rk-meter"><i style="width:${pct}%"></i></i></span></button>`;

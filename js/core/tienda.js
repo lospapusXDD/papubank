@@ -56,7 +56,7 @@
     if (it.kind === 'couple' && res && res.couple) {
       const cc = res.couple;
       el.className = 'tn-fx tn-fx-couple'; el.setAttribute('role', 'status');
-      el.innerHTML = `<div class="tn-fx-card" style="--c:${colorOf(it)}"><div class="tn-fx-ray"></div><div class="ic">${art(it, true)}</div><small>Rango de pareja desbloqueado</small><h3>${esc(it.name)}</h3>
+      el.innerHTML = `<div class="tn-fx-card" style="--c:${colorOf(it)}"><div class="tn-fx-ray"></div><div class="ic duo">${art(it, true)}</div><small>Rango de pareja desbloqueado</small><h3>${esc(it.name)}</h3>
         <div class="tn-fx-pair"><span><b>${esc(cc.mine)}</b><em>tú</em></span><i class="fa-solid fa-heart"></i><span><b>${esc(cc.theirs)}</b><em>${esc(cc.partner)}</em></span></div></div>`;
       document.body.appendChild(el);
       if (!RM()) { for (let i = 0; i < 18; i++) { const h = document.createElement('i'); h.className = 'fa-solid fa-heart tn-fx-heart'; h.style.left = (8 + Math.random() * 84) + '%'; h.style.animationDelay = (Math.random() * .9) + 's'; h.style.fontSize = (12 + Math.random() * 18) + 'px'; el.appendChild(h); }
@@ -65,7 +65,7 @@
       return;
     }
     const reward = res && res.reward ? `<p>+${fmt(res.reward)} PPC recibidos</p>` : (res && res.equipped ? '<p>Equipado automáticamente</p>' : '');
-    el.innerHTML = `<div class="tn-fx-card" style="--c:${colorOf(it)}"><div class="tn-fx-ray"></div><div class="ic">${art(it, true)}</div><small>${it.kind === 'rank' ? 'Rango desbloqueado' : '¡Compra completada!'}</small><h3>${esc(it.name)}</h3>${reward}</div>`;
+    el.innerHTML = `<div class="tn-fx-card" style="--c:${colorOf(it)}"><div class="tn-fx-ray"></div><div class="ic${it.kind === 'couple' ? ' duo' : ''}">${art(it, true)}</div><small>${it.kind === 'rank' ? 'Rango desbloqueado' : '¡Compra completada!'}</small><h3>${esc(it.name)}</h3>${reward}</div>`;
     document.body.appendChild(el);
     if (!RM() && typeof window.confetti === 'function') {
       const c = colorOf(it);
@@ -392,7 +392,7 @@
     return `<div class="pf-card" style="--ac:${ac}"><div class="pf-banner"${bu ? ` style="background-image:url('${esc(bu)}')"` : ''}></div>
       <div class="pf-main"><div class="pf-av"><img src="${esc(resolveAvatar(p.avatar))}" alt="Avatar de ${esc(p.nick)}"></div>
         <div class="pf-id"><h2><span${nickStyle}>${esc(p.nick)}</span>${p.activeTitle ? `<span class="pf-title">${esc(p.activeTitle)}</span>` : ''}${p.isAdmin ? '<span class="pf-title" style="background:rgba(217,70,239,.18);color:#f0abfc">Staff</span>' : ''}</h2>
-          <div class="pf-chips">${ri ? `<span class="pf-chip"><i class="${esc(ri.icon)}" style="color:${esc(ri.color)}"></i>${esc(ri.label)}</span>` : ''}${p.couple ? `<span class="pf-chip love"><i class="fa-solid fa-heart"></i>Pareja de ${esc(p.couple.partner)}</span>` : ''}${p.coupleRank ? `<span class="pf-chip nob" style="--nb:${esc(p.coupleRank.color || '#f9a8d4')}" title="Rango de pareja · ${esc(p.coupleRank.tierName)}"><i class="${esc(p.coupleRank.icon || 'fa-solid fa-spa')}"></i>${esc(p.coupleRank.name)}</span>` : ''}${p.birthday ? `<span class="pf-chip"><i class="fa-solid fa-cake-candles"></i>${esc(p.birthday)}</span>` : ''}<span class="pf-chip"><i class="fa-solid fa-heart" style="color:#34d399"></i>${fmt(p.karma)} karma</span><span class="pf-chip"><i class="fa-solid fa-calendar"></i>Desde ${new Date(p.createdAt || Date.now()).toLocaleDateString('es', { month: 'short', year: 'numeric' })}</span></div></div>
+          <div class="pf-chips">${ri ? `<span class="pf-chip"><i class="${esc(ri.icon)}" style="color:${esc(ri.color)}"></i>${esc(ri.label)}</span>` : ''}${p.couple ? `<span class="pf-chip love"><i class="fa-solid fa-heart"></i>Pareja de ${esc(p.couple.partner)}</span>` : ''}${p.coupleRank ? `<span class="pf-chip nob" style="--nb:${esc(p.coupleRank.color || '#f9a8d4')}" title="Rango de pareja · ${esc(p.coupleRank.tierName)}">${p.coupleRank.img ? `<img class="cr-thumb" src="${esc(p.coupleRank.img)}" alt="" loading="lazy" onerror="this.remove()">` : `<i class="${esc(p.coupleRank.icon || 'fa-solid fa-spa')}"></i>`}${esc(p.coupleRank.name)}</span>` : ''}${p.birthday ? `<span class="pf-chip"><i class="fa-solid fa-cake-candles"></i>${esc(p.birthday)}</span>` : ''}<span class="pf-chip"><i class="fa-solid fa-heart" style="color:#34d399"></i>${fmt(p.karma)} karma</span><span class="pf-chip"><i class="fa-solid fa-calendar"></i>Desde ${new Date(p.createdAt || Date.now()).toLocaleDateString('es', { month: 'short', year: 'numeric' })}</span></div></div>
         <div class="pf-acts">${acts}</div></div>
       <div class="pf-bio${p.bio ? '' : ' empty'}">${p.bio ? esc(p.bio) : (self ? 'Aún no tienes biografía. Toca «Editar perfil» para escribir una.' : 'Sin biografía.')}</div>
       ${fr ? `<div class="pf-sec"><h4>Rangos equipados</h4><div class="pf-chips">${fr}</div></div>` : ''}
@@ -510,10 +510,12 @@
     let cat; try { cat = await load(true); } catch (e) { return; }
     const c = cat.me && cat.me.couple; const it = c && cat.items.find(i => i.kind === 'couple' && cat.equipped.has(i.id));
     const host = document.getElementById('flores-cr-tier');
-    if (!it || !c.mySide) { if (me) me.innerHTML = ''; if (pa) pa.innerHTML = ''; if (host) host.innerHTML = `<button class="cp-nob-cta" onclick="switchFloresTab('rangos')"><i class="fa-solid fa-spa"></i> Consigan su rango de pareja</button>`; return; }
+    if (!it || !c.mySide) { if (me) me.innerHTML = ''; if (pa) pa.innerHTML = ''; { const ph0 = document.getElementById('flores-cr-photo'); if (ph0) ph0.innerHTML = ''; } if (host) host.innerHTML = `<button class="cp-nob-cta" onclick="switchFloresTab('rangos')"><i class="fa-solid fa-spa"></i> Consigan su rango de pareja</button>`; return; }
     const mine = c.mySide === 'ella' ? it.ella : it.el, theirs = c.mySide === 'ella' ? it.el : it.ella;
     if (me) me.innerHTML = `<i class="${esc(it.icon)}"></i> ${esc(mine)}`; if (pa) pa.innerHTML = `<i class="${esc(it.icon)}"></i> ${esc(theirs)}`;
     if (host) host.innerHTML = `<span class="cp-nob" style="--nb:${colorOf(it)}"><i class="${esc(it.icon)}"></i> ${esc(it.name)}</span>`;
+    const ph = document.getElementById('flores-cr-photo');
+    if (ph) ph.innerHTML = it.img ? `<figure class="cp-duo" style="--nb:${colorOf(it)}"><img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" onerror="this.closest('figure').remove()"><figcaption><b>${esc(it.name)}</b><small>${esc(it.series || '')}</small></figcaption></figure>` : '';
   }
   window.Tienda = { load, buy, equip, renderShop, openPublicProfile, renderSelf, paintCouple, _state: S };
 })();

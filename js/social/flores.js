@@ -345,6 +345,7 @@ function renderFloresPartner(container, partner, days, rank, nextRank, startDate
                 <span id="flores-cr-tier"></span>
                 <span class="cp-since"><i class="fa-regular fa-calendar"></i> Juntos desde ${formatFloresDate(startDate)}</span>
             </div>
+            <div id="flores-cr-photo"></div>
             <div class="cp-couple">
                 <figure class="cp-person"><img src="${_fEsc(myAvatar)}" alt="" onerror="this.src='assets/avatars/avt_gojo.jpg'"><figcaption>${_fEsc(currentUser.nick)}<small class="cp-char" id="flores-cr-me"></small></figcaption></figure>
                 <div class="cp-bond" aria-hidden="true"><span class="cp-bond-line"></span><span class="cp-bond-heart">${rank.emoji}</span><span class="cp-bond-line"></span></div>
