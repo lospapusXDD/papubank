@@ -99,6 +99,19 @@ async function _floresMessages(force) {
     _floresMsgCache.p = (async () => {
         const list = [];
         try {
+            if (_fApiOk() && currentUser && currentUser.parejaWith) {
+                // Ruta del servidor: solo mensajes entre tú y tu pareja
+                const path = '/flores/messages?limit=500';
+                if (window._apiCache) delete window._apiCache['GET:' + path];
+                const rows = await apiFetch('GET', path);
+                (Array.isArray(rows) ? rows : []).forEach(x => {
+                    const dt = x.created_at || x.createdAt;
+                    list.push({ id: String(x.id), from: x.from_nick || x.from, to: x.to_nick || x.to, txt: String(x.msg || ''), date: dt ? new Date(dt) : new Date(0) });
+                });
+                _floresMsgCache = { ts: Date.now(), list, p: null };
+                return list;
+            }
+            if (window._apiCache) delete window._apiCache['GET:/messages'];
             const snap = await window._fbGetDocs(window._fbCollection(window._db, 'messages'));
             snap.forEach(d => {
                 const x = d.data();
@@ -173,18 +186,16 @@ async function _floresServerVault(partner, create) {
     }
 }
 
-/* Crédito de PPC (bonus/logros). El servidor solo acepta cambios de saldo de
-   administradores, así que verificamos si realmente se acreditó. */
-async function _floresCredit(amount) {
-    if (!_fApiOk()) return false;
+/* Cobros validados en el servidor (/api/flores/bonus/*, /api/flores/achievements/*) */
+async function _floresClaim(path) {
     try {
-        const cur = await apiFetch('GET', '/bank_accounts/' + encodeURIComponent(currentUser.nick));
-        const before = parseFloat(cur && cur.balance) || 0;
-        const r = await apiFetch('PUT', '/bank_accounts/' + encodeURIComponent(currentUser.nick), { balance: before + amount });
-        const after = parseFloat(r && r.balance);
-        if (!isNaN(after) && after >= before + amount - 0.5) { _fRefreshBalance(after); return true; }
-    } catch (e) {}
-    return false;
+        const r = await apiFetch('POST', path);
+        if (r && r.newBalance != null) _fRefreshBalance(r.newBalance);
+        return { ok: true, amount: r && r.amount };
+    } catch (e) {
+        const m = String(e.message || '');
+        return { ok: false, already: /ya (lo cobraste|reclamaste)/i.test(m), msg: m };
+    }
 }
 
 /* ─────────── CARGA PRINCIPAL ─────────── */
@@ -765,8 +776,7 @@ async function saveFloresDate(partner) {
     if (!val || !partner) return;
     const newDate = new Date(val).toISOString();
     try {
-        await window._fbUpdateDoc(window._fbDoc(window._db, 'users', currentUser.nick), { parejaStartDate: newDate });
-        await window._fbUpdateDoc(window._fbDoc(window._db, 'users', partner), { parejaStartDate: newDate });
+        await apiFetch('PUT', '/flores/admin/couple-date', { nick: currentUser.nick, date: newDate });
         currentUser.parejaStartDate = newDate;
         document.getElementById('flores-date-modal')?.remove();
         showToast('Fecha actualizada ✓', '#00ffaa');
@@ -883,7 +893,7 @@ async function loadFloresVault(partner) {
                     </div>
                     <p class="cp-muted">Retiros mayores a ${_fMoney(FLORES_WITHDRAW_APPROVAL_THRESHOLD)} PPC necesitan la aprobación de ${_fEsc(partner)}.</p>
                     ${!srv ? '<p class="cp-muted"><i class="fa-solid fa-circle-info"></i> La bóveda se crea con el primer depósito.</p>' : ''}
-                    ${legacy.balance > 0 ? `<p class="cp-legacy"><i class="fa-solid fa-clock-rotate-left"></i> Registro de la bóveda anterior: ${_fMoney(legacy.balance)} PPC. Pide a un admin que lo pase a esta bóveda.</p>` : ''}
+                    ${legacy.balance > 0 ? `<p class="cp-legacy"><i class="fa-solid fa-clock-rotate-left"></i> Registro de la bóveda anterior: ${_fMoney(legacy.balance)} PPC. Un admin puede pasarlo a esta bóveda (migración de una sola vez).</p>` : ''}
                 </div>
                 <div class="cp-vault-side">
                     <div class="cp-song">
@@ -901,26 +911,27 @@ async function loadFloresVault(partner) {
                     }).join('') : '<li class="cp-empty-li">Sin movimientos todavía</li>'}</ul>
                 </div>
             </div>`;
-        renderPendingWithdrawalBanner(legacy.pendingWithdrawal, partner);
+        renderPendingWithdrawalBanner(srv ? srv.id : null, partner);
     } catch (e) {
         box.innerHTML = '<div class="empty-msg" style="color:var(--danger);">Error al cargar bóveda</div>';
     }
 }
 
-function renderPendingWithdrawalBanner(pw, partner) {
+async function renderPendingWithdrawalBanner(vaultId, partner) {
     const el = document.getElementById('flores-pending-withdrawals');
     if (!el) return;
-    if (!pw || !pw.status) { el.innerHTML = ''; return; }
-    const amt = _fMoney(pw.amount);
-    if (pw.status === 'pending' && pw.to === currentUser.nick) {
-        el.innerHTML = `<div class="cp-banner is-gold"><div><strong>🔐 Solicitud de retiro</strong> ${_fEsc(pw.from)} quiere retirar <b>${amt} PPC</b> de la bóveda.</div>
-            <div class="cp-banner-btns"><button class="btn btn-primary" onclick="floresRespondWithdraw(null,true)">Aprobar</button><button class="btn btn-secondary" onclick="floresRespondWithdraw(null,false)">Rechazar</button></div></div>`;
-    } else if (pw.status === 'pending' && pw.from === currentUser.nick) {
-        el.innerHTML = `<div class="cp-banner"><div><strong>⏳ Esperando aprobación</strong> Pediste retirar <b>${amt} PPC</b>. ${_fEsc(pw.to)} debe aprobarlo.</div></div>`;
-    } else if (pw.status === 'approved' && pw.from === currentUser.nick) {
-        el.innerHTML = `<div class="cp-banner is-ok"><div><strong>✅ Retiro aprobado</strong> ${_fEsc(pw.to)} aprobó tu retiro de <b>${amt} PPC</b>.</div>
-            <div class="cp-banner-btns"><button class="btn btn-primary" onclick="floresCompleteWithdraw()">Cobrar ahora</button></div></div>`;
-    } else el.innerHTML = '';
+    if (!vaultId || !_fApiOk()) { el.innerHTML = ''; return; }
+    let list = [];
+    try { const path = '/vault/' + encodeURIComponent(vaultId) + '/withdraw-requests'; if (window._apiCache) delete window._apiCache['GET:' + path]; list = await apiFetch('GET', path) || []; } catch (e) {}
+    el.innerHTML = list.map(w => {
+        const amt = _fMoney(w.amount); const mine = w.from_nick === currentUser.nick;
+        if (w.status === 'pending' && !mine) return `<div class="cp-banner is-gold"><div><strong>🔐 Solicitud de retiro</strong> ${_fEsc(w.from_nick)} quiere retirar <b>${amt} PPC</b> de la bóveda.</div>
+            <div class="cp-banner-btns"><button class="btn btn-primary" onclick="floresRespondWithdraw(null,true,${Number(w.id)})">Aprobar</button><button class="btn btn-secondary" onclick="floresRespondWithdraw(null,false,${Number(w.id)})">Rechazar</button></div></div>`;
+        if (w.status === 'pending') return `<div class="cp-banner"><div><strong>⏳ Esperando aprobación</strong> Pediste retirar <b>${amt} PPC</b>. ${_fEsc(partner)} debe aprobarlo.</div></div>`;
+        if (w.status === 'approved' && mine) return `<div class="cp-banner is-ok"><div><strong>✅ Retiro aprobado</strong> ${_fEsc(w.decided_by || partner)} aprobó tu retiro de <b>${amt} PPC</b>.</div>
+            <div class="cp-banner-btns"><button class="btn btn-primary" onclick="floresCompleteWithdraw(null,${Number(w.id)},${Number(w.amount)})">Cobrar ahora</button></div></div>`;
+        return '';
+    }).join('');
 }
 
 async function floresSetCoupleSong(partner) {
@@ -964,8 +975,7 @@ async function floresWithdraw(partner) {
         const srv = await _floresServerVault(partner, false);
         if (!srv || (parseFloat(srv.balance) || 0) < amt) { showToast('La bóveda no tiene suficiente saldo', '#ff4466'); return; }
         if (amt > FLORES_WITHDRAW_APPROVAL_THRESHOLD) {
-            await _pushFloresVaultEvent(pairId, partner, { pendingWithdrawal: { from: currentUser.nick, to: partner, amount: amt, status: 'pending', ts: Date.now() } });
-            floresNotify(partner, '🔐 Retiro de bóveda', `${currentUser.nick} pide retirar ${_fMoney(amt)} PPC. Apruébalo en Pareja.`);
+            await apiFetch('POST', '/vault/withdraw-request', { vaultId: srv.id, amount: amt });
             showToast(`Solicitud enviada a ${partner} (retiros > 100k requieren aprobación) 🔐`, '#fbbf24');
             loadFloresVault(partner);
             return;
@@ -978,32 +988,22 @@ async function floresWithdraw(partner) {
     } catch (e) { showToast('Error: ' + e.message, '#ff4466'); }
 }
 
-async function floresRespondWithdraw(partner, approve) {
+async function floresRespondWithdraw(partner, approve, requestId) {
     partner = _fP(partner);
     try {
-        const pairId = _floresPairId(currentUser.nick, partner);
-        _floresInvalidate();
-        const pw = (await _getFloresVaultState(pairId)).pendingWithdrawal;
-        if (!pw || pw.status !== 'pending' || pw.to !== currentUser.nick) return;
-        await _pushFloresVaultEvent(pairId, partner, { pendingWithdrawal: approve ? Object.assign({}, pw, { status: 'approved', approvedBy: currentUser.nick, approvedAt: Date.now() }) : null });
-        floresNotify(pw.from, approve ? '✅ Retiro aprobado' : '❌ Retiro rechazado', `${currentUser.nick} ${approve ? 'aprobó' : 'rechazó'} tu retiro de ${_fMoney(pw.amount)} PPC.`);
+        await apiFetch('POST', '/vault/withdraw-requests/' + encodeURIComponent(requestId) + '/decide', { approve: !!approve });
         showToast(approve ? 'Retiro aprobado ✓' : 'Retiro rechazado', approve ? '#00ffaa' : '#ff4466');
         loadFloresVault(partner);
     } catch (e) { showToast('Error: ' + e.message, '#ff4466'); }
 }
 
-async function floresCompleteWithdraw(partner) {
+async function floresCompleteWithdraw(partner, requestId, amount) {
     partner = _fP(partner);
     try {
         const pairId = _floresPairId(currentUser.nick, partner);
-        _floresInvalidate();
-        const pw = (await _getFloresVaultState(pairId)).pendingWithdrawal;
-        if (!pw || pw.status !== 'approved' || pw.from !== currentUser.nick) return;
-        const amt = Number(pw.amount) || 0;
-        await apiFetch('POST', '/vault/withdraw', { vaultId: pairId, amount: amt, note: `Retiro aprobado por ${pw.approvedBy || partner}` });
-        await _pushFloresVaultEvent(pairId, partner, { pendingWithdrawal: null });
-        _fRefreshBalance(_fMyBalance() + amt);
-        showToast(`Retiraste ${_fMoney(amt)} PPC ✓`, '#00ffaa');
+        await apiFetch('POST', '/vault/withdraw', { vaultId: pairId, amount: Number(amount), requestId: Number(requestId), note: 'Retiro aprobado por tu pareja' });
+        _fRefreshBalance(_fMyBalance() + Number(amount));
+        showToast(`Retiraste ${_fMoney(amount)} PPC ✓`, '#00ffaa');
         loadFloresVault(partner); loadFloresTimeline(partner);
     } catch (e) { showToast('Error: ' + e.message, '#ff4466'); }
 }
@@ -1141,12 +1141,10 @@ async function claimFloresDailyBonus() {
     const today = new Date().toISOString().split('T')[0];
     const lsKey = `flores_daily_${currentUser.nick}`;
     if (localStorage.getItem(lsKey) === today) { showToast('Ya reclamaste el bonus de pareja hoy', '#ffaa00'); return; }
-    const rank = getFloresRank(getFloresDays(currentUser.parejaStartDate));
-    const ok = await _floresCredit(rank.bonus);
-    if (!ok) { showToast('El bonus diario de pareja todavía no está activado en el servidor 🛠️', '#ffaa00'); return; }
+    const r = await _floresClaim('/flores/bonus/daily');
+    if (!r.ok) { if (r.already) localStorage.setItem(lsKey, today); showToast(r.already ? 'Ya reclamaste el bonus de pareja (cada 24 h)' : r.msg, '#ffaa00'); return; }
     localStorage.setItem(lsKey, today);
-    await addTx({ type: 'Bonus Pareja', from: 'Nobleza de las Flores', to: currentUser.nick, amount: rank.bonus, note: `Bonus diario (${rank.label})` });
-    showToast(`+${rank.bonus} PPC Bonus de Pareja 💕`, '#00ffaa');
+    showToast(`+${_fMoney(r.amount)} PPC Bonus de Pareja 💕`, '#00ffaa');
     if (window.loadDashboard) window.loadDashboard();
 }
 
@@ -1176,10 +1174,9 @@ async function claimFloresPartnerBirthday(partner) {
     const lsKey = `flores_bday_${currentUser.nick}_${new Date().getFullYear()}`;
     if (localStorage.getItem(lsKey) === '1') return;
     if (window.PapuGiftFX) PapuGiftFX.play('flores_chocolates', { to: partner, name: '¡Feliz cumpleaños!', duration: 3800 });
-    const ok = await _floresCredit(FLORES_PARTNER_BIRTHDAY_BONUS);
-    if (!ok) { showToast('El bono de cumpleaños todavía no está activado en el servidor 🛠️', '#ffaa00'); return; }
+    const r = await _floresClaim('/flores/bonus/birthday');
+    if (!r.ok) { if (r.already) localStorage.setItem(lsKey, '1'); showToast(r.already ? 'Ya celebraste este cumpleaños 🎂' : r.msg, '#ffaa00'); loadFloresPartnerBirthday(partner); return; }
     localStorage.setItem(lsKey, '1');
-    await addTx({ type: 'Cumpleaños Pareja', from: 'Nobleza de las Flores', to: currentUser.nick, amount: FLORES_PARTNER_BIRTHDAY_BONUS, note: `Cumpleaños de ${partner}` });
     showToast(`🎂 +${_fMoney(FLORES_PARTNER_BIRTHDAY_BONUS)} PPC`, '#ff69b4');
     loadFloresPartnerBirthday(partner);
 }
@@ -1194,18 +1191,28 @@ async function _unlockFloresAch(id) {
     const set = _getFloresAchSet();
     if (set.has(id)) return;
     const ach = FLORES_ACHIEVEMENTS.find(a => a.id === id);
-    if (!ach) return;
+    if (!ach || !_fApiOk()) return;
+    const r = await _floresClaim('/flores/achievements/' + encodeURIComponent(id) + '/claim');
+    if (!r.ok && !r.already) return; // aún no cumple los requisitos (el servidor los verifica)
     set.add(id);
     localStorage.setItem(`flores_ach_${currentUser.nick}`, JSON.stringify([...set]));
-    const credited = await _floresCredit(ach.reward);
-    showToast(`🏆 Logro de pareja: ${ach.name}${credited ? ` (+${_fMoney(ach.reward)} PPC)` : ''}`, '#ffd700');
+    if (r.ok) showToast(`🏆 Logro de pareja: ${ach.name} (+${_fMoney(ach.reward)} PPC)`, '#ffd700');
     renderFloresAchievementsUI();
 }
 
 async function checkFloresAchievements() {
     if (!currentUser || !currentUser.parejaWith) return;
     const days = getFloresDays(currentUser.parejaStartDate);
-    const ids = ['flores_first'];
+    // Sincroniza con lo ya cobrado en el servidor
+    try {
+        const cl = await apiFetch('GET', '/flores/claims?_=' + Date.now());
+        if (cl && Array.isArray(cl.achievements)) {
+            const set = _getFloresAchSet(); cl.achievements.forEach(a => set.add(a));
+            localStorage.setItem(`flores_ach_${currentUser.nick}`, JSON.stringify([...set]));
+            if (cl.nextDaily) localStorage.setItem(`flores_daily_${currentUser.nick}`, new Date().toISOString().split('T')[0]);
+        }
+    } catch (e) {}
+    const ids = ['flores_first', 'flores_donor'];
     if (days >= 30) ids.push('flores_30d');
     if (days >= 90) ids.push('flores_90d');
     if (days >= 180) ids.push('flores_180d');
