@@ -758,6 +758,20 @@ async function loadTopSemanal() {
 /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ CAMPANA DE NOTIFICACIONES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 let _notifItems = [];
 let _notifTimer = null;
+let _notifSeenIds = new Set();
+
+function _sendNativeOSNotif(title, body) {
+    try {
+        if (!('Notification' in window)) return;
+        if (Notification.permission === 'granted') {
+            new Notification(title, { body, icon: 'assets/icon-192.png' });
+        } else if (Notification.permission !== 'denied') {
+            Notification.requestPermission().then(p => {
+                if (p === 'granted') new Notification(title, { body, icon: 'assets/icon-192.png' });
+            });
+        }
+    } catch (e) {}
+}
 
 async function refreshNotifBell() {
     if (!currentUser || !window._db) return;
@@ -791,6 +805,14 @@ async function refreshNotifBell() {
             items.push({ id: d.id, label, page, ts: dt ? new Date(dt).getTime() : 0 });
         });
         items.sort((a, b) => b.ts - a.ts);
+        const isFirstLoad = _notifSeenIds.size === 0 && _notifItems.length === 0;
+        const fresh = items.filter(i => !_notifSeenIds.has(i.id));
+        items.forEach(i => _notifSeenIds.add(i.id));
+        if (!isFirstLoad && fresh.length > 0) {
+            _sendNativeOSNotif('PapusBank 🔔', fresh.length === 1 ? fresh[0].label : `Tienes ${fresh.length} notificaciones nuevas`);
+        } else if (isFirstLoad && 'Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission().catch(() => {});
+        }
         _notifItems = items;
         if (items.length > 0) {
             badge.style.display = 'inline-block';
