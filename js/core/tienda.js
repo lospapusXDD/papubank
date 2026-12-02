@@ -237,17 +237,19 @@
   };
 
   /* ───────── Tienda unificada ───────── */
-  const CHIP_ORDER = ['tienda', 'olimpo', 'premium', 'aros', 'nobleza', 'jjk', 'frieren', 'chainsaw', 'godzilla', 'mha', 'ben10', 'nanatsu', 'berserk', 'deathnote', 'elfen', 'rezero', 'rimuru', 'bocchi', 'vocaloid', 'mushoku'];
+  const CHIP_ORDER = ['tienda', 'olimpo', 'premium', 'aros', 'jjk', 'frieren', 'chainsaw', 'godzilla', 'mha', 'ben10', 'nanatsu', 'berserk', 'deathnote', 'elfen', 'rezero', 'rimuru', 'bocchi', 'vocaloid', 'mushoku'];
   const MARKET_CATS = { cosmeticos: 'Cosméticos', regalos: 'Regalos y cajas', especiales: 'Especiales' };
   let current = null; // { sectionId, lock }
 
   function olimpoKeys() { try { return new Set(getMythRankList(currentUser).map(r => r.key)); } catch (e) { return null; } }
-  function filterItems(cat, v) {
+  function filterItems(cat, v, lock) {
     let list = cat.items;
     if (v.group === 'mine') list = list.filter(i => cat.owned.has(i.id) || (cat.me.counts || {})[i.id]);
-    else if (v.group) list = list.filter(i => i.group === v.group);
+    else if (v.group) list = list.filter(i => i.group === v.group && (lock || i.kind !== 'couple'));
+    if (!lock && v.group !== 'mine') list = list.filter(i => i.kind !== 'couple');
     if (v.group === 'olimpo') { const ok = olimpoKeys(); if (ok && ok.size) list = list.filter(i => ok.has(i.key) || cat.owned.has(i.id)); }
     if (v.group === 'tienda' && v.sub) list = list.filter(i => i.cat === v.sub);
+    if (v.series) list = list.filter(i => i.series === v.series);
     if (v.q) { const q = v.q.toLowerCase(); list = list.filter(i => (i.name + ' ' + (i.desc || '') + ' ' + ((cat.groups || {})[i.group] || '')).toLowerCase().includes(q)); }
     if (v.afford) list = list.filter(i => cat.owned.has(i.id) || canAfford(i));
     const pr = i => (i.finalPrice != null ? i.finalPrice : i.price);
@@ -268,7 +270,7 @@
     else { const ok = canAfford(it); btn = `<button class="tn-btn buy${ok ? '' : ' off'}" data-buy="${esc(it.id)}"${ok ? '' : ' aria-disabled="true"'}><i class="fa-solid fa-${ok ? 'bag-shopping' : 'lock'}"></i> ${ok ? 'Comprar' : 'Saldo insuficiente'}</button>`; }
     const tags = (eq ? '<span class="tn-tag r eq">Equipado</span>' : own ? '<span class="tn-tag r own">✓ Tuyo</span>' : cnt ? `<span class="tn-tag r own">x${cnt}</span>` : '') + (it.requirement && !own ? `<span class="tn-tag req${reqBlocked(it, cat) ? '' : ' ok'}" title="Requisito"><i class="fa-solid fa-${reqBlocked(it, cat) ? 'lock' : 'unlock'}"></i> ${esc(it.requirementLabel || it.requirement)}</span>` : '') + (it.sale ? '<span class="tn-tag sale">-50%</span>' : it.both ? '<span class="tn-tag">PPC + P-USD</span>' : '');
     return `<article class="tn-card${own ? ' owned' : ''}" style="--c:${colorOf(it)}"><div class="tn-art" data-preview="${esc(it.id)}" role="button" tabindex="0" aria-label="Ver ${esc(it.name)}">${art(it)}${tags}</div>
-      <div class="tn-body"><h4>${esc(it.name)}</h4>${it.kind === 'couple' ? `<div class="tn-sides"><span><i class="fa-solid fa-venus"></i>${esc(it.ella)}</span><span><i class="fa-solid fa-mars"></i>${esc(it.el)}</span></div>` : `<p>${esc(it.desc || ((cat.groups || {})[it.group] || ''))}</p>`}<div class="tn-price">${priceHTML(it)}</div>${btn}</div></article>`;
+      <div class="tn-body"><h4>${esc(it.name)}</h4>${it.kind === 'couple' ? `<div class="tn-sides"><span><i class="fa-solid fa-venus"></i>${esc(it.ella)}</span><span><i class="fa-solid fa-mars"></i>${esc(it.el)}</span></div>${it.series ? `<p class="tn-series-n">${esc(it.series)}</p>` : ''}` : `<p>${esc(it.desc || ((cat.groups || {})[it.group] || ''))}</p>`}<div class="tn-price">${priceHTML(it)}</div>${btn}</div></article>`;
   }
   /* Páginas de fandom y aros: la tienda se incrusta arriba y se ocultan las rejillas antiguas (los minijuegos se quedan). */
   const LEGACY_RX = /-(ranks-grid|items-grid|treasures-grid|inventory|item-card|container)$|^rings-grid$/;
@@ -288,7 +290,7 @@
   const FAN = {
     chainsaw: ['#ff4444', 'fa-skull'], mushoku: ['#60a5fa', 'fa-hat-wizard'], vocaloid: ['#39c5bb', 'fa-music'], bocchi: ['#f472b6', 'fa-guitar'], berserk: ['#ef4444', 'fa-khanda'],
     elfen: ['#f9a8d4', 'fa-hand'], rezero: ['#a78bfa', 'fa-rotate-left'], rimuru: ['#38bdf8', 'fa-droplet'], deathnote: ['#e5e7eb', 'fa-book-skull'], ben10: ['#4ade80', 'fa-clock'],
-    godzilla: ['#4ade80', 'fa-dragon'], mha: ['#fbbf24', 'fa-bolt'], nanatsu: ['#e84393', 'fa-dragon'], frieren: ['#bce6ff', 'fa-wand-sparkles'], jjk: ['#ff4466', 'fa-hand-sparkles'], aros: ['#e879f9', 'fa-ring'], nobleza: ['#f9a8d4', 'fa-spa']
+    godzilla: ['#4ade80', 'fa-dragon'], mha: ['#fbbf24', 'fa-bolt'], nanatsu: ['#e84393', 'fa-dragon'], frieren: ['#bce6ff', 'fa-wand-sparkles'], jjk: ['#ff4466', 'fa-hand-sparkles'], aros: ['#e879f9', 'fa-ring'], parejas: ['#f9a8d4', 'fa-heart']
   };
   function fandomAch(group) {
     const n = group.toUpperCase() + '_ACHIEVEMENTS'; let A = window[n];
@@ -303,34 +305,37 @@
     opts = opts || (current && current.sectionId === sectionId ? current.opts : null) || null;
     current = { sectionId, lock, opts };
     if (opts && opts.embed) embedHost(sec);
-    const v = S.view[sectionId] = Object.assign({ group: lock || 'tienda', sub: '', q: '', sort: '', afford: false }, S.view[sectionId] || {});
+    const v = S.view[sectionId] = Object.assign({ group: lock || 'tienda', sub: '', q: '', sort: '', afford: false, series: '' }, S.view[sectionId] || {});
     if (lock) v.group = lock;
     if (!sec.querySelector('.tn-page')) sec.innerHTML = `<div class="tn-page"><div class="tn-grid">${'<div class="tn-skel"></div>'.repeat(6)}</div></div>`;
     let cat; try { cat = await load(); } catch (e) { sec.querySelector('.tn-page').innerHTML = `<div class="tn-empty">No se pudo cargar la tienda (${esc(e.message)}). <button class="tn-btn ghost" onclick="Tienda.renderShop('${sectionId}'${lock ? ",'" + lock + "'" : ''})">Reintentar</button></div>`; return; }
     const meta = FAN[lock];
-    const title = opts && (opts.embed || opts.mini) && meta ? [meta[1], esc(cat.groups[lock] || lock), lock === 'nobleza' ? 'Rangos de pareja de Kaoru Hana wa Rin to Saku. Uno paga con PPC y a los dos se les equipa su lado: ella y él.' : lock === 'aros' ? 'Aros para tu perfil. Algunos piden requisitos que el servidor verifica antes de cobrar.' : 'Rangos y artículos del fandom. El servidor cobra el precio real y los equipas al instante.'] : lock === 'olimpo' ? ['fa-crown', 'Rangos del Olimpo', 'Rangos con multiplicador. Se cobran en el servidor y se equipan al instante.'] : lock === 'premium' ? ['fa-gem', 'Tienda Premium', 'Cosméticos, mascotas, boosters y títulos. Paga en PPC o P-USD.'] : ['fa-shop', 'Tiendas PapusBank', 'Todas las tiendas en un solo lugar: clan, rangos, fandoms, aros y premium.'];
+    const title = opts && (opts.embed || opts.mini) && meta ? [meta[1], esc(cat.groups[lock] || lock), lock === 'parejas' ? 'Uno paga con PPC y a los dos se les equipa su lado: ella y él. Waguri y Rintaro, Marin y Gojo, Kaguya y Shirogane… y muchas más.' : lock === 'aros' ? 'Aros para tu perfil. Algunos piden requisitos que el servidor verifica antes de cobrar.' : 'Rangos y artículos del fandom. El servidor cobra el precio real y los equipas al instante.'] : lock === 'olimpo' ? ['fa-crown', 'Rangos del Olimpo', 'Rangos con multiplicador. Se cobran en el servidor y se equipan al instante.'] : lock === 'premium' ? ['fa-gem', 'Tienda Premium', 'Cosméticos, mascotas, boosters y títulos. Paga en PPC o P-USD.'] : ['fa-shop', 'Tiendas PapusBank', 'Todas las tiendas en un solo lugar: clan, rangos, fandoms, aros y premium.'];
     const count = g => cat.items.filter(i => i.group === g).length;
     const chips = lock ? '' : `<div class="tn-chips" role="tablist">${CHIP_ORDER.filter(g => count(g)).map(g => `<button class="tn-chip${v.group === g ? ' on' : ''}" data-group="${g}" role="tab" aria-selected="${v.group === g}">${esc(cat.groups[g] || g)}<span class="n">${count(g)}</span></button>`).join('')}<button class="tn-chip${v.group === 'mine' ? ' on' : ''}" data-group="mine"><i class="fa-solid fa-box-archive"></i> Mis artículos<span class="n">${cat.owned.size}</span></button></div>`;
+    const seriesList = (lock === 'parejas' || v.group === 'parejas') ? [...new Set(cat.items.filter(i => i.kind === 'couple').map(i => i.series).filter(Boolean))] : [];
+    const seriesChips = seriesList.length ? `<div class="tn-chips tn-series">${[['','Todas'], ...seriesList.map(x => [x, x])].map(([k, l]) => `<button class="tn-chip${(v.series || '') === k ? ' on' : ''}" data-series="${esc(k)}">${esc(l)}</button>`).join('')}</div>` : '';
+    const coupleCta = !lock ? `<button type="button" class="tn-sale tn-couple-cta" data-gotoparejas><i class="fa-solid fa-heart"></i> <b>Rangos de pareja</b> — Waguri y Rintaro, Marin y Gojo, Kaguya y Shirogane y muchas más. Uno paga, se les equipa a los dos. <span>Ver en Parejas →</span></button>` : '';
     const subs = v.group === 'tienda' && !lock ? `<div class="tn-chips">${[['', 'Todo'], ...Object.entries(MARKET_CATS)].map(([k, l]) => `<button class="tn-chip${v.sub === k ? ' on' : ''}" data-sub="${k}">${l}</button>`).join('')}</div>` : '';
-    const list = filterItems(cat, v);
+    const list = filterItems(cat, v, lock);
     const sale = cat.flashSale && cat.flashSale.active && (!lock || lock === 'tienda') ? `<div class="tn-sale"><i class="fa-solid fa-bolt"></i> <b>FLASH SALE 50%</b> en la Tienda del Clan · termina ${new Date(cat.flashSale.endsAt).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</div>` : '';
     let heroX = '';
     if (opts && (opts.embed || opts.mini)) {
       const all = cat.items.filter(i => i.group === lock), mineN = all.filter(i => cat.owned.has(i.id)).length;
       const eq = all.find(i => cat.equipped.has(i.id));
-      heroX = `<div class="tn-prog"><div><small>${lock === 'aros' ? 'Aro equipado' : lock === 'nobleza' ? 'Rango de la pareja' : 'Equipado'}</small><b>${eq ? esc(eq.name) : 'Ninguno'}</b></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${all.length}" aria-valuenow="${mineN}"><i style="width:${all.length ? Math.round(mineN / all.length * 100) : 0}%"></i></div><small>Colección ${mineN}/${all.length}</small></div>`;
+      heroX = `<div class="tn-prog"><div><small>${lock === 'aros' ? 'Aro equipado' : lock === 'parejas' ? 'Rango de la pareja' : 'Equipado'}</small><b>${eq ? esc(eq.name) : 'Ninguno'}</b></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${all.length}" aria-valuenow="${mineN}"><i style="width:${all.length ? Math.round(mineN / all.length * 100) : 0}%"></i></div><small>Colección ${mineN}/${all.length}</small></div>`;
     }
     sec.querySelector('.tn-page').style.setProperty('--fan', meta ? meta[0] : '');
     sec.querySelector('.tn-page').innerHTML = `
       <section class="tn-hero${meta && opts && (opts.embed || opts.mini) ? ' fan' : ''}"><div class="tn-hero-main"><h2><i class="fa-solid ${title[0]}"></i> ${title[1]}</h2><p>${title[2]}</p>${heroX}</div>
         <div class="tn-wallet"><div><small>Saldo</small><b>${fmt(bal())} PPC</b></div><div class="pusd"><small>P-USD</small><b>$${fmt(pusd())}</b></div><div><small>Tus artículos</small><b style="color:#fff">${cat.owned.size}</b></div></div></section>
-      ${sale}
-      <div class="tn-tools"${opts && opts.mini ? ' hidden' : ''}><label class="tn-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="Buscar en ${lock ? esc(title[1]) : 'todas las tiendas'}…" value="${esc(v.q)}" data-q aria-label="Buscar"></label>
+      ${sale}${coupleCta || ''}
+      <div class="tn-tools"${opts && opts.mini && lock !== 'parejas' ? ' hidden' : ''}><label class="tn-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="Buscar en ${lock ? esc(title[1]) : 'todas las tiendas'}…" value="${esc(v.q)}" data-q aria-label="Buscar"></label>
         <select class="tn-select" data-sort aria-label="Ordenar"><option value="">Destacados</option><option value="asc"${v.sort === 'asc' ? ' selected' : ''}>Precio ↑</option><option value="desc"${v.sort === 'desc' ? ' selected' : ''}>Precio ↓</option><option value="name"${v.sort === 'name' ? ' selected' : ''}>Nombre</option></select>
         <label class="tn-chip${v.afford ? ' on' : ''}" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-afford ${v.afford ? 'checked' : ''} style="display:none">Puedo pagarlo</label></div>
-      ${chips}${subs}
+      ${chips}${subs}${seriesChips || ''}
       <div class="tn-grid">${list.length ? list.map(i => cardHTML(i, cat)).join('') : '<div class="tn-empty" style="grid-column:1/-1"><i class="fa-solid fa-ghost"></i> No hay artículos con esos filtros.</div>'}</div>
-      ${opts && opts.embed && lock !== 'aros' && lock !== 'nobleza' ? fandomAch(lock) : ''}
+      ${opts && opts.embed && lock !== 'aros' && lock !== 'parejas' ? fandomAch(lock) : ''}
       ${!lock && v.group === 'mine' ? '<div class="glass-card" style="margin:0;padding:16px 18px"><h4 style="margin:0 0 10px;font-size:13px;color:#fff"><i class="fa-solid fa-receipt"></i> Últimas compras</h4><div class="tn-hist" data-hist>Cargando…</div></div>' : ''}`;
     wire(sec, sectionId, lock);
     if (opts && opts.embed) { const g = document.getElementById(lock + '-games-section'); if (g) g.style.display = cat.items.some(i => i.group === lock && i.kind === 'rank' && cat.owned.has(i.id)) ? 'block' : 'none'; }
@@ -345,6 +350,8 @@
     const v = S.view[id]; const re = () => renderShop(id, lock, current && current.sectionId === id ? current.opts : null);
     sec.querySelectorAll('[data-group]').forEach(b => b.onclick = () => { v.group = b.dataset.group; v.sub = ''; re(); });
     sec.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { v.sub = b.dataset.sub; re(); });
+    sec.querySelectorAll('[data-series]').forEach(b => b.onclick = () => { v.series = b.dataset.series; re(); });
+    sec.querySelectorAll('[data-gotoparejas]').forEach(b => b.onclick = () => { try { showPage('pareja'); setTimeout(() => { try { switchFloresTab('rangos'); } catch (e) {} }, 250); } catch (e) {} });
     const q = sec.querySelector('[data-q]'); let t; if (q) q.oninput = () => { clearTimeout(t); t = setTimeout(() => { v.q = q.value; re().then(() => { const n = sec.querySelector('[data-q]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 220); };
     const so = sec.querySelector('[data-sort]'); if (so) so.onchange = () => { v.sort = so.value; re(); };
     const af = sec.querySelector('[data-afford]'); if (af) af.onchange = () => { v.afford = af.checked; re(); };

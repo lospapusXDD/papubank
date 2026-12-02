@@ -324,7 +324,7 @@ function switchFloresTab(tab) {
         b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     document.querySelectorAll('.flores-tab-panel').forEach(p => { p.hidden = p.dataset.panel !== tab; });
-    if (tab === 'rangos' && window.Tienda) Tienda.renderShop('flores-nobleza-shop', 'nobleza', { mini: true });
+    if (tab === 'rangos' && window.Tienda) Tienda.renderShop('flores-nobleza-shop', 'parejas', { mini: true });
     if (tab === 'chat') { const c = document.getElementById('flores-chat-messages'); if (c) c.scrollTop = c.scrollHeight; }
 }
 
