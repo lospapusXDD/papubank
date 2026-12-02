@@ -233,3 +233,10 @@
 .flores-tab-panel { min-width: 0; }
 #flores-nobleza-shop { contain: inline-size; width: 100%; }
 #flores-nobleza-shop .tn-page { max-width: 100%; }
+
+/* Rangos de pareja: un solo lugar (la pestaña en Parejas); la tienda solo enlaza */
+.tn-couple-cta { width: 100%; text-align: left; cursor: pointer; font: inherit; color: inherit; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tn-couple-cta span { margin-left: auto; font-weight: 700; color: #ffc4e1; }
+.tn-series { margin-top: 0; }
+.tn-series-n { margin: 0 0 8px; font-size: 10.5px; color: var(--text-muted); letter-spacing: .02em; }
+@media (max-width: 640px) { .tn-couple-cta span { flex-basis: 100%; margin-left: 0; } #flores-nobleza-shop .tn-grid { grid-template-columns: 1fr; } }
