@@ -59,8 +59,8 @@ router.post('/swap', requireAuth, limit, async (req, res) => {
     // Validación y conversión exactas en NUMERIC
     const q = await client.query(
       `SELECT ($1::numeric) AS amt,
-              CASE WHEN $2='PPC' THEN floor($1::numeric / 100) / 100 ELSE $1::numeric END AS pusd,
-              CASE WHEN $2='PPC' THEN floor($1::numeric / 100) * 100 ELSE round($1::numeric * 100) * 100 END AS ppc`,
+              (CASE WHEN $2='PPC' THEN floor($1::numeric / 100) / 100 ELSE $1::numeric END)::numeric(20,2) AS pusd,
+              (CASE WHEN $2='PPC' THEN floor($1::numeric / 100) * 100 ELSE round($1::numeric * 100) * 100 END)::numeric(20,0) AS ppc`,
       [raw, from]);
     const { pusd, ppc } = q.rows[0];
     const chk = await client.query(
