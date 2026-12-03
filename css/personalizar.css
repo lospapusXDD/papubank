@@ -89,3 +89,5 @@ html[data-pb-card="carbon"] .bank-card::before, [data-pb-card="carbon"].ps-cc::a
 @media (max-width: 900px) { .ps-body { grid-template-columns: 1fr; } .ps-live { position: static; order: -1; } }
 @media (max-width: 560px) { .ps-head { flex-direction: column; align-items: flex-start; padding: 18px; } .ps-tabs button span { display: none; } .ps-tabs button { padding: 12px; } .ps-row > span { width: 100%; } .ps-themes { grid-template-columns: repeat(2, 1fr); } .ps-fx { grid-template-columns: repeat(2, 1fr); } .ps-cards { grid-template-columns: repeat(2, 1fr); } .ps-card { padding: 16px; } }
 @media (prefers-reduced-motion: reduce) { .ps-head::before, .ps-theme, [data-pb-card="aurora"], [data-pb-card="holo"], html[data-pb-card] .bank-card { animation: none !important; } }
+html[data-pb-card="holo"] .bank-card, html[data-pb-card="holo"] .bank-card * { color: #1b1030 !important; text-shadow: none !important; }
+html[data-pb-card="gold"] .bank-card, html[data-pb-card="gold"] .bank-card * { color: #2a1a00 !important; text-shadow: none !important; }
