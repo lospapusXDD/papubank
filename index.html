@@ -45,6 +45,7 @@
 <link rel="stylesheet" href="css/tienda.css?v=8">
 <link rel="stylesheet" href="css/rank-photos.css?v=2">
 <link rel="stylesheet" href="css/ranking.css?v=1">
+<link rel="stylesheet" href="css/casino.css?v=1">
 
 <!-- Manifest (PWA) -->
 <link rel="manifest" href="manifest.json">
@@ -272,6 +273,9 @@ function installPapusBankPWA() {
       </a>
       <a href="#" class="sidebar-link" id="nav-premiumshop" onclick="showPage('premiumshop'); return false;">
         <i class="fa-solid fa-crown"></i><span>Tienda Premium</span>
+      </a>
+      <a href="#" class="sidebar-link" id="nav-casino" onclick="showPage('casino'); return false;">
+        <i class="fa-solid fa-dice"></i><span>Tragaperras</span>
       </a>
       <a href="#" class="sidebar-link" id="nav-birthdays" onclick="showPage('birthdays'); return false;">
         <i class="fa-solid fa-cake-candles"></i><span>Cumpleaños</span>
@@ -1482,6 +1486,11 @@ function installPapusBankPWA() {
       </div>
     </section>
 
+    <!-- ════════ PAGE: CASINO (Papu Slots) ════════ -->
+    <section class="page" id="page-casino">
+      <div class="page-inner"></div>
+    </section>
+
     <!-- ════════ PAGE: JJK ════════ -->
     <section class="page" id="page-jjk">
       <div class="page-inner">
@@ -2398,6 +2407,7 @@ window.resolveAvatar = function(av) {
 <script src="js/core/rank-photos.js?v=2"></script>
 <script src="js/core/tienda.js?v=9"></script>
 <script src="js/core/ranking.js?v=3"></script>
+<script src="js/social/casino.js?v=1"></script>
 
 <!-- ════════════════════════════════════════════════════════════
      INLINE HELPERS (small things that need DOM)
