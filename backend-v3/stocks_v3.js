@@ -110,7 +110,7 @@ function quote(sym, t = Date.now()) {
 function candles(sym, range, t = Date.now()) {
   const [span, n] = RANGES[range] || RANGES['1d'];
   const step = span / n, out = [], SUB = 8;
-  const t0 = Math.floor((t - span) / step) * step;
+  const t0 = Math.floor(t / step) * step - (n - 1) * step; // la última vela es la actual (parcial)
   for (let b = 0; b < n; b++) {
     const a = t0 + b * step + step; const st = a - step; let o, h = -Infinity, l = Infinity, c;
     for (let k = 0; k <= SUB; k++) {
