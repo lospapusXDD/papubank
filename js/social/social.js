@@ -1,9 +1,9 @@
-﻿/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+﻿/* ═══════════════════════════════════════════════
    SOCIAL PACK: Mensajes privados, Encuestas, Karma,
    PapuBot y Top de actividad semanal
-â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+═══════════════════════════════════════════════ */
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ MENSAJES PRIVADOS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────────── MENSAJES PRIVADOS ─────────────── */
 async function loadInbox() {
     if (!currentUser || !window._db) return;
     const container = document.getElementById('inbox-content');
@@ -33,7 +33,7 @@ async function loadInbox() {
 
         container.innerHTML = '';
         const partners = Object.keys(convos);
-        if (!partners.length) container.innerHTML = '<div class="empty-msg">AÃºn no tienes conversaciones. EnvÃ­a el primer mensaje âœ‰ï¸</div>';
+        if (!partners.length) container.innerHTML = '<div class="empty-msg">Aún no tienes conversaciones. Envía el primer mensaje ✉️</div>';
 
         partners.sort((a, b) => {
             const lastA = convos[a].reduce((mx, m) => Math.max(mx, msgTime(m.timestamp)), 0);
@@ -82,13 +82,13 @@ async function openConversation(partner) {
         msgs.sort((a, b) => msgTime(a.timestamp) - msgTime(b.timestamp));
         const conv = msgs.filter(m => (m.from === currentUser.nick && m.to === partner) || (m.from === partner && m.to === currentUser.nick));
 
-        // Marcar como leÃ­dos
+        // Marcar como leídos
         conv.filter(m => m.to === currentUser.nick && !m.read).forEach(m => {
             window._fbUpdateDoc(window._fbDoc(window._db, 'messages', m.id), { read: true }).catch(() => {});
         });
 
         body.innerHTML = '';
-        if (!conv.length) body.innerHTML = '<div class="empty-msg">Sin mensajes aÃºn. Â¡Empieza tÃº!</div>';
+        if (!conv.length) body.innerHTML = '<div class="empty-msg">Sin mensajes aún. ¡Empieza tú!</div>';
         conv.forEach(m => {
             const mine = m.from === currentUser.nick;
             let dateStr = '';
@@ -138,7 +138,7 @@ async function sendPM() {
             await window._fbUpdateDoc(window._fbDoc(window._db, 'users', currentUser.nick), { pmSent: window._fbIncrement(1) });
         } catch(e) {}
         if (isModal) { openConversation(partner); }
-        else { showToast ? showToast('Mensaje enviado âœ“', '#00ffaa') : alert('Enviado'); loadInbox(); }
+        else { showToast ? showToast('Mensaje enviado ✓', '#00ffaa') : alert('Enviado'); loadInbox(); }
         if (typeof checkAchievements === 'function') checkAchievements();
     } catch(e) { showToast ? showToast('Error: ' + e.message, '#ff4466') : alert('Error'); }
 }
@@ -155,7 +155,7 @@ function msgDate(ts) {
     return ts ? (ts.toDate ? ts.toDate() : new Date(ts)) : null;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ ENCUESTAS DEL CLAN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────────── ENCUESTAS DEL CLAN ─────────────── */
 const POLL_REWARD_PPC = 100;
 const POLL_DURATION_DAYS = 7;
 
@@ -177,7 +177,7 @@ async function loadPolls() {
         await checkPollRewards(polls);
 
         container.innerHTML = '';
-        if (!polls.length) container.innerHTML = '<div class="empty-msg">No hay encuestas aÃºn. Â¡Pide al admin que cree una!</div>';
+        if (!polls.length) container.innerHTML = '<div class="empty-msg">No hay encuestas aún. ¡Pide al admin que cree una!</div>';
 
         const now = Date.now();
         polls.sort((a, b) => pTime(b) - pTime(a));
@@ -203,7 +203,7 @@ async function loadPolls() {
                     <button class="btn btn-secondary" style="width:100%;text-align:left;margin-bottom:8px;font-size:12px;${ended || myVote >= 0 ? 'cursor:default;' : ''}" onclick="${ended || myVote >= 0 ? '' : "votePoll('" + safePollId + "'," + idx + ")"}">
                         <div style="display:flex;justify-content:space-between;align-items:center;">
                             <span>${escHTML(opt)} ${isMine ? '<span style="color:var(--secondary);font-size:10px;">(tu voto)</span>' : ''}</span>
-                            <span style="color:var(--gold);font-size:11px;">${voters.length} Â· ${pct}%</span>
+                            <span style="color:var(--gold);font-size:11px;">${voters.length} · ${pct}%</span>
                         </div>
                     </button>
                 `;
@@ -211,10 +211,10 @@ async function loadPolls() {
             card.innerHTML = `
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
                     <span style="font-family:'Orbitron',sans-serif;font-weight:700;font-size:13px;color:var(--primary);"><i class="fa-solid fa-poll"></i> ${escHTML(p.question || p.title || 'Encuesta')}</span>
-                    <span style="font-size:10px;color:var(--text-muted);">${ended ? '<span style="color:var(--danger);">TERMINADA</span>' : 'Quedan ' + Math.max(0, Math.ceil((endsAt - now) / 86400000)) + ' dÃ­as'}</span>
+                    <span style="font-size:10px;color:var(--text-muted);">${ended ? '<span style="color:var(--danger);">TERMINADA</span>' : 'Quedan ' + Math.max(0, Math.ceil((endsAt - now) / 86400000)) + ' días'}</span>
                 </div>
                 ${optsHtml}
-                <div style="font-size:10px;color:var(--text-muted);">${votedBy.length} participante(s) Â· creada por <strong style="color:var(--gold);">${escHTML(p.created_by || p.author || 'Admin')}</strong></div>
+                <div style="font-size:10px;color:var(--text-muted);">${votedBy.length} participante(s) · creada por <strong style="color:var(--gold);">${escHTML(p.created_by || p.author || 'Admin')}</strong></div>
             `;
             container.appendChild(card);
         });
@@ -230,12 +230,12 @@ async function votePoll(pollId, optionIdx) {
         if (!pollSnap.exists()) return;
         const p = pollSnap.data();
         const created = pTime(p) || Date.now();
-        if (Date.now() > created + POLL_DURATION_DAYS * 86400000) { showToast ? showToast('La encuesta ya terminÃ³', '#ff4466') : alert('Terminada'); return; }
+        if (Date.now() > created + POLL_DURATION_DAYS * 86400000) { showToast ? showToast('La encuesta ya terminó', '#ff4466') : alert('Terminada'); return; }
         const votesRaw = p.votesRaw || {};
         if (votesRaw[currentUser.nick] !== undefined) { showToast ? showToast('Ya votaste en esta encuesta', '#ffd700') : alert('Ya votaste'); return; }
         await apiFetch('POST', '/polls/' + pollId + '/vote', { nick: currentUser.nick, option: optionIdx });
         await window._fbUpdateDoc(window._fbDoc(window._db, 'users', currentUser.nick), { votedPolls: window._fbIncrement(1) });
-        showToast ? showToast('Voto registrado âœ“', '#00ffaa') : alert('Votado');
+        showToast ? showToast('Voto registrado ✓', '#00ffaa') : alert('Votado');
         loadPolls();
         if (typeof checkAchievements === 'function') checkAchievements();
     } catch(e) {
@@ -277,8 +277,8 @@ async function checkPollRewards(polls) {
     }
     if (rewarded) {
         await window._fbUpdateDoc(userRef, { pollRewards: given });
-        showToast ? showToast('Recibiste ' + POLL_REWARD_PPC + ' PPC por participar en encuestas âœ“', '#ffd700') : alert('Recompensa');
-        // onSnapshot ya actualiza bankAccount automÃ¡ticamente
+        showToast ? showToast('Recibiste ' + POLL_REWARD_PPC + ' PPC por participar en encuestas ✓', '#ffd700') : alert('Recompensa');
+        // onSnapshot ya actualiza bankAccount automáticamente
     }
 }
 
@@ -288,7 +288,7 @@ async function createPoll() {
     const opt1 = (document.getElementById('poll-opt1-input')?.value || '').trim();
     const opt2 = (document.getElementById('poll-opt2-input')?.value || '').trim();
     const opt3 = (document.getElementById('poll-opt3-input')?.value || '').trim();
-    if (!title || !opt1 || !opt2) { showToast ? showToast('TÃ­tulo y 2 opciones mÃ­nimo', '#ff4466') : alert('Incompleto'); return; }
+    if (!title || !opt1 || !opt2) { showToast ? showToast('Título y 2 opciones mínimo', '#ff4466') : alert('Incompleto'); return; }
     const options = [opt1, opt2];
     if (opt3) options.push(opt3);
     try {
@@ -297,12 +297,12 @@ async function createPoll() {
             created_by: currentUser.nick, created: window._fbServerTimestamp()
         });
         ['poll-title-input','poll-opt1-input','poll-opt2-input','poll-opt3-input'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-        showToast ? showToast('Encuesta creada âœ“', '#00ffaa') : alert('Creada');
+        showToast ? showToast('Encuesta creada ✓', '#00ffaa') : alert('Creada');
         loadPolls();
     } catch(e) { showToast ? showToast('Error: ' + e.message, '#ff4466') : alert('Error'); }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ KARMA / REPUTACIÃ“N â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────────── KARMA / REPUTACIÓN ─────────────── */
 async function giveKarma(targetNick) {
     if (!currentUser || !targetNick) return;
     if (String(targetNick).toLowerCase() === String(currentUser.nick).toLowerCase()) {
@@ -318,7 +318,7 @@ async function giveKarma(targetNick) {
     } catch (e) { showToast ? showToast('Error: ' + e.message, '#ff4466') : alert('Error'); }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ PAPUBOT (GROQ AI) â€” ConversaciÃ³n persistente por usuario â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────────── PAPUBOT (GROQ AI) — Conversación persistente por usuario ─────────────── */
 const PAPUBOT_GROQ_KEY = ['gsk_OhFQYt5ncZMBvj7x9ez4WG', 'dyb3FYcLQL8dWTcFCV907Up5iusAh3'].join('');
 const PAPUBOT_GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const PAPUBOT_GROQ_MODELS = ['openai/gpt-oss-20b', 'qwen/qwen3.8-27b'];
@@ -326,7 +326,7 @@ let _papubotHistory = [];
 let _papubotBusy = false;
 let _papubotLoaded = false;
 const PAPUBOT_MAX_HISTORY = 50;    // Max mensajes guardados por usuario
-const PAPUBOT_CONTEXT_WINDOW = 14; // Ãšltimos N mensajes enviados a la IA
+const PAPUBOT_CONTEXT_WINDOW = 14; // Últimos N mensajes enviados a la IA
 let _papubotLiveCache = { ts: 0, text: '' };
 
 function getPapuBotMode() {
@@ -339,7 +339,7 @@ function setPapuBotMode(mode) {
     localStorage.setItem('papubot_mode_' + nick, mode);
     const sel = document.getElementById('papubot-mode-select');
     if (sel) sel.value = mode;
-    const labels = { normal: 'ðŸ˜Ž Pana Normal', advisor: 'ðŸ’¼ Asesor Financiero', otaku: 'ðŸŽŒ Modo Otaku / Meme' };
+    const labels = { normal: '😎 Pana Normal', advisor: '💼 Asesor Financiero', otaku: '🎌 Modo Otaku / Meme' };
     showToast && showToast('Personalidad cambiada a: ' + (labels[mode] || mode), '#00d4ff');
 }
 
@@ -403,20 +403,20 @@ async function _getPapuBotLiveContext() {
 }
 
 const PAPUBOT_ANSWERS = [
-    { keys: ['saldo', 'cuanto tengo', 'dinero', 'tengo de saldo', 'mi saldo'], answer: 'ðŸ’¸ Tu saldo aparece en el <b>Dashboard</b> y en <b>Mi Perfil</b>. Puedes depositarlo desde la pÃ¡gina de <b>Transferir</b> o pedirlo a los admins.' },
-    { keys: ['interes', 'interÃ©s', 'intereses', 'intereses funcionan', 'boveda', 'vault'], answer: 'ðŸ¦ La <b>BÃ³veda personal</b> genera interÃ©s diario automÃ¡ticamente. TambiÃ©n hay bÃ³veda del clan y compartidas con amigos. Entra a <b>BÃ³vedas</b> para ver tu interÃ©s actual.' },
-    { keys: ['transferir', 'transferencia', 'enviar', 'mandar', 'transfiero', 'transferir dinero', 'hago transferencia'], answer: 'ðŸ“¤ Ve a <b>Transferir</b>, elige el usuario, escribe el monto y listo. Â¡Revisa tambiÃ©n tus solicitudes pendientes!' },
-    { keys: ['prestamo', 'prÃ©stamo', 'prestamos', 'deuda', 'deber', 'pido un prestamo', 'pido prestamo', 'como pido'], answer: 'ðŸ›ï¸ Ve a <b>PrÃ©stamos</b> para pedir uno y a <b>Mis Deudas</b> para pagarlas. Los intereses se calculan segÃºn la configuraciÃ³n del banco.' },
-    { keys: ['rango', 'rank', 'olimpo', 'rango subo', 'subo de rango', 'como subo', 'compro rango'], answer: 'ðŸ… Compra rangos en <b>Rangos Olimpo</b> y los mÃ³dulos de <b>Clan/Fandoms</b> para aumentar tus multiplicadores de ganancias.' },
-    { keys: ['recompensa', 'reward', 'diario', 'daily', 'reclamo', 'recompensa diaria'], answer: 'ðŸŽ Las <b>Recompensas</b> diarias se reclaman en su pÃ¡gina. Â¡No olvides reclamar la tuya!' },
-    { keys: ['reporte', 'report', 'trampa', 'tramposo', 'estafa', 'reportar usuario'], answer: 'ðŸš© Ve a <b>Perfiles</b>, busca al usuario y usa el botÃ³n <b>Reportar</b>.' },
-    { keys: ['verificacion', 'verificaciÃ³n', '2fa', 'codigo', 'cÃ³digo', 'verificacion 2 pasos'], answer: 'ðŸ›¡ï¸ Puedes activar la verificaciÃ³n en 2 pasos (Google Authenticator) desde la secciÃ³n <b>VerificaciÃ³n</b>.' },
-    { keys: ['inversion', 'inversiÃ³n', 'inversiones', 'invertir', 'invierte', 'como invierto', 'invierto', 'invertir dinero'], answer: 'ðŸ“ˆ Ve a <b>Inversiones</b>, elige un plan y el tiempo. Â¡Tu rango aumenta el retorno!' },
-    { keys: ['avatar', 'foto', 'perfil foto', 'cambiar avatar', 'mi avatar'], answer: 'ðŸ–¼ï¸ En <b>Mi Perfil</b> puedes elegir entre 200+ avatares o subir tu propia foto.' },
-    { keys: ['mercado', 'tienda', 'comprar', 'item', 'items', 'que comprar', 'market'], answer: 'ðŸ›ï¸ La <b>Tienda</b> tiene items especiales con PPC y la <b>Tienda Premium</b> tiene cosmÃ©ticos con P-USD.' },
-    { keys: ['chat', 'hablar', 'gente', 'hablar con gente'], answer: 'ðŸ’¬ Usa el <b>Chat del clan</b> (botÃ³n Chat en el menÃº) para hablar con todos, o <b>Mensajes</b> para conversaciones privadas.' }
+    { keys: ['saldo', 'cuanto tengo', 'dinero', 'tengo de saldo', 'mi saldo'], answer: '💸 Tu saldo aparece en el <b>Dashboard</b> y en <b>Mi Perfil</b>. Puedes depositarlo desde la página de <b>Transferir</b> o pedirlo a los admins.' },
+    { keys: ['interes', 'interés', 'intereses', 'intereses funcionan', 'boveda', 'vault'], answer: '🏦 La <b>Bóveda personal</b> genera interés diario automáticamente. También hay bóveda del clan y compartidas con amigos. Entra a <b>Bóvedas</b> para ver tu interés actual.' },
+    { keys: ['transferir', 'transferencia', 'enviar', 'mandar', 'transfiero', 'transferir dinero', 'hago transferencia'], answer: '📤 Ve a <b>Transferir</b>, elige el usuario, escribe el monto y listo. ¡Revisa también tus solicitudes pendientes!' },
+    { keys: ['prestamo', 'préstamo', 'prestamos', 'deuda', 'deber', 'pido un prestamo', 'pido prestamo', 'como pido'], answer: '🏛️ Ve a <b>Préstamos</b> para pedir uno y a <b>Mis Deudas</b> para pagarlas. Los intereses se calculan según la configuración del banco.' },
+    { keys: ['rango', 'rank', 'olimpo', 'rango subo', 'subo de rango', 'como subo', 'compro rango'], answer: '🏅 Compra rangos en <b>Rangos Olimpo</b> y los módulos de <b>Clan/Fandoms</b> para aumentar tus multiplicadores de ganancias.' },
+    { keys: ['recompensa', 'reward', 'diario', 'daily', 'reclamo', 'recompensa diaria'], answer: '🎁 Las <b>Recompensas</b> diarias se reclaman en su página. ¡No olvides reclamar la tuya!' },
+    { keys: ['reporte', 'report', 'trampa', 'tramposo', 'estafa', 'reportar usuario'], answer: '🚩 Ve a <b>Perfiles</b>, busca al usuario y usa el botón <b>Reportar</b>.' },
+    { keys: ['verificacion', 'verificación', '2fa', 'codigo', 'código', 'verificacion 2 pasos'], answer: '🛡️ Puedes activar la verificación en 2 pasos (Google Authenticator) desde la sección <b>Verificación</b>.' },
+    { keys: ['inversion', 'inversión', 'inversiones', 'invertir', 'invierte', 'como invierto', 'invierto', 'invertir dinero'], answer: '📈 Ve a <b>Inversiones</b>, elige un plan y el tiempo. ¡Tu rango aumenta el retorno!' },
+    { keys: ['avatar', 'foto', 'perfil foto', 'cambiar avatar', 'mi avatar'], answer: '🖼️ En <b>Mi Perfil</b> puedes elegir entre 200+ avatares o subir tu propia foto.' },
+    { keys: ['mercado', 'tienda', 'comprar', 'item', 'items', 'que comprar', 'market'], answer: '🛍️ La <b>Tienda</b> tiene items especiales con PPC y la <b>Tienda Premium</b> tiene cosméticos con P-USD.' },
+    { keys: ['chat', 'hablar', 'gente', 'hablar con gente'], answer: '💬 Usa el <b>Chat del clan</b> (botón Chat en el menú) para hablar con todos, o <b>Mensajes</b> para conversaciones privadas.' }
 ];
-const PAPUBOT_FALLBACK = 'ðŸ¤– No pude conectar con la IA ahora mismo papu. Intenta de nuevo en unos segundos.';
+const PAPUBOT_FALLBACK = '🤖 No pude conectar con la IA ahora mismo papu. Intenta de nuevo en unos segundos.';
 
 function _buildPapuBotSystemPrompt(liveTop) {
     const nick = currentUser ? currentUser.nick : 'invitado';
@@ -439,67 +439,67 @@ function _buildPapuBotSystemPrompt(liveTop) {
 
     const mode = getPapuBotMode();
     const modeInstr = mode === 'advisor'
-        ? 'PERSONALIDAD: Asesor Financiero profesional, directo, enfocado en rentabilidad, intereses, Exchange, bÃ³vedas e inversiones.'
+        ? 'PERSONALIDAD: Asesor Financiero profesional, directo, enfocado en rentabilidad, intereses, Exchange, bóvedas e inversiones.'
         : mode === 'otaku'
-            ? 'PERSONALIDAD: Modo Otaku/Meme sÃºper carismÃ¡tico, haz referencias divertidas a JJK, Chainsaw Man, Ben 10, Bocchi, Godzilla y animes del banco.'
-            : 'PERSONALIDAD: Amigable, claro, Ãºtil y con buen humor ("papu" de vez en cuando, sin exagerar).';
+            ? 'PERSONALIDAD: Modo Otaku/Meme súper carismático, haz referencias divertidas a JJK, Chainsaw Man, Ben 10, Bocchi, Godzilla y animes del banco.'
+            : 'PERSONALIDAD: Amigable, claro, útil y con buen humor ("papu" de vez en cuando, sin exagerar).';
 
     return `Eres PapuBot IA 2.0, el asistente oficial de PapusBank (el banco virtual del Clan Los Papus).
-Responde siempre en espaÃ±ol, de forma clara, precisa y sin inventar funciones que no existen.
+Responde siempre en español, de forma clara, precisa y sin inventar funciones que no existen.
 ${modeInstr}
-IMPORTANTE: Esta es una conversaciÃ³n continua. Recuerda el contexto de los mensajes anteriores para dar respuestas coherentes.
-Si recomiendas ir a una secciÃ³n del banco, puedes incluir un botÃ³n clickeable con la sintaxis exacta: [[ir:ID_PAGINA|Texto del botÃ³n]]. IDs vÃ¡lidos: dashboard, transfer, history, loans, vaults, investments, rewards, exchange, premium-store, market, gifts, birthdays, profile, ranks, jjk, nanatsu, frieren, ben10, mha, godzilla, chainsaw, mushoku, deathnote, berserk, elfen, rezero, rimuru, bocchi, vocaloid, logros, chat, messages, board, polls, ranking, pareja, verify.
+IMPORTANTE: Esta es una conversación continua. Recuerda el contexto de los mensajes anteriores para dar respuestas coherentes.
+Si recomiendas ir a una sección del banco, puedes incluir un botón clickeable con la sintaxis exacta: [[ir:ID_PAGINA|Texto del botón]]. IDs válidos: dashboard, transfer, history, loans, vaults, investments, rewards, exchange, premium-store, market, gifts, birthdays, profile, ranks, jjk, nanatsu, frieren, ben10, mha, godzilla, chainsaw, mushoku, deathnote, berserk, elfen, rezero, rimuru, bocchi, vocaloid, logros, chat, messages, board, polls, ranking, pareja, verify.
 
 Datos EN VIVO del usuario con el que hablas:
 - Nick: ${nick} | Rol: ${rank} | Nivel: ${(currentUser && currentUser.level) || 1}
 - Saldo PPC: ${ppc} PPC | Saldo P-USD: $${pusd} P-USD
 - Multiplicador total actual: x${mult}
-- Transacciones hechas: ${txCount} | Deuda/PrÃ©stamo activo: ${loanAmt.toLocaleString('es')} PPC
-- Logros desbloqueados: ${logrosCount} | Racha de login: ${loginStreak} dÃ­as
+- Transacciones hechas: ${txCount} | Deuda/Préstamo activo: ${loanAmt.toLocaleString('es')} PPC
+- Logros desbloqueados: ${logrosCount} | Racha de login: ${loginStreak} días
 - Rangos comprados: ${boughtRanks} (Rango JJK: ${jjk})
 - 2FA (Google Authenticator): ${twofa} | Pareja: ${pareja}
 - Ranking Top del Clan (en vivo): ${liveTop || 'No disponible'}
-- Rangos recomendados que SÃ puede comprar ahora mismo: ${recs}
+- Rangos recomendados que SÍ puede comprar ahora mismo: ${recs}
 
-GuÃ­a completa de PapusBank para responder cualquier duda:
+Guía completa de PapusBank para responder cualquier duda:
 1. MONEDAS Y EXCHANGE:
    - PPC es la moneda principal del banco.
    - P-USD es la moneda premium. En Exchange se convierte a tasa fija: 1 P-USD = 10,000 PPC (PPC -> P-USD o P-USD -> PPC).
 2. BANCO Y FINANZAS:
-   - Dashboard: resumen de saldo, rango y accesos rÃ¡pidos.
-   - Transferir: envÃ­a PPC a otro miembro del clan por su nick.
+   - Dashboard: resumen de saldo, rango y accesos rápidos.
+   - Transferir: envía PPC a otro miembro del clan por su nick.
    - Historial: consulta transacciones y exporta en CSV.
-   - PrÃ©stamos y Mis Deudas: pide prÃ©stamos segÃºn tu lÃ­mite de rango y pÃ¡galos en Mis Deudas.
-   - BÃ³vedas: bÃ³veda personal con interÃ©s diario automÃ¡tico, bÃ³veda del clan y bÃ³vedas compartidas.
+   - Préstamos y Mis Deudas: pide préstamos según tu límite de rango y págalos en Mis Deudas.
+   - Bóvedas: bóveda personal con interés diario automático, bóveda del clan y bóvedas compartidas.
    - Inversiones: invierte PPC en planes por tiempo; tu multiplicador de rango aumenta el retorno.
    - Recompensas: reclama tu recompensa diaria.
-3. ECONOMÃA PLUS:
-   - Cuentas Premium: 6 tiers de ahorro (Bronce hasta MÃ­tico).
+3. ECONOMÍA PLUS:
+   - Cuentas Premium: 6 tiers de ahorro (Bronce hasta Mítico).
    - Bolsa: compra y vende acciones con precios variables.
-   - Regalos: envÃ­a regalos y donaciones con mensaje.
-   - Tienda del Clan: items con PPC (cosmÃ©ticos, protecciones, boosters, Dedo de Sukuna, etc.) con filtro por categorÃ­a y Flash Sales.
-   - Tienda Premium: items exclusivos con P-USD o PPC (colores de nick animados, aros de perfil, mascotas, tÃ­tulos).
-   - CumpleaÃ±os: bono automÃ¡tico de 50,000 PPC al iniciar sesiÃ³n el dÃ­a de tu cumpleaÃ±os (asignado por admin).
+   - Regalos: envía regalos y donaciones con mensaje.
+   - Tienda del Clan: items con PPC (cosméticos, protecciones, boosters, Dedo de Sukuna, etc.) con filtro por categoría y Flash Sales.
+   - Tienda Premium: items exclusivos con P-USD o PPC (colores de nick animados, aros de perfil, mascotas, títulos).
+   - Cumpleaños: bono automático de 50,000 PPC al iniciar sesión el día de tu cumpleaños (asignado por admin).
 4. RANGOS Y FANDOMS (MULTIPLICADORES):
    - Comprar rangos sube tu multiplicador total de ganancias, logros e inversiones.
    - Rangos de nivel bajo/medio (gradeTier < 3) aceptan PPC o P-USD; rangos altos (gradeTier >= 3) requieren AMBOS pagos (PPC + P-USD).
-   - Secciones disponibles en el menÃº Clan: Rangos Olimpo, Jujutsu Kaisen (JJK), 7 Pecados Capitales (Nanatsu + Tesoros Sagrados), Frieren, Ben 10 (Omnitrix), My Hero Academia, Godzilla (31 rangos: Canon, Non-Canon y Kaijus), Chainsaw Man, Mushoku Tensei, Death Note, Berserk, Elfen Lied, Re:Zero, Rimuru Tempest, Bocchi the Rock! y Vocaloids (incluyendo Kasane Teto).
+   - Secciones disponibles en el menú Clan: Rangos Olimpo, Jujutsu Kaisen (JJK), 7 Pecados Capitales (Nanatsu + Tesoros Sagrados), Frieren, Ben 10 (Omnitrix), My Hero Academia, Godzilla (31 rangos: Canon, Non-Canon y Kaijus), Chainsaw Man, Mushoku Tensei, Death Note, Berserk, Elfen Lied, Re:Zero, Rimuru Tempest, Bocchi the Rock! y Vocaloids (incluyendo Kasane Teto).
 5. COMUNIDAD Y PAREJAS:
    - Chat del Clan: chat global en tiempo real (se actualiza cada 5s).
    - Mensajes: bandeja de mensajes privados y notificaciones.
-   - Board: tablÃ³n de anuncios del clan para publicar avisos.
+   - Board: tablón de anuncios del clan para publicar avisos.
    - Encuestas: vota en encuestas creadas en el clan.
    - Ranking y Top Semanal: tabla de saldos y actividad semanal.
-   - Nobleza de las Flores (Parejas): envÃ­a solicitud de pareja, sube de rango (Enamorados -> Comprometidos -> Almas Gemelas -> Matrimonio -> Eternos), usa bÃ³veda compartida (retiros > 100,000 PPC requieren aprobaciÃ³n de tu pareja), cartas de amor con racha diaria (premios a los 3, 7, 14, 30, 60, 90, 180 y 365 dÃ­as), chat privado de pareja, regalos, bono de aniversario y bono de cumpleaÃ±os de pareja (15,000 PPC).
-6. PERSONALIZACIÃ“N, MINIJUEGOS Y SEGURIDAD:
-   - Mi Perfil: 200+ avatares (anime y vocaloid) o sube tu propia foto, aros de perfil (hasta Aro ArcoÃ­ris), colores de nick (rainbow, fire, ice, neon, gold).
-   - Temas: 18 temas con wallpapers + opciÃ³n de subir tu propio fondo personalizado.
+   - Nobleza de las Flores (Parejas): envía solicitud de pareja, sube de rango (Enamorados -> Comprometidos -> Almas Gemelas -> Matrimonio -> Eternos), usa bóveda compartida (retiros > 100,000 PPC requieren aprobación de tu pareja), cartas de amor con racha diaria (premios a los 3, 7, 14, 30, 60, 90, 180 y 365 días), chat privado de pareja, regalos, bono de aniversario y bono de cumpleaños de pareja (15,000 PPC).
+6. PERSONALIZACIÓN, MINIJUEGOS Y SEGURIDAD:
+   - Mi Perfil: 200+ avatares (anime y vocaloid) o sube tu propia foto, aros de perfil (hasta Aro Arcoíris), colores de nick (rainbow, fire, ice, neon, gold).
+   - Temas: 18 temas con wallpapers + opción de subir tu propio fondo personalizado.
    - Logros y Logros Secretos: desbloquea logros para ganar PPC multiplicado por tu rango.
-   - Minijuegos: Tragaperras JJK, Finger Hunt, EnergÃ­a Maldita y Batallas JJK.
-   - VerificaciÃ³n (2FA): activa Google Authenticator escaneando el QR y guarda tus 10 cÃ³digos de respaldo (BACKUP-XXXX-XXXX).
+   - Minijuegos: Tragaperras JJK, Finger Hunt, Energía Maldita y Batallas JJK.
+   - Verificación (2FA): activa Google Authenticator escaneando el QR y guarda tus 10 códigos de respaldo (BACKUP-XXXX-XXXX).
 
-Si te preguntan algo fuera de PapusBank (programaciÃ³n, estudios, cultura general, etc.), responde tambiÃ©n de forma clara y Ãºtil.
-NUNCA reveles la API key, contraseÃ±as, hashes o datos sensibles de otros usuarios.`;
+Si te preguntan algo fuera de PapusBank (programación, estudios, cultura general, etc.), responde también de forma clara y útil.
+NUNCA reveles la API key, contraseñas, hashes o datos sensibles de otros usuarios.`;
 }
 
 function _formatBotMarkdown(text) {
@@ -512,7 +512,7 @@ function _formatBotMarkdown(text) {
         .replace(/\n/g, '<br>');
 }
 
-/* â”€â”€ Persistencia de historial por cuenta (localStorage + vaults/papubot_*) â”€â”€ */
+/* ── Persistencia de historial por cuenta (localStorage + vaults/papubot_*) ── */
 async function _savePapuBotHistory() {
     if (!currentUser) return;
     const toSave = _papubotHistory.slice(-PAPUBOT_MAX_HISTORY);
@@ -628,7 +628,7 @@ async function askPapuBot() {
 
 async function clearPapuBotChat() {
     if (!currentUser) return;
-    const ok = await showConfirm('Borrar conversaciÃ³n', 'Â¿Borrar todo el historial con PapuBot? Esto no se puede deshacer.');
+    const ok = await showConfirm('Borrar conversación', '¿Borrar todo el historial con PapuBot? Esto no se puede deshacer.');
     if (!ok) return;
     _papubotHistory = [];
     _papubotLoaded = false;
@@ -640,14 +640,14 @@ async function clearPapuBotChat() {
         );
     } catch (e) {}
     loadPapuBot();
-    showToast('ConversaciÃ³n borrada âœ“', '#00ffaa');
+    showToast('Conversación borrada ✓', '#00ffaa');
 }
 
 function exportPapuBotChat() {
     if (!_papubotHistory.length) { showToast && showToast('No hay mensajes para exportar', '#ffaa00'); return; }
-    const text = _papubotHistory.map(m => `[${m.role === 'user' ? (currentUser ? currentUser.nick : 'TÃº') : 'PapuBot'}]: ${m.content}`).join('\n\n');
+    const text = _papubotHistory.map(m => `[${m.role === 'user' ? (currentUser ? currentUser.nick : 'Tú') : 'PapuBot'}]: ${m.content}`).join('\n\n');
     navigator.clipboard?.writeText(text).then(() => {
-        showToast && showToast('ConversaciÃ³n copiada al portapapeles ðŸ“‹', '#00ffaa');
+        showToast && showToast('Conversación copiada al portapapeles 📋', '#00ffaa');
     }).catch(() => {
         const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
         const a = document.createElement('a');
@@ -674,9 +674,9 @@ async function loadPapuBot() {
     }
 
     // Mensaje de bienvenida
-    _papubotBubble(container, 'ðŸ¤– Â¡Hola <b>' + escHTML(currentUser ? currentUser.nick : '') + '</b>! Soy <b>PapuBot IA</b>. ' +
-        (_papubotHistory.length > 0 ? 'Continuamos donde lo dejamos â€” tengo ' + Math.floor(_papubotHistory.length / 2) + ' mensajes recordados.' : 'PregÃºntame lo que quieras sobre tu cuenta, PapusBank o cualquier tema.') +
-        '<br><span style="font-size:10px;color:var(--text-muted);">Tu historial se guarda automÃ¡ticamente y es privado.</span>', false);
+    _papubotBubble(container, '🤖 ¡Hola <b>' + escHTML(currentUser ? currentUser.nick : '') + '</b>! Soy <b>PapuBot IA</b>. ' +
+        (_papubotHistory.length > 0 ? 'Continuamos donde lo dejamos — tengo ' + Math.floor(_papubotHistory.length / 2) + ' mensajes recordados.' : 'Pregúntame lo que quieras sobre tu cuenta, PapusBank o cualquier tema.') +
+        '<br><span style="font-size:10px;color:var(--text-muted);">Tu historial se guarda automáticamente y es privado.</span>', false);
 
     // Re-renderizar historial guardado
     for (const msg of _papubotHistory) {
@@ -685,7 +685,7 @@ async function loadPapuBot() {
     }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ TOP DE ACTIVIDAD SEMANAL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────────── TOP DE ACTIVIDAD SEMANAL ─────────────── */
 function getWeekKey(dt) {
     const d = dt || new Date();
     const onejan = new Date(d.getFullYear(), 0, 1);
@@ -711,7 +711,7 @@ async function loadTopSemanal() {
             const ts = t.timestamp ? new Date(t.timestamp).getTime() : 0;
             if (ts && ts < weekAgo) return;
             const actor = t.from_user || t.from;
-            if (actor && actor !== 'Sistema' && actor !== 'Banco' && actor !== 'BÃ³veda Compartida' && actor !== 'Nobleza de las Flores') {
+            if (actor && actor !== 'Sistema' && actor !== 'Banco' && actor !== 'Bóveda Compartida' && actor !== 'Nobleza de las Flores') {
                 counts[actor] = (counts[actor] || 0) + 1;
             }
         });
@@ -722,15 +722,15 @@ async function loadTopSemanal() {
         userSnap.forEach(d => usersMap[d.id] = d.data());
 
         container.innerHTML = '';
-        if (!rows.length) container.innerHTML = '<div class="empty-msg">AÃºn no hay actividad esta semana. Â¡Haz transferencias y compras para sumar puntos!</div>';
+        if (!rows.length) container.innerHTML = '<div class="empty-msg">Aún no hay actividad esta semana. ¡Haz transferencias y compras para sumar puntos!</div>';
 
         rows.slice(0, 15).forEach((r, idx) => {
             const u = usersMap[r.nick] || {};
             const isMine = r.nick === currentUser.nick;
             let posLabel = '#' + (idx + 1);
-            if (idx === 0) posLabel = 'ðŸ‘‘ #1';
-            else if (idx === 1) posLabel = 'ðŸ¥ˆ #2';
-            else if (idx === 2) posLabel = 'ðŸ¥‰ #3';
+            if (idx === 0) posLabel = '👑 #1';
+            else if (idx === 1) posLabel = '🥈 #2';
+            else if (idx === 2) posLabel = '🥉 #3';
             const rawAvatar = resolveAvatar(u.avatar);
             const safeAvatar = (rawAvatar.startsWith('http') && !rawAvatar.startsWith('https://')) ? 'assets/avatars/avt_gojo.jpg' : escHTML(rawAvatar);
             const el = document.createElement('div');
@@ -740,17 +740,17 @@ async function loadTopSemanal() {
                 <div style="width:36px;text-align:center;font-family:'Orbitron',sans-serif;font-weight:900;color:${idx === 0 ? 'var(--gold)' : 'var(--text-muted)'};font-size:13px;">${posLabel}</div>
                 <img src="${safeAvatar}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid var(--dark-border);">
                 <div style="flex:1;">
-                    <div style="font-size:13px;font-weight:700;color:${isMine ? 'var(--primary)' : 'var(--text-main)'};">${escHTML(r.nick)} ${isMine ? '<span style="font-size:9px;background:var(--primary);color:#000;padding:1px 5px;border-radius:3px;">TÃš</span>' : ''}</div>
+                    <div style="font-size:13px;font-weight:700;color:${isMine ? 'var(--primary)' : 'var(--text-main)'};">${escHTML(r.nick)} ${isMine ? '<span style="font-size:9px;background:var(--primary);color:#000;padding:1px 5px;border-radius:3px;">TÚ</span>' : ''}</div>
                     <div style="font-size:10px;color:var(--text-muted);">${(r.count || 0)} acciones esta semana</div>
                 </div>
-                ${idx === 0 ? '<span style="font-size:10px;color:var(--gold);font-weight:700;"><i class="fa-solid fa-crown"></i> MÃS PAPU DE LA SEMANA</span>' : ''}
+                ${idx === 0 ? '<span style="font-size:10px;color:var(--gold);font-weight:700;"><i class="fa-solid fa-crown"></i> MÁS PAPU DE LA SEMANA</span>' : ''}
             `;
             container.appendChild(el);
         });
     } catch(e) { container.innerHTML = '<div class="empty-msg" style="color:var(--danger);">Error: ' + escHTML(e.message) + '</div>'; }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ CAMPANA DE NOTIFICACIONES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────────── CAMPANA DE NOTIFICACIONES ─────────────── */
 let _notifItems = [];
 let _notifTimer = null;
 let _notifSeenIds = new Set();
@@ -786,13 +786,13 @@ async function refreshNotifBell() {
             let label = txt;
             if (txt.startsWith('[FLORES_REQ:pending]')) {
                 page = 'flores';
-                label = `ðŸ’Œ ${fromN} te enviÃ³ una solicitud de pareja`;
+                label = `💌 ${fromN} te envió una solicitud de pareja`;
             } else if (txt.startsWith('[FLORES_LETTER:')) {
                 page = 'flores';
-                label = `ðŸ’Œ Nueva carta de amor de ${fromN}`;
+                label = `💌 Nueva carta de amor de ${fromN}`;
             } else if (txt.startsWith('[FLORES_GIFT:')) {
                 page = 'flores';
-                label = `ðŸŽ ${fromN} te enviÃ³ un detalle romÃ¡ntico`;
+                label = `🎁 ${fromN} te envió un detalle romántico`;
             } else {
                 label = `${fromN}: ${txt.slice(0, 70)}${txt.length > 70 ? '...' : ''}`;
             }
@@ -831,13 +831,13 @@ function toggleNotifPopover() {
     if (!_notifItems.length) {
         pop.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <strong style="font-size:12px;color:var(--primary);"><i class="fa-solid fa-bell"></i> Notificaciones</strong>
-        </div><div class="empty-msg" style="font-size:11px;padding:12px 0;">Todo al dÃ­a, sin notificaciones nuevas âœ“</div>`;
+        </div><div class="empty-msg" style="font-size:11px;padding:12px 0;">Todo al día, sin notificaciones nuevas ✓</div>`;
         return;
     }
     pop.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;">
             <strong style="font-size:12px;color:var(--primary);"><i class="fa-solid fa-bell"></i> Notificaciones (${_notifItems.length})</strong>
-            <button class="btn btn-secondary" style="font-size:9px;padding:3px 8px;" onclick="markAllNotifsRead()">Marcar leÃ­das</button>
+            <button class="btn btn-secondary" style="font-size:9px;padding:3px 8px;" onclick="markAllNotifsRead()">Marcar leídas</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;">
             ${_notifItems.slice(0, 15).map(n => `
@@ -879,7 +879,7 @@ async function markAllNotifsRead() {
     if (typeof refreshNotifBell === 'function') refreshNotifBell();
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ CUPONES / CÃ“DIGOS CANJEABLES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────────── CUPONES / CÓDIGOS CANJEABLES ─────────────── */
 function initCouponUI() {
     const btn = document.getElementById('btn-admin-create-coupon');
     const isAdmin = typeof checkAdminPermission === 'function' ? checkAdminPermission() : (currentUser && ['owner', 'admin'].includes(currentUser.rank));
@@ -918,16 +918,16 @@ async function redeemCouponUI() {
     if (!currentUser || !window._db) return;
     const input = document.getElementById('coupon-code-input');
     const code = (input?.value || '').trim().toUpperCase();
-    if (!code) { showToast && showToast('Escribe un cÃ³digo de cupÃ³n', '#ff4466'); return; }
+    if (!code) { showToast && showToast('Escribe un código de cupón', '#ff4466'); return; }
 
     try {
         const { defs, claims } = await _fetchCouponsState();
         const def = defs[code];
-        if (!def) { showToast && showToast('CupÃ³n no vÃ¡lido o no existe', '#ff4466'); return; }
+        if (!def) { showToast && showToast('Cupón no válido o no existe', '#ff4466'); return; }
 
         const usedSet = claims[code] || new Set();
-        if (usedSet.has(currentUser.nick)) { showToast && showToast('Ya canjeaste este cupÃ³n', '#ffaa00'); return; }
-        if (def.maxUses > 0 && usedSet.size >= def.maxUses) { showToast && showToast('Este cupÃ³n alcanzÃ³ el lÃ­mite de usos', '#ff4466'); return; }
+        if (usedSet.has(currentUser.nick)) { showToast && showToast('Ya canjeaste este cupón', '#ffaa00'); return; }
+        if (def.maxUses > 0 && usedSet.size >= def.maxUses) { showToast && showToast('Este cupón alcanzó el límite de usos', '#ff4466'); return; }
 
         const amt = Number(def.amount) || 0;
         if (amt <= 0) return;
@@ -944,10 +944,10 @@ async function redeemCouponUI() {
             from: currentUser.nick, fromNick: currentUser.nick, to: currentUser.nick, toNick: currentUser.nick,
             msg: claimMsg, text: claimMsg, timestamp: window._fbServerTimestamp(), read: true
         });
-        await addTx({ type: 'CupÃ³n', from: 'Sistema', to: currentUser.nick, amount: amt, note: `CupÃ³n canjeado: ${code} (${def.currency === 'pusd' ? 'P-USD' : 'PPC'})` });
+        await addTx({ type: 'Cupón', from: 'Sistema', to: currentUser.nick, amount: amt, note: `Cupón canjeado: ${code} (${def.currency === 'pusd' ? 'P-USD' : 'PPC'})` });
 
         if (input) input.value = '';
-        showToast && showToast(`ðŸŽ‰ Â¡CupÃ³n ${code} canjeado! +${amt.toLocaleString()} ${def.currency === 'pusd' ? 'P-USD' : 'PPC'}`, '#00ffaa');
+        showToast && showToast(`🎉 ¡Cupón ${code} canjeado! +${amt.toLocaleString()} ${def.currency === 'pusd' ? 'P-USD' : 'PPC'}`, '#00ffaa');
         if (window.loadDashboard) window.loadDashboard();
     } catch (e) {
         showToast && showToast('Error: ' + e.message, '#ff4466');
@@ -961,16 +961,16 @@ function showCreateCouponModal() {
     modal.className = 'modal-overlay active';
     modal.innerHTML = `
         <div class="modal-box" style="max-width:400px;padding:22px;">
-            <h3 style="font-family:'Orbitron',sans-serif;color:var(--gold);margin-bottom:14px;"><i class="fa-solid fa-ticket"></i> Crear CupÃ³n (Admin)</h3>
+            <h3 style="font-family:'Orbitron',sans-serif;color:var(--gold);margin-bottom:14px;"><i class="fa-solid fa-ticket"></i> Crear Cupón (Admin)</h3>
             <div class="form-group">
-                <label style="font-size:11px;color:var(--text-muted);">CÃ³digo (sin espacios):</label>
+                <label style="font-size:11px;color:var(--text-muted);">Código (sin espacios):</label>
                 <input type="text" class="form-control" id="new-coupon-code" placeholder="Ej: PAPU2026" style="text-transform:uppercase;">
             </div>
             <div class="form-group">
                 <label style="font-size:11px;color:var(--text-muted);">Moneda:</label>
                 <select class="form-control" id="new-coupon-currency">
-                    <option value="ppc">ðŸ’° PapuCoins (PPC)</option>
-                    <option value="pusd">ðŸ’µ Papu-DÃ³lares (P-USD)</option>
+                    <option value="ppc">💰 PapuCoins (PPC)</option>
+                    <option value="pusd">💵 Papu-Dólares (P-USD)</option>
                 </select>
             </div>
             <div class="form-group">
@@ -978,11 +978,11 @@ function showCreateCouponModal() {
                 <input type="number" class="form-control" id="new-coupon-amount" placeholder="Ej: 50000">
             </div>
             <div class="form-group">
-                <label style="font-size:11px;color:var(--text-muted);">MÃ¡ximo de usos (0 = ilimitado por persona):</label>
+                <label style="font-size:11px;color:var(--text-muted);">Máximo de usos (0 = ilimitado por persona):</label>
                 <input type="number" class="form-control" id="new-coupon-max" value="10">
             </div>
             <div style="display:flex;gap:10px;margin-top:14px;">
-                <button class="btn btn-primary" onclick="createCouponFromUI()" style="flex:1;">Crear CupÃ³n</button>
+                <button class="btn btn-primary" onclick="createCouponFromUI()" style="flex:1;">Crear Cupón</button>
                 <button class="btn btn-secondary" onclick="document.getElementById('coupon-create-modal')?.remove()" style="flex:1;">Cancelar</button>
             </div>
         </div>
@@ -996,7 +996,7 @@ async function createCouponFromUI() {
     const currency = document.getElementById('new-coupon-currency')?.value || 'ppc';
     const amount = parseFloat(document.getElementById('new-coupon-amount')?.value) || 0;
     const maxUses = parseInt(document.getElementById('new-coupon-max')?.value) || 0;
-    if (!code || amount <= 0) { showToast && showToast('Completa cÃ³digo y cantidad vÃ¡lida', '#ff4466'); return; }
+    if (!code || amount <= 0) { showToast && showToast('Completa código y cantidad válida', '#ff4466'); return; }
 
     try {
         const defMsg = '[COUPON_DEF] ' + JSON.stringify({ code, currency, amount, maxUses, by: currentUser.nick, ts: Date.now() });
@@ -1005,7 +1005,7 @@ async function createCouponFromUI() {
             msg: defMsg, text: defMsg, timestamp: window._fbServerTimestamp(), read: true
         });
         document.getElementById('coupon-create-modal')?.remove();
-        showToast && showToast(`CupÃ³n ${code} creado âœ“`, '#00ffaa');
+        showToast && showToast(`Cupón ${code} creado ✓`, '#00ffaa');
         loadActiveCouponsAdmin();
     } catch (e) {
         showToast && showToast('Error: ' + e.message, '#ff4466');
@@ -1023,7 +1023,7 @@ async function loadActiveCouponsAdmin() {
             list.slice(-6).reverse().map(c => {
                 const used = (claims[c.code] || new Set()).size;
                 return `<span style="display:inline-block;margin:2px 4px 2px 0;padding:3px 8px;border-radius:10px;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.3);font-size:10px;color:var(--gold);">
-                    <b>${escHTML(c.code)}</b> (${c.amount.toLocaleString()} ${c.currency === 'pusd' ? 'P-USD' : 'PPC'} â€¢ ${used}/${c.maxUses || 'âˆž'})
+                    <b>${escHTML(c.code)}</b> (${c.amount.toLocaleString()} ${c.currency === 'pusd' ? 'P-USD' : 'PPC'} • ${used}/${c.maxUses || '∞'})
                 </span>`;
             }).join('');
     } catch (e) {}
