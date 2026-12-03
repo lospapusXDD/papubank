@@ -517,28 +517,11 @@ async function _savePapuBotHistory() {
     if (!currentUser) return;
     const toSave = _papubotHistory.slice(-PAPUBOT_MAX_HISTORY);
     try { localStorage.setItem('papubot_history_' + currentUser.nick, JSON.stringify(toSave)); } catch (e) {}
-    if (!window._db) return;
-    try {
-        await window._fbSetDoc(
-            window._fbDoc(window._db, 'vaults', 'papubot_' + currentUser.nick),
-            { messages: JSON.stringify(toSave), updatedAt: window._fbServerTimestamp() }
-        );
-    } catch (e) {
-        console.warn('PapuBot: no se pudo guardar historial en servidor', e);
-    }
+    // El historial vive solo en este dispositivo (el servidor no tiene bóveda "papubot_*": daba 404).
 }
 
 async function _loadPapuBotHistory() {
     if (!currentUser) return [];
-    if (window._db) {
-        try {
-            const snap = await window._fbGetDoc(window._fbDoc(window._db, 'vaults', 'papubot_' + currentUser.nick));
-            if (snap.exists() && snap.data().messages) {
-                const msgs = JSON.parse(snap.data().messages || '[]');
-                if (Array.isArray(msgs) && msgs.length) return msgs;
-            }
-        } catch (e) {}
-    }
     try {
         const local = JSON.parse(localStorage.getItem('papubot_history_' + currentUser.nick) || '[]');
         return Array.isArray(local) ? local : [];
@@ -633,12 +616,6 @@ async function clearPapuBotChat() {
     _papubotHistory = [];
     _papubotLoaded = false;
     try { localStorage.removeItem('papubot_history_' + currentUser.nick); } catch (e) {}
-    try {
-        await window._fbSetDoc(
-            window._fbDoc(window._db, 'vaults', 'papubot_' + currentUser.nick),
-            { messages: '[]', updatedAt: window._fbServerTimestamp() }
-        );
-    } catch (e) {}
     loadPapuBot();
     showToast('Conversación borrada ✓', '#00ffaa');
 }

@@ -368,7 +368,7 @@
     };
 
     /* ───────────────────────── Asistente de activación ───────────────────────── */
-    const W = { method: null, step: 'method', email: '', secret: '', otpauth: '', codes: [], timers: [], lock: false };
+    const W = { method: null, step: 'method', email: '', password: '', secret: '', otpauth: '', codes: [], timers: [], lock: false };
     const STEP_LABELS = { app: ['Método', 'Escanear', 'Verificar', 'Respaldo'], email: ['Método', 'Correo', 'Verificar', 'Respaldo'] };
     const STEP_IDX = { method: 0, scan: 1, mail: 1, verify: 2, backup: 3 };
 
@@ -396,7 +396,7 @@
 
     window.setupTwofa = function () {
         clearW();
-        Object.assign(W, { method: null, step: 'method', email: '', secret: '', otpauth: '', codes: [], lock: false });
+        Object.assign(W, { method: null, step: 'method', email: '', password: '', secret: '', otpauth: '', codes: [], lock: false });
         const m = mEl(); m.classList.add('active', 'tf-wizard');
         const hd = m.querySelector('.modal-header h3'); if (hd) hd.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Activar verificación de 2 pasos';
         stepMethod();
@@ -480,17 +480,22 @@
           <p class="tf-p">Te mandaremos un código de 6 dígitos para confirmar que el correo es tuyo.</p>
           <label class="tf-field"><span><i class="fa-solid fa-envelope"></i> Correo electrónico</span>
             <input id="tf-email" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com" value="${esc(W.email)}"></label>
+          <label class="tf-field"><span><i class="fa-solid fa-lock"></i> Tu contraseña actual</span>
+            <input id="tf-pass" type="password" autocomplete="current-password" placeholder="Por seguridad, confirma que eres tú"></label>
           <div id="tf-setup-err" class="tf-msg" role="alert" aria-live="polite"></div>`,
           '<button class="btn btn-secondary" id="tf-back"><i class="fa-solid fa-arrow-left"></i> Atrás</button><button class="btn btn-primary" id="tf-send"><i class="fa-solid fa-paper-plane"></i> Enviar código</button>');
         const inp = document.getElementById('tf-email'); inp.focus();
         const go = async () => {
             const v = inp.value.trim();
+            const pw = document.getElementById('tf-pass').value;
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { setErr('Escribe un correo válido.'); return; }
+            if (!pw) { setErr('Escribe tu contraseña actual para cambiar el correo.'); return; }
             const b = document.getElementById('tf-send'); b.disabled = true; b.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Enviando...'; setErr('');
-            try { await apiFetch('POST', '/auth/2fa/email/setup', { email: v }); W.email = v; stepVerify(); }
+            try { await apiFetch('POST', '/auth/2fa/email/setup', { email: v, password: pw }); W.email = v; W.password = pw; stepVerify(); }
             catch (e) { setErr(e.message || 'No se pudo enviar el correo.'); b.disabled = false; b.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Enviar código'; }
         };
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+        document.getElementById('tf-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
         document.getElementById('tf-send').onclick = go;
         document.getElementById('tf-back').onclick = stepMethod;
     }
@@ -522,7 +527,7 @@
             upd(); W.timers.push(setInterval(() => { if (cd > 0) { cd--; upd(); } }, 1000));
             rs.onclick = async () => {
                 if (cd > 0) return; rs.disabled = true; lab.textContent = 'Enviando...';
-                try { await apiFetch('POST', '/auth/2fa/email/setup', { email: W.email }); toast('Código reenviado', 'var(--secondary)'); cd = 45; otp.clear(true); }
+                try { await apiFetch('POST', '/auth/2fa/email/setup', { email: W.email, password: W.password }); toast('Código reenviado', 'var(--secondary)'); cd = 45; otp.clear(true); }
                 catch (e) { setErr(e.message || 'No se pudo reenviar.'); cd = 5; }
                 upd();
             };
