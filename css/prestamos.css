@@ -97,3 +97,4 @@
 @media (max-width: 860px) { .pl-grid { grid-template-columns: minmax(0, 1fr); } .pl-break { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .pl-hero { flex-direction: column; text-align: center; padding: 20px 16px; } .pl-chips { justify-content: center; } .pl-hero p { margin-left: auto; margin-right: auto; } .pl-plans { grid-template-columns: 1fr; } .pl-plan { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px; } .pl-card { padding: 16px; } }
 @media (prefers-reduced-motion: reduce) { .pl-in, .pl-cta::after, .pl-bar i, .pl-free-i, .pl-bad { animation: none !important; } }
+.pl-card h3.pl-big > span { width: auto; height: auto; display: inline; background: none; color: inherit; font-size: inherit; border-radius: 0; }
