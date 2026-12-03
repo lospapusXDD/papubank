@@ -14,7 +14,7 @@ const RATE = 10000;                 // PPC por 1 P-USD
 const MIN_PPC = 100;                // = 0,01 P-USD
 const MAX_PPC = '1000000000000000'; // 1e15 PPC por operación
 const MAX_PUSD = '100000000000';    // 1e11 P-USD por operación
-const CEIL = '999999999999999999';  // NUMERIC(20,2) admite < 1e18
+const CEIL = '999999999999999999.99'; // máximo de NUMERIC(20,2)
 
 const hits = new Map();
 function limit(req, res, next) {
