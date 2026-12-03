@@ -289,7 +289,7 @@ async function loadInventorySettings() {
             if (el && cls) { el.className = el.className.replace(/nick-(rainbow|fire|ice|neon|gold)/g,'').trim(); el.classList.add(cls); }
         });
         if (changed) {
-            try { await apiFetch('PUT', '/users/' + currentUser.nick, { nick_color: color }); } catch(e) {}
+            try { await apiFetch('PUT', '/users/' + currentUser.nick, { nick_color: color }); } catch(e) { console.warn('No se pudo guardar nick_color:', e && e.message); if (typeof showToast === 'function') showToast('No se pudo guardar tu color de nick en el servidor', '#ff4d6d'); }
         }
     }
     
@@ -299,7 +299,7 @@ async function loadInventorySettings() {
         const changed = currentUser.profileRing !== ringName;
         currentUser.profileRing = ringName;
         if (changed) {
-            try { await apiFetch('PUT', '/users/' + currentUser.nick, { profileRing: ringName }); } catch(e) {}
+            try { await apiFetch('PUT', '/users/' + currentUser.nick, { profile_ring: ringName }); } catch(e) {}
         }
     }
     
@@ -309,7 +309,7 @@ async function loadInventorySettings() {
         const changed = currentUser.active_title !== title;
         currentUser.active_title = title;
         if (changed) {
-            try { await apiFetch('PUT', '/users/' + currentUser.nick, { active_title: title }); } catch(e) {}
+            try { await apiFetch('PUT', '/users/' + currentUser.nick, { active_title: title }); } catch(e) { console.warn('No se pudo guardar active_title:', e && e.message); if (typeof showToast === 'function') showToast('No se pudo guardar tu título en el servidor', '#ff4d6d'); }
         }
     }
 }
