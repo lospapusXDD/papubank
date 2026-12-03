@@ -62,20 +62,28 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
-/* Avatar externo roto (p. ej. i.ibb.co que ya no existe): se cambia por la inicial del nick */
+/* Avatar externo roto (p. ej. i.ibb.co que ya no existe): se cambia por la inicial del nick.
+   i.ibb.co responde 404 con una imagen "no encontrada" de 180x180, así que no dispara "error":
+   se detecta también al cargar. */
 (function () {
   if (window.__pbAvatarFallback) return; window.__pbAvatarFallback = true;
-  document.addEventListener('error', function (e) {
-    var t = e.target;
+  function fallback(t) {
     if (!t || t.tagName !== 'IMG' || t.dataset.avFb) return;
     var src = t.getAttribute('src') || '';
     if (!/^https?:/i.test(src)) return;
-    if (!/avatar|avt/i.test(t.className || '') && !/i\.ibb\.co/i.test(src)) return;
+    var ibb = /i\.ibb\.co/i.test(src);
+    if (!ibb && !/avatar|avt/i.test(t.className || '')) return;
     t.dataset.avFb = '1';
-    var name = (t.getAttribute('alt') || '?').trim();
+    var holder = t.closest ? t.closest('[data-nick]') : null;
+    var name = ((t.getAttribute('alt') || (holder && holder.getAttribute('data-nick')) || t.title || '?') + '').trim();
     var ch = (name.charAt(0) || '?').toUpperCase().replace(/[<>&"']/g, '?');
     var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="hsl(' + h + ',55%,38%)"/><text x="32" y="43" font-family="Arial,sans-serif" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">' + ch + '</text></svg>';
     t.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  document.addEventListener('error', function (e) { fallback(e.target); }, true);
+  document.addEventListener('load', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && /i\.ibb\.co/i.test(t.getAttribute('src') || '') && t.naturalWidth === 180 && t.naturalHeight === 180) fallback(t);
   }, true);
 })();
