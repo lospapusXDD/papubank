@@ -61,3 +61,21 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* Avatar externo roto (p. ej. i.ibb.co que ya no existe): se cambia por la inicial del nick */
+(function () {
+  if (window.__pbAvatarFallback) return; window.__pbAvatarFallback = true;
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'IMG' || t.dataset.avFb) return;
+    var src = t.getAttribute('src') || '';
+    if (!/^https?:/i.test(src)) return;
+    if (!/avatar|avt/i.test(t.className || '') && !/i\.ibb\.co/i.test(src)) return;
+    t.dataset.avFb = '1';
+    var name = (t.getAttribute('alt') || '?').trim();
+    var ch = (name.charAt(0) || '?').toUpperCase().replace(/[<>&"']/g, '?');
+    var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="hsl(' + h + ',55%,38%)"/><text x="32" y="43" font-family="Arial,sans-serif" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">' + ch + '</text></svg>';
+    t.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }, true);
+})();

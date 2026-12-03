@@ -490,37 +490,14 @@ function _dateStr(d) {
 }
 
 async function trackDailyStreak() {
+    // La racha de login la calcula el servidor (America/Bogota). Aquí solo se avisa y se lee el resultado.
     if (!currentUser || !window._db) return;
     try {
-        const db = window._db;
-        const snap = await window._fbGetDoc(window._fbDoc(db, 'users', currentUser.nick));
-        const u = snap.exists() ? snap.data() : {};
-        const now = new Date();
-        const today = _dateStr(now);
-        const yesterday = _dateStr(new Date(now.getTime() - 86400000));
-        const hour = now.getHours();
-        const isNight = (hour >= 2 && hour < 5);
-
-        let loginStreak = u.loginStreak || 0;
-        if (u.lastLoginDate !== today) {
-            loginStreak = (u.lastLoginDate === yesterday) ? loginStreak + 1 : 1;
+        const r = await apiFetch('POST', '/users/streak/ping', {});
+        if (r) {
+            currentUser.loginStreak = r.loginStreak || 0;
+            currentUser.nightStreak = r.nightStreak || 0;
         }
-
-        let nightStreak = u.nightStreak || 0;
-        const lastNight = u.lastNightDate || '';
-        if (isNight) {
-            if (lastNight === yesterday) nightStreak += 1;
-            else if (lastNight !== today) nightStreak = 1;
-        }
-
-        await window._fbUpdateDoc(window._fbDoc(db, 'users', currentUser.nick), {
-            loginStreak: loginStreak,
-            lastLoginDate: today,
-            nightStreak: nightStreak,
-            lastNightDate: isNight ? today : lastNight
-        });
-        currentUser.loginStreak = loginStreak;
-        currentUser.nightStreak = nightStreak;
     } catch(e) {}
 }
 
