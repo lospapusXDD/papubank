@@ -99,7 +99,7 @@
     }
     function payBlock(owed, balance) {
         const opts = [[0.25, '25%'], [0.5, '50%'], [1, 'Todo']].map(([k, l]) => { const v = k === 1 ? owed : Math.max(1, Math.round(owed * k)); return '<button class="pl-pay" data-v="' + v + '"' + (v > balance ? ' disabled' : '') + '>' + l + '<small>' + f(v) + '</small></button>'; }).join('');
-        return '<div class="pl-paybox"><div class="pl-pays">' + opts + '</div><div class="pl-custom"><input id="pl-pay-amt" inputmode="numeric" placeholder="Otro monto"><button id="pl-pay-go">Abonar</button></div>' +
+        return '<div class="pl-paybox"><div class="pl-pays">' + opts + '</div><div class="pl-custom"><input class="pl-pay-amt" inputmode="numeric" placeholder="Otro monto" aria-label="Otro monto"><button class="pl-pay-go">Abonar</button></div>' +
             '<div class="pl-sub">Tu saldo: ' + f(balance) + ' PPC</div></div>';
     }
     function historyBlock(st) {
@@ -153,7 +153,7 @@
         }
         if (calcOnly) return;
         root.querySelectorAll('.pl-pay').forEach((b) => b.onclick = () => pay(+b.dataset.v, rerender));
-        const go = root.querySelector('#pl-pay-go'); if (go) go.onclick = () => { const v = parseInt(String(E('pl-pay-amt').value).replace(/\D/g, ''), 10); if (!v) { showToast('Escribe un monto válido', '#ff4466'); return; } pay(v, rerender); };
+        const go = root.querySelector('.pl-pay-go'); if (go) go.onclick = () => { const v = parseInt(String(root.querySelector('.pl-pay-amt').value).replace(/\D/g, ''), 10); if (!v) { showToast('Escribe un monto válido', '#ff4466'); return; } pay(v, rerender); };
     }
     async function take() {
         if (S.busy || !S.st) return;

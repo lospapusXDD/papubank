@@ -25,9 +25,10 @@
 .pl-chip { font-size: 11px; padding: 6px 10px; border-radius: 99px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .08); color: var(--text-muted); }
 .pl-chip b { color: var(--text-main); margin-left: 4px; }
 .pl-chip-jjk { border-color: rgba(255, 90, 60, .5); } .pl-chip-jjk b { color: #ff7a5c; text-transform: capitalize; }
-.pl-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+.pl-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; }
+.pl-card, .pl-hero-t { min-width: 0; }
 .pl-amount { display: flex; align-items: baseline; gap: 8px; border-bottom: 2px solid color-mix(in srgb, var(--primary) 40%, transparent); padding-bottom: 6px; margin-bottom: 14px; }
-.pl-amount input { flex: 1; min-width: 0; background: none; border: none; outline: none; color: var(--text-main); font-family: 'Orbitron', sans-serif; font-size: clamp(28px, 5vw, 42px); font-weight: 700; }
+.pl-amount input { flex: 1; min-width: 0; width: 100%; background: none; border: none; outline: none; color: var(--text-main); font-family: 'Orbitron', sans-serif; font-size: clamp(28px, 5vw, 42px); font-weight: 700; }
 .pl-amount em { font-style: normal; color: var(--text-muted); font-family: 'Orbitron', sans-serif; }
 .pl-calc input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 8px; outline: none; background: linear-gradient(90deg, var(--primary) var(--p), rgba(255, 255, 255, .1) var(--p)); }
 .pl-calc input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 4px solid var(--primary); box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 25%, transparent); cursor: grab; }
@@ -93,6 +94,6 @@
 .pl-loading { display: flex; gap: 12px; align-items: center; color: var(--text-muted); }
 .pl-spin { width: 20px; height: 20px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .15); border-top-color: var(--primary); animation: plRot .8s linear infinite; }
 @keyframes plRot { to { transform: rotate(360deg); } }
-@media (max-width: 860px) { .pl-grid { grid-template-columns: 1fr; } .pl-break { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 860px) { .pl-grid { grid-template-columns: minmax(0, 1fr); } .pl-break { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .pl-hero { flex-direction: column; text-align: center; padding: 20px 16px; } .pl-chips { justify-content: center; } .pl-hero p { margin-left: auto; margin-right: auto; } .pl-plans { grid-template-columns: 1fr; } .pl-plan { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px; } .pl-card { padding: 16px; } }
 @media (prefers-reduced-motion: reduce) { .pl-in, .pl-cta::after, .pl-bar i, .pl-free-i, .pl-bad { animation: none !important; } }
