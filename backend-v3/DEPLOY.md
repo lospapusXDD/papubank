@@ -32,7 +32,15 @@ cd $API && node --check src/app.js && node --check src/routes/${M}_v3.js && node
 # 5) Reinicio: systemctl restart da "Access denied"; se mata el proceso y systemd (Restart=always) lo levanta.
 #    Si /api/health no responde en 60 s, restaura el tar del paso 1 y vuelve a matar el proceso.
 setsid nohup bash $BK/post-restart-kill-$M.sh >/dev/null 2>&1 &
-sleep 20; tail -3 /tmp/pb-post-restart.log      # esperar LIVE_HEALTH_OK
+sleep 25; curl -sf http://127.0.0.1:3001/api/health && systemctl show papusbank -p MainPID --value   # PID nuevo + health OK
+```
+
+> **Ojo (visto en el deploy de la tragaperras, 2 dic 2026):** el `post-restart-kill-*.sh` lanzado desde el shell admin
+> muere junto con el proceso de Node (systemd mata todo el cgroup), así que su rollback automático **no llega a ejecutarse**
+> y en `/tmp/pb-post-restart.log` solo queda la línea `restart`. Después del reinicio hay que comprobar el health a mano
+> y, si falla, hacer el rollback manual de abajo (o lanzar el script desde una terminal de la PC, fuera del servicio).
+
+```bash
 ```
 
 ## Verificación
