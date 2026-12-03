@@ -37,7 +37,8 @@ const OCT = [ // periodo (ms), amplitud en log-precio con vol = 1
 const RANGES = { '1h': [36e5, 60], '1d': [864e5, 72], '1w': [6048e5, 84], '1m': [2592e6, 90] };
 
 let SEED = null;
-const ready = (async () => {
+const withRetry = async (fn) => { for (let i = 0; i < 4; i++) { if (await fn()) return true; await new Promise((r) => setTimeout(r, 400 * (i + 1))); } return false; }; // el arranque de varios módulos v3 a la vez puede chocar al crear v3_meta
+const ready = withRetry(async () => {
   try {
     await pool.query('CREATE TABLE IF NOT EXISTS v3_meta (key VARCHAR(64) PRIMARY KEY, value TEXT NOT NULL, updated_at TIMESTAMPTZ DEFAULT NOW())');
     await pool.query(`CREATE TABLE IF NOT EXISTS stock_holdings (
@@ -52,7 +53,7 @@ const ready = (async () => {
     await migrateLegacy();
     return true;
   } catch (e) { console.error('[v3 stocks] no se pudo preparar:', e.message); return false; }
-})();
+});
 
 // Copia única de users.stocks → stock_holdings (no pierde a nadie; costo = acciones × base)
 async function migrateLegacy() {

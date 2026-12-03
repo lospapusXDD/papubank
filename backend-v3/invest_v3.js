@@ -24,10 +24,10 @@ const MAX_OPEN = 8;
 const MAX_AMOUNT = 1e13;
 const BREAK_FEE = 0.05;
 
-const ready = (async () => {
+const withRetry = async (fn) => { for (let i = 0; i < 4; i++) { if (await fn()) return true; await new Promise((r) => setTimeout(r, 400 * (i + 1))); } return false; }; // el arranque de varios módulos v3 a la vez puede chocar al crear v3_meta
+const ready = withRetry(async () => {
   try {
     await pool.query('CREATE TABLE IF NOT EXISTS v3_meta (key VARCHAR(64) PRIMARY KEY, value TEXT NOT NULL, updated_at TIMESTAMPTZ DEFAULT NOW())');
-    await pool.query("CREATE INDEX IF NOT EXISTS investments_nick_status_idx ON investments(nick, status)");
     const c = await pool.connect();
     try {
       await c.query('BEGIN');
@@ -41,7 +41,7 @@ const ready = (async () => {
     } catch (e) { try { await c.query('ROLLBACK'); } catch (_) {} throw e; } finally { c.release(); }
     return true;
   } catch (e) { console.error('[v3 invest] no se pudo preparar:', e.message); return false; }
-})();
+});
 router.use(async (req, res, next) => (await ready) ? next() : res.status(503).json({ error: 'Inversiones no disponibles, intenta de nuevo' }));
 
 const num = (v) => parseFloat(v) || 0;
