@@ -2249,11 +2249,11 @@ function installPapusBankPWA() {
 
   // Firestore-like bridge: translates old _fb* calls to REST API
   window._fbSetDoc = async function(ref, data) {
-    const [col, id] = ref.split('/');
+    const [col, ...rest] = String(ref).split('/'); const id = rest.join('/'); // rutas de subcolección completas (antes se cortaba al 2º segmento y se tocaba el doc padre)
     await apiFetch('PUT', '/' + col + '/' + id, data);
   };
   window._fbGetDoc = async function(ref) {
-    const [col, id] = ref.split('/');
+    const [col, ...rest] = String(ref).split('/'); const id = rest.join('/'); // rutas de subcolección completas (antes se cortaba al 2º segmento y se tocaba el doc padre)
     try {
       const data = await apiFetch('GET', '/' + col + '/' + id);
       return { exists: () => !!data, data: () => data };
@@ -2320,7 +2320,7 @@ function installPapusBankPWA() {
   }
   // ops: [{ ref: 'bank_accounts/nick', data: { balance: _fbIncrement(-5), ... } }, ...]
   window._fbAtomicBatch = async function(ops, reason) {
-    const list = (ops || []).map(o => { const [col, id] = String(o.ref).split('/'); return { col, id, ...(_splitOps(col, o.data)) }; });
+    const list = (ops || []).map(o => { const [col, ...rest] = String(o.ref).split('/'); const id = rest.join('/'); return { col, id, ...(_splitOps(col, o.data)) }; });
     const incOps = list.filter(o => Object.keys(o.inc).length).map(o => ({ col: o.col, id: o.id, inc: o.inc }));
     if (incOps.length && !window._atomicMissing) {
       try {
@@ -2339,7 +2339,7 @@ function installPapusBankPWA() {
   };
 
   window._fbUpdateDoc = async function(ref, data, _skipAtomic) {
-    const [col, id] = ref.split('/');
+    const [col, ...rest] = String(ref).split('/'); const id = rest.join('/'); // rutas de subcolección completas (antes se cortaba al 2º segmento y se tocaba el doc padre)
     const parts = _splitOps(col, data);
     if (!_skipAtomic && Object.keys(parts.inc).length && !parts.other && !window._atomicMissing) {
       return window._fbAtomicBatch([{ ref: col + '/' + id, data }]);
@@ -2382,7 +2382,7 @@ function installPapusBankPWA() {
     return await apiFetch('POST', '/' + col, data);
   };
   window._fbDeleteDoc = async function(ref) {
-    const [col, id] = ref.split('/');
+    const [col, ...rest] = String(ref).split('/'); const id = rest.join('/'); // rutas de subcolección completas (antes se cortaba al 2º segmento y se tocaba el doc padre)
     await apiFetch('DELETE', '/' + col + '/' + id);
   };
   window._fbDoc = function(db, col, id) { return col + '/' + id; };
@@ -2429,7 +2429,7 @@ window.resolveAvatar = function(av) {
 <script src="js/core/market.js?v=25"></script>
 <script src="js/core/vault.js?v=22"></script>
 <script src="js/core/verificacion.js?v=20"></script>
-<script src="js/social/chat.js?v=25"></script>
+<script src="js/social/chat.js?v=26"></script>
   <script src="js/social/board.js?v=21"></script>
   <script src="js/social/comments.js?v=27"></script>
   <script src="js/social/social.js?v=36"></script>
