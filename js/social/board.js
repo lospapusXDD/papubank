@@ -1,12 +1,13 @@
 /* Board de mensajes público del clan */
 async function loadBoardPage() {
-    const container = document.getElementById('board-list');
+    // Bug: el HTML usa id="board-content" (antes buscaba "board-list" y el muro se quedaba en "Cargando...")
+    const container = document.getElementById('board-content') || document.getElementById('board-list');
     if (!container || !window._db) return;
     container.innerHTML = '<div class="empty-msg"><i class="fa-solid fa-spinner fa-spin"></i> Cargando board...</div>';
     try {
         const snap = await window._fbGetDocs(window._fbCollection(window._db, 'board'));
         const posts = [];
-        snap.forEach(d => posts.push({ id: d.id, ...d.data() }));
+        snap.forEach(d => { const p = { id: d.id, ...d.data() }; p.created = p.created || p.created_at || p.timestamp || null; p.body = p.body || p.content || p.message || p.text || ''; p.author = p.author || p.nick || p.author_nick || ''; posts.push(p); });
         posts.sort((a,b) => (b.created ? (b.created.toMillis ? b.created.toMillis() : new Date(b.created).getTime()) : 0) - (a.created ? (a.created.toMillis ? a.created.toMillis() : new Date(a.created).getTime()) : 0));
         container.innerHTML = '';
         if (!posts.length) container.innerHTML = '<div class="empty-msg">Aún no hay anuncios. Sé el primero.</div>';
@@ -25,7 +26,7 @@ async function loadBoardPage() {
             `;
             container.appendChild(card);
         });
-    } catch(e) { container.innerHTML = '<div class="empty-msg" style="color:var(--danger);">Error: ' + (e.message || '') + '</div>'; }
+    } catch(e) { container.innerHTML = '<div class="empty-msg" style="color:var(--danger);">Error: ' + escHTML(e.message || '') + '</div>'; }
 }
 
 async function loadPosts() {
@@ -42,7 +43,7 @@ function postToBoard() {
 
 async function createPost() {
     if (!currentUser || !window._db) return;
-    const titleInput = document.getElementById('board-input');
+    const titleInput = document.getElementById('board-title') || document.getElementById('board-input');
     const bodyInput = document.getElementById('board-body');
     const title = (titleInput ? titleInput.value : '').trim();
     const body = (bodyInput ? bodyInput.value : '').trim();
