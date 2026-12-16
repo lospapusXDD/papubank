@@ -6,7 +6,7 @@
 //  siguen viviendo en app.js / index.html; aquí solo se orquesta la UI.
 // ═══════════════════════════════════════════════════════════════════
 
-// La clave maestra se verifica en el SERVIDOR (POST /api/admin/panel/unlock,
+// La clave maestra se verifica en el SERVIDOR (POST /api/v4/admin-gate/unlock,
 // ver backend-patches/routes/admin_gate_v4.js). El navegador ya no guarda ni
 // compara ningún hash. El servidor devuelve un token corto (30 min) que se
 // manda en la cabecera X-Admin-Panel en las llamadas /admin/*.
@@ -160,7 +160,7 @@ async function unlockGodMode() {
     let ok = false;
     let serverMsg = '';
     try {
-        const r = await apiFetch('POST', '/admin/panel/unlock', { key: value });
+        const r = await apiFetch('POST', '/v4/admin-gate/unlock', { key: value });
         ok = !!(r && r.ok);
         if (ok && r.token) {
             try { sessionStorage.setItem(ADM_PANEL_TOKEN_KEY, r.token); } catch (e) {}
@@ -200,7 +200,7 @@ async function unlockGodMode() {
 function lockGodMode() {
     isGodModeUnlocked = false;
     try { sessionStorage.removeItem(ADM_PANEL_TOKEN_KEY); } catch (e) {}
-    apiFetch('POST', '/admin/panel/lock', {}).catch(() => {});
+    apiFetch('POST', '/v4/admin-gate/lock', {}).catch(() => {});
     admCloseUser();
     showToast('Panel bloqueado', 'var(--text-muted)');
     loadAdmin();
