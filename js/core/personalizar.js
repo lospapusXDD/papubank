@@ -54,9 +54,14 @@
 
     // ── Ambiente animado (canvas detrás de todo, 30 fps, se pausa en segundo plano) ──
     let cv = null, ctx = null, parts = [], raf = 0, last = 0;
+    let restartAmbient = null;
+    window.pbRainRestartAmbient = () => { if (restartAmbient) restartAmbient(); };
+    window.addEventListener('pb-perf-change', () => { if (restartAmbient) restartAmbient(); });
     function startFx() {
         cancelAnimationFrame(raf); raf = 0;
         const off = P.fx === 'none' || P.motion === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (P.fx === 'rain' && window.pbRainGlass && window.pbRainGlass.wants()) { if (cv) cv.style.display = 'none'; window.pbRainGlass.start(); restartAmbient = startFx; return; }
+        if (window.pbRainGlass) window.pbRainGlass.stop();
         if (off) { if (cv) cv.style.display = 'none'; return; }
         if (!cv) {
             cv = document.createElement('canvas'); cv.id = 'pb-ambient'; cv.setAttribute('aria-hidden', 'true');
@@ -130,10 +135,9 @@
             '<div class="ps-row"><span>Densidad</span>' + seg('density', [['normal', 'Cómoda'], ['compact', 'Compacta']], P.density) + '</div>' +
             '<div class="ps-row"><span>Títulos</span>' + seg('font', [['orbitron', 'Futurista'], ['inter', 'Limpia'], ['mono', 'Hacker']], P.font) + '</div>' +
             '<div class="ps-row"><span>Animaciones</span>' + seg('motion', [['full', 'Todas'], ['off', 'Apagadas']], P.motion) + '</div>' +
-            '<div class="ps-row"><span>Rendimiento</span><div class="ps-seg ps-perf">' +
-                '<button data-perf="lite" class="' + (window.pbIsLite && window.pbIsLite() ? 'on' : '') + '">Fluido</button>' +
-                '<button data-perf="full" class="' + (window.pbIsLite && !window.pbIsLite() ? 'on' : '') + '">Efectos completos</button></div></div>' +
-            '<p class="ps-hint">"Fluido" quita el vidrio desenfocado y otros efectos pesados (recomendado en celular). El vidrio de abajo solo aplica con "Efectos completos".</p>' +
+            '<div class="ps-row ps-row-perf"><span>Rendimiento</span><div class="ps-seg ps-perf">' +
+                [['lite', 'Mega optimizado'], ['mid', 'Intermedio'], ['rich', 'Máximo']].map(function (m) { return '<button data-perf="' + m[0] + '" class="' + ((window.pbMode ? window.pbMode() : 'mid') === m[0] ? 'on' : '') + '">' + m[1] + '</button>'; }).join('') + '</div></div>' +
+            '<p class="ps-hint"><b>Mega optimizado</b>: casi sin animaciones, sin desenfoques y con efectos mínimos; limpio y muy ligero. <b>Intermedio</b>: vidrio desenfocado, animaciones y transiciones, pensado para ir fluido en celulares de gama media. <b>Máximo</b>: todo al máximo (vidrio, fondos animados, entradas, efectos al pasar o pulsar, partículas); es el más pesado y va muy fluido en equipos potentes. Si no eliges, se escoge solo según tu equipo. Tu elección se guarda en este dispositivo.</p>' +
             '<div class="ps-row"><span>Vidrio</span><input type="range" min="0" max="24" value="' + P.glass + '" data-range="glass"><b>' + P.glass + 'px</b></div></div>';
         if (tab === 'tarjeta') return '<div class="ps-card"><h3><i class="fa-solid fa-credit-card"></i> Tu tarjeta</h3><p class="ps-hint">Cambia el diseño de la tarjeta del Dashboard.</p><div class="ps-cards">' +
             CARDS.map((c) => '<button class="ps-cardopt ' + (P.card === c.k ? 'on' : '') + '" data-card="' + c.k + '"><span class="ps-cc" data-pb-card="' + c.k + '"><i class="ps-cc-chip"></i><b>PAPUSBANK</b><em>•••• 4242</em></span><span>' + c.n + '</span></button>').join('') + '</div></div>';
@@ -165,7 +169,7 @@
         el.querySelectorAll('.ps-pick input').forEach((i) => i.onchange = refresh);
         const ar = E('ps-acc-reset'); if (ar) ar.onclick = () => { P.accent = null; P.accent2 = null; save(); if (typeof loadSavedTheme === 'function') loadSavedTheme(); applyAll(); refresh(); };
         el.querySelectorAll('[data-range]').forEach((r) => { r.oninput = () => { P[r.dataset.range] = +r.value; r.nextElementSibling.textContent = r.value + (r.dataset.range === 'dim' ? '%' : 'px'); save(); r.dataset.range === 'dim' ? applyBg() : applyUi(); const bp = el.querySelector('.ps-bgprev'); if (bp && r.dataset.range === 'dim') bp.style.backgroundImage = 'linear-gradient(rgba(4,10,22,' + (P.dim / 100) + '),rgba(4,10,22,' + (P.dim / 100) + ')),url(\'' + currentWallpaper() + '\')'; }; });
-        el.querySelectorAll('.ps-perf button').forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); if (window.pbSetLite) window.pbSetLite(b.dataset.perf === 'lite'); refresh(); });
+        el.querySelectorAll('.ps-perf button').forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); if (window.pbSetMode) window.pbSetMode(b.dataset.perf); else if (window.pbSetLite) window.pbSetLite(b.dataset.perf === 'lite'); refresh(); });
         el.querySelectorAll('.ps-seg:not(.ps-perf) button').forEach((b) => b.onclick = () => { const k = b.parentElement.dataset.pref; P[k] = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v; save(); applyUi(); if (k === 'fxAmount' || k === 'motion') startFx(); refresh(); });
         el.querySelectorAll('.ps-fxb').forEach((b) => b.onclick = () => { P.fx = b.dataset.fx; save(); startFx(); refresh(); });
         el.querySelectorAll('.ps-cardopt').forEach((b) => b.onclick = () => { P.card = b.dataset.card; save(); applyUi(); refresh(); });
