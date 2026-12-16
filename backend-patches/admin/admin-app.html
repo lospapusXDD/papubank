@@ -2080,6 +2080,22 @@ body.compact-ui .page { gap: 10px !important; }
 }
 
 </style>
+<style id="pa-lite">
+/* ── PapuAdmin · modo fluido (agregado en backend-patches) ──
+   Sin vidrio desenfocado (backdrop-filter), sombras ligeras y sin pulsos infinitos
+   de box-shadow: es lo que más carga el celular al hacer scroll. Se apaga con
+   localStorage.setItem('pa_full_fx','1') y recargando. */
+html:not(.pa-full-fx) *, html:not(.pa-full-fx) *::before, html:not(.pa-full-fx) *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:not(.pa-full-fx) .app-header, html:not(.pa-full-fx) .bottom-nav { background: color-mix(in srgb, var(--surface) 97%, transparent) !important; }
+html:not(.pa-full-fx) .toast { background: var(--surface2) !important; }
+html:not(.pa-full-fx) .app-header .status-dot, html:not(.pa-full-fx) .pa-side-foot .pa-live { animation: paLiteBlink 2.4s ease-in-out infinite !important; box-shadow: none !important; }
+@keyframes paLiteBlink { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+html:not(.pa-full-fx) .card, html:not(.pa-full-fx) .stat-card { box-shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 4px 12px -8px rgba(0,0,0,.6) !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
+#pbKeyOtp { display: none; }
+</style>
+<script>try { if (localStorage.getItem('pa_full_fx') === '1') document.documentElement.classList.add('pa-full-fx'); } catch (e) {}</script>
 </head>
 <body>
   <div id="pa-bg" aria-hidden="true"><div class="pa-grid"></div><div class="pa-orb o1"></div><div class="pa-orb o2"></div><div class="pa-orb o3"></div></div>
@@ -7505,24 +7521,24 @@ async function loadData() {
       const ip = u.last_login_ip || u.lastLoginIp || '';
       const ipShort = shortIP(ip);
       const lastLogin = u.last_login ? new Date(u.last_login).toLocaleString('es-PE') : '';
-      uh += `<div class="user-item" data-nick="${(u.nick||'').toLowerCase()}">
+      uh += `<div class="user-item" data-nick="${searchEsc((u.nick||'').toLowerCase())}">
         <div class="user-avatar" style="${u.banned ? 'border-color:var(--danger);color:#f87171' : (bank.frozen ? 'border-color:var(--warning);color:#38bdf8' : '')}">${initial}</div>
         <div class="user-info">
-          <div class="name">${u.nick} ${isAdm ? '<span style="font-size:11px;color:#fbbf24;font-weight:700">ADMIN</span>' : ''}</div>
-          <div class="detail">${bal.toLocaleString('es-CO')} PPC • <span style="color:${statusColor};font-weight:600">${statusTxt}</span> ${ip ? `• <span style="color:#38bdf8;cursor:pointer" title="${ip} (click para copiar)" onclick="navigator.clipboard.writeText('${ip}');toast('IP copiada: ${ip}')"> ${ipShort}</span>` : ''} ${lastLogin ? `• <span style="color:var(--text-muted)">${lastLogin}</span>` : ''}</div>
+          <div class="name">${searchEsc(u.nick)} ${isAdm ? '<span style="font-size:11px;color:#fbbf24;font-weight:700">ADMIN</span>' : ''}</div>
+          <div class="detail">${bal.toLocaleString('es-CO')} PPC • <span style="color:${statusColor};font-weight:600">${statusTxt}</span> ${ip ? `• <span style="color:#38bdf8;cursor:pointer" title="${searchEsc(ip)} (click para copiar)" onclick="navigator.clipboard.writeText(${searchEsc(JSON.stringify(String(ip)))});toast('IP copiada: ${searchEsc(ip)}')"> ${ipShort}</span>` : ''} ${lastLogin ? `• <span style="color:var(--text-muted)">${lastLogin}</span>` : ''}</div>
         </div>
         <div class="user-actions">
-          <button class="btn ${bank.frozen ? 'btn-warn' : 'btn-secondary'} btn-icon" title="${bank.frozen ? 'Descongelar Saldo' : 'Congelar Saldo'}" onclick="quickToggleFreeze('${u.nick}', ${!bank.frozen})">
+          <button class="btn ${bank.frozen ? 'btn-warn' : 'btn-secondary'} btn-icon" title="${bank.frozen ? 'Descongelar Saldo' : 'Congelar Saldo'}" onclick="quickToggleFreeze(${searchEsc(JSON.stringify(String(u.nick)))}, ${!bank.frozen})">
             <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07L19.07 4.93"/></svg>
           </button>
-          <button class="btn btn-secondary btn-icon" title="Editar Clan" onclick="prefillClan('${u.nick}')">
+          <button class="btn btn-secondary btn-icon" title="Editar Clan" onclick="prefillClan(${searchEsc(JSON.stringify(String(u.nick)))})">
             <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           </button>
           ${u.banned
-            ? `<button class="btn btn-warn btn-icon" title="Editar Ban" onclick="prefillBan('${u.nick}')"><svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button><button class="btn btn-success btn-icon" title="Desbanear" onclick="quickUnban('${u.nick}')"><svg class="icon-svg icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></button>`
-            : `<button class="btn btn-danger btn-icon" title="Banear" onclick="prefillBan('${u.nick}')"><svg class="icon-svg icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></button>`
+            ? `<button class="btn btn-warn btn-icon" title="Editar Ban" onclick="prefillBan(${searchEsc(JSON.stringify(String(u.nick)))})"><svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button><button class="btn btn-success btn-icon" title="Desbanear" onclick="quickUnban(${searchEsc(JSON.stringify(String(u.nick)))})"><svg class="icon-svg icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></button>`
+            : `<button class="btn btn-danger btn-icon" title="Banear" onclick="prefillBan(${searchEsc(JSON.stringify(String(u.nick)))})"><svg class="icon-svg icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></button>`
           }
-          <button class="btn btn-accent btn-icon" title="Ajustar Saldo" onclick="prefillBal('${u.nick}',${bal})">
+          <button class="btn btn-accent btn-icon" title="Ajustar Saldo" onclick="prefillBal(${searchEsc(JSON.stringify(String(u.nick)))},${bal})">
             <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           </button>
         </div>
@@ -7536,9 +7552,9 @@ async function loadData() {
     rawTxs.slice(0, 80).forEach(t => {
       th += `<tr>
         <td>#${t.id}</td>
-        <td><span style="font-weight:700">${t.type||'Transfer'}</span></td>
-        <td>${t.from_nick||t.fromNick||'-'}</td>
-        <td>${t.to_nick||t.toNick||'-'}</td>
+        <td><span style="font-weight:700">${searchEsc(t.type||'Transfer')}</span></td>
+        <td>${searchEsc(t.from_nick||t.fromNick||'-')}</td>
+        <td>${searchEsc(t.to_nick||t.toNick||'-')}</td>
         <td><b style="color:#fff">${parseFloat(t.amount||0).toLocaleString('es-CO')}</b></td>
         <td>${t.created_at ? new Date(t.created_at).toLocaleDateString() : '-'}</td>
         <td>
@@ -7557,11 +7573,11 @@ async function loadData() {
       const safeMsg = (c.msg || '').replace(/'/g, "\\'");
       ch += `<tr>
         <td>#${c.id}</td>
-        <td><b style="color:#fff">${c.nick}</b></td>
-        <td>${c.msg}</td>
+        <td><b style="color:#fff">${searchEsc(c.nick)}</b></td>
+        <td>${searchEsc(c.msg)}</td>
         <td>${c.created_at ? new Date(c.created_at).toLocaleDateString() : '-'}</td>
         <td style="white-space:nowrap">
-          <button class="btn btn-warn btn-icon" onclick="openEditChat(${c.id}, '${safeMsg}')">
+          <button class="btn btn-warn btn-icon" onclick="openEditChat(${c.id}, ${searchEsc(JSON.stringify(String(c.msg || '')))})">
             <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           </button>
           <button class="btn btn-danger btn-icon" onclick="delChat(${c.id})">
@@ -7579,11 +7595,11 @@ async function loadData() {
       const safePost = (b.msg || '').replace(/'/g, "\\'");
       bh += `<tr>
         <td>#${b.id}</td>
-        <td><b style="color:#fff">${b.nick}</b></td>
-        <td>${b.msg}</td>
+        <td><b style="color:#fff">${searchEsc(b.nick)}</b></td>
+        <td>${searchEsc(b.msg)}</td>
         <td>${b.created_at ? new Date(b.created_at).toLocaleDateString() : '-'}</td>
         <td style="white-space:nowrap">
-          <button class="btn btn-warn btn-icon" onclick="openEditBoard(${b.id}, '${safePost}')">
+          <button class="btn btn-warn btn-icon" onclick="openEditBoard(${b.id}, ${searchEsc(JSON.stringify(String(b.msg || '')))})">
             <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           </button>
           <button class="btn btn-danger btn-icon" onclick="delBoard(${b.id})">
@@ -7599,7 +7615,7 @@ async function loadData() {
     const sel = document.getElementById('pw-conv');
     if (Array.isArray(convs) && convs.length > 0) {
       let oh = '<option value="ALL">Todos los chats (' + convs.length + ')</option>';
-      convs.forEach(c => oh += `<option value="${c.user1}|${c.user2}">${c.user1} ↔ ${c.user2} (${c.total_messages})</option>`);
+      convs.forEach(c => oh += `<option value="${searchEsc(c.user1)}|${searchEsc(c.user2)}">${searchEsc(c.user1)} ↔ ${searchEsc(c.user2)} (${c.total_messages})</option>`);
       sel.innerHTML = oh;
     }
 
@@ -7619,7 +7635,7 @@ function renderPWMsgContent(rawMsg) {
         Mensaje de Voz
       </span>
       <div class="pw-audio-player">
-        <audio controls preload="none" src="${str}"></audio>
+        <audio controls preload="none" src="${searchEsc(str)}"></audio>
       </div>
     </div>`;
   }
@@ -7631,7 +7647,7 @@ function renderPWMsgContent(rawMsg) {
         <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
         Imagen Adjunta
       </span>
-      <img class="pw-img-thumb" src="${str}" onclick="previewPWMsgImage('${str}')" alt="Foto">
+      <img class="pw-img-thumb" src="${searchEsc(str)}" onclick="previewPWMsgImage(${searchEsc(JSON.stringify(String(str)))})" alt="Foto">
     </div>`;
   }
 
@@ -7647,7 +7663,7 @@ function renderPWMsgContent(rawMsg) {
           Audio Opus/Ogg (Base64)
         </span>
         <div class="pw-audio-player">
-          <audio controls preload="none" src="${audioUri}"></audio>
+          <audio controls preload="none" src="${searchEsc(audioUri)}"></audio>
         </div>
       </div>`;
     }
@@ -7661,7 +7677,7 @@ function renderPWMsgContent(rawMsg) {
           Audio (Base64)
         </span>
         <div class="pw-audio-player">
-          <audio controls preload="none" src="${audioUri}"></audio>
+          <audio controls preload="none" src="${searchEsc(audioUri)}"></audio>
         </div>
       </div>`;
     }
@@ -7674,7 +7690,7 @@ function renderPWMsgContent(rawMsg) {
           <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           Imagen (Base64)
         </span>
-        <img class="pw-img-thumb" src="${imgUri}" onclick="previewPWMsgImage('${imgUri}')" alt="Foto">
+        <img class="pw-img-thumb" src="${searchEsc(imgUri)}" onclick="previewPWMsgImage(${searchEsc(JSON.stringify(String(imgUri)))})" alt="Foto">
       </div>`;
     }
   }
@@ -7682,17 +7698,17 @@ function renderPWMsgContent(rawMsg) {
   // 4. Fallback: Check if message contains a web URL to an image or audio
   if (/^https?:\/\/.*\.(png|jpe?g|gif|webp)(\?.*)?$/i.test(str)) {
     return `<div class="pw-media-bubble">
-      <img class="pw-img-thumb" src="${str}" onclick="previewPWMsgImage('${str}')" alt="Foto">
+      <img class="pw-img-thumb" src="${searchEsc(str)}" onclick="previewPWMsgImage(${searchEsc(JSON.stringify(String(str)))})" alt="Foto">
     </div>`;
   }
   if (/^https?:\/\/.*\.(mp3|ogg|wav|m4a|aac)(\?.*)?$/i.test(str)) {
     return `<div class="pw-media-bubble">
-      <div class="pw-audio-player"><audio controls preload="none" src="${str}"></audio></div>
+      <div class="pw-audio-player"><audio controls preload="none" src="${searchEsc(str)}"></audio></div>
     </div>`;
   }
 
   // Normal text
-  return str.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return searchEsc(str);
 }
 
 function previewPWMsgImage(src) {
@@ -7702,6 +7718,8 @@ function previewPWMsgImage(src) {
 }
 
 // ── PapuWhats Messages ──
+// (backend-patches) Todo texto que viene de usuarios pasa por searchEsc(): antes un mensaje
+// con <img onerror=...> se ejecutaba en el navegador del admin, que tiene shell y SQL.
 async function loadPWMessages(val) {
   const body = document.getElementById('pw-body');
   body.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted)">Cargando...</td></tr>';
@@ -7717,8 +7735,8 @@ async function loadPWMessages(val) {
     const dateStr = m.created_at ? new Date(m.created_at).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) : '-';
     mh += `<tr>
       <td>#${m.id}</td>
-      <td><b>${m.from_nick}</b></td>
-      <td><b>${m.to_nick}</b></td>
+      <td><b>${searchEsc(m.from_nick)}</b></td>
+      <td><b>${searchEsc(m.to_nick)}</b></td>
       <td>${renderPWMsgContent(content)}</td>
       <td style="white-space:nowrap;font-size:11px;color:var(--text-muted)">${dateStr}</td>
       <td>
@@ -10875,8 +10893,9 @@ function setAutoRefreshInterval(msVal, silent) {
   if (_pbDataTimer) { clearInterval(_pbDataTimer); _pbDataTimer = null; }
   if (_pbStatsTimer) { clearInterval(_pbStatsTimer); _pbStatsTimer = null; }
   if (validMs > 0) {
-    _pbStatsTimer = setInterval(updateSystemStats, validMs);
-    _pbDataTimer = setInterval(loadData, Math.max(validMs * 2, 4000));
+    // Sin consultas con la pestaña oculta (antes seguía pidiendo usuarios y movimientos cada pocos segundos)
+    _pbStatsTimer = setInterval(() => { if (!document.hidden) updateSystemStats(); }, validMs);
+    _pbDataTimer = setInterval(() => { if (!document.hidden) loadData(); }, Math.max(validMs * 2, 4000));
   }
   if (!silent) showToast(validMs > 0 ? `Auto-actualización: ${validMs / 1000}s` : 'Auto-actualización pausada');
 }
@@ -11171,6 +11190,7 @@ document.querySelector('[data-page="page-tiktok"]')?.addEventListener('click', (
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:380px;width:100%">
     <div style="font-size:18px;font-weight:800;margin-bottom:6px">Clave de control</div>
     <div style="font-size:12px;color:var(--text-muted);line-height:1.5;margin-bottom:14px">Pega la clave para entrar a PapuAdmin. Queda guardada 30 días en este navegador.</div>
+    <input id="pbKeyOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Código de 2 pasos (6 dígitos)" style="width:100%;box-sizing:border-box;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;color:#fff;font-size:14px;margin-bottom:10px;letter-spacing:.2em">
     <input id="pbKeyInput" type="password" autocomplete="current-password" placeholder="Clave de control" style="width:100%;box-sizing:border-box;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;color:#fff;font-size:14px;margin-bottom:10px">
     <button id="pbKeyBtn" class="btn btn-accent" style="width:100%;padding:12px">Entrar</button>
     <div id="pbKeyErr" style="display:none;color:#f87171;font-size:12px;margin-top:10px"></div>
@@ -11182,6 +11202,9 @@ document.querySelector('[data-page="page-tiktok"]')?.addEventListener('click', (
   const input = document.getElementById('pbKeyInput');
   const btn = document.getElementById('pbKeyBtn');
   const err = document.getElementById('pbKeyErr');
+  const otpInput = document.getElementById('pbKeyOtp');
+  let otpNeeded = false;
+  const showOtp = () => { otpNeeded = true; if (otpInput) { otpInput.style.display = 'block'; otpInput.focus(); } };
   let status;
   try {
     const r = await fetch('/api/control/status', { cache: 'no-store' });
@@ -11192,14 +11215,15 @@ document.querySelector('[data-page="page-tiktok"]')?.addEventListener('click', (
   // Auto-login con token guardado o token de owner por defecto
   const explicitLogout = localStorage.getItem('pb_explicit_logout') === '1';
   const savedToken = explicitLogout ? '' : (localStorage.getItem('pb_control_token') || '');
-  const tryToken = async (tk) => {
+  const tryToken = async (tk, otp) => {
     if (!tk) return false;
     try {
       const res = await fetch('/api/control/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: tk })
+        body: JSON.stringify(otp ? { token: tk, otp } : { token: tk })
       });
+      if (res.status === 401) { const d = await res.clone().json().catch(() => ({})); if (d && d.otpRequired) showOtp(); }
       if (res.ok) {
         localStorage.removeItem('pb_explicit_logout');
         localStorage.setItem('pb_control_token', tk);
@@ -11210,8 +11234,7 @@ document.querySelector('[data-page="page-tiktok"]')?.addEventListener('click', (
     return false;
   };
   if (savedToken && await tryToken(savedToken)) return;
-  // Si el token guardado quedó viejo, probar la clave por defecto una vez.
-  if (!explicitLogout && savedToken !== '' && await tryToken('')) return;
+  // (Se quitó el intento con "clave por defecto" vacía: el servidor nunca debe aceptar una clave vacía.)
 
   gate.style.display = 'flex';
   setTimeout(() => input.focus(), 100);
@@ -11228,15 +11251,29 @@ document.querySelector('[data-page="page-tiktok"]')?.addEventListener('click', (
         const modalInner = gate.querySelector('div[style*="max-width"]') || gate.children[0];
         if (modalInner) modalInner.appendChild(accBox);
       }
-      accBox.innerHTML = `
-        <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;text-align:center">O entra con una cuenta guardada:</div>
-        ${savedAccs.map(a => `
-          <button class="btn btn-secondary btn-sm" style="width:100%;padding:8px;display:flex;align-items:center;justify-content:space-between;font-size:11px" onclick="localStorage.removeItem('pb_explicit_logout'); localStorage.setItem('pb_control_token', '${a.token}'); localStorage.setItem('pb_role', '${a.role || 'owner'}'); location.reload();">
-            <span>${a.role === 'owner' ? '👑' : '⭐'} ${a.name}</span>
-            <span style="color:#22d3ee;font-size:10px">Entrar →</span>
-          </button>
-        `).join('')}
-      `;
+      // Se arma con DOM (antes era innerHTML con el nombre y la clave dentro de un onclick: XSS)
+      accBox.textContent = '';
+      const lbl = document.createElement('div');
+      lbl.style.cssText = 'font-size:11px;color:var(--text-muted);margin-bottom:4px;text-align:center';
+      lbl.textContent = 'O entra con una cuenta guardada:';
+      accBox.appendChild(lbl);
+      savedAccs.forEach(a => {
+        const b = document.createElement('button');
+        b.className = 'btn btn-secondary btn-sm';
+        b.style.cssText = 'width:100%;padding:8px;display:flex;align-items:center;justify-content:space-between;font-size:11px';
+        const n = document.createElement('span'); n.textContent = (a.role === 'owner' ? '👑 ' : '⭐ ') + String(a.name || '');
+        const go = document.createElement('span'); go.style.cssText = 'color:#22d3ee;font-size:10px'; go.textContent = 'Entrar →';
+        b.append(n, go);
+        b.addEventListener('click', async () => {
+          localStorage.removeItem('pb_explicit_logout');
+          localStorage.setItem('pb_role', String(a.role || 'owner'));
+          if (!(await tryToken(String(a.token || ''), otpInput && otpInput.value))) {
+            err.textContent = otpNeeded ? 'Escribe el código de 2 pasos y vuelve a tocar la cuenta' : 'Esa cuenta guardada ya no es válida';
+            err.style.display = 'block';
+          }
+        });
+        accBox.appendChild(b);
+      });
     }
   } catch (_) {}
 
@@ -11251,10 +11288,11 @@ document.querySelector('[data-page="page-tiktok"]')?.addEventListener('click', (
     btn.textContent = 'Verificando...';
     err.style.display = 'none';
     try {
+      const otp = otpInput ? otpInput.value.trim() : '';
       const res = await fetch('/api/control/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token })
+        body: JSON.stringify(otp ? { token, otp } : { token })
       });
       if (res.ok) {
         localStorage.removeItem('pb_explicit_logout');
@@ -11262,7 +11300,10 @@ document.querySelector('[data-page="page-tiktok"]')?.addEventListener('click', (
         location.reload();
         return;
       }
-      err.textContent = 'Clave incorrecta';
+      const d = await res.json().catch(() => ({}));
+      if (d && d.otpRequired) { showOtp(); err.textContent = otp ? 'Código de 2 pasos incorrecto' : 'Escribe el código de 2 pasos'; }
+      else if (res.status === 429) err.textContent = d.error || 'Demasiados intentos, espera unos minutos';
+      else err.textContent = 'Clave incorrecta';
       err.style.display = 'block';
     } catch (e) {
       err.textContent = 'Error: ' + e.message;
@@ -11274,6 +11315,7 @@ document.querySelector('[data-page="page-tiktok"]')?.addEventListener('click', (
 
   btn.addEventListener('click', submit);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+  if (otpInput) otpInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
 })();
 </script>
 </body>

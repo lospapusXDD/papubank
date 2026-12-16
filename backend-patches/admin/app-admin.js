@@ -1,3 +1,9 @@
+// ── Escapar texto antes de meterlo en HTML (agregado en backend-patches) ──
+// Antes los mensajes del chat/muro/DMs, nicks, IPs y resultados SQL se pintaban crudos:
+// cualquier usuario podía meter <img onerror=...> y ejecutar código en el navegador del
+// admin, que tiene acceso a shell/SQL de la PC.
+function __e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function __j(s) { return __e(JSON.stringify(String(s == null ? '' : s))); } // argumento seguro dentro de onclick="..."
 // PapusBank Web Admin Control Center
 // Multi-Theme, Real-Time Filters, Segmented Balance Modes & Management
 
@@ -84,7 +90,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   loadData();
-  setInterval(loadData, 5000);
+  setInterval(() => { if (!document.hidden) loadData(); }, 5000); // no consultar con la pestaña oculta
 });
 
 // ─── Carga de Datos del Servidor ─────────────────────────────────────────────
@@ -191,13 +197,13 @@ function renderUsersTable(list) {
     const statusText = u.banned ? '<span style="color:var(--danger)">Baneado</span>' : (bank.frozen ? '<span style="color:var(--warning)">Congelado</span>' : '<span style="color:var(--success)">Activo</span>');
     
     const rawIp = u.lastLoginIp || u.last_login_ip || '';
-    const ipCode = rawIp ? '<code style="background:rgba(255,255,255,0.06); padding:3px 6px; border-radius:4px; font-size:0.8rem; border:1px solid var(--border);">' + rawIp + '</code>' : '<span style="color:var(--text-muted)">Sin registro</span>';
+    const ipCode = rawIp ? '<code style="background:rgba(255,255,255,0.06); padding:3px 6px; border-radius:4px; font-size:0.8rem; border:1px solid var(--border);">' + __e(rawIp) + '</code>' : '<span style="color:var(--text-muted)">Sin registro</span>';
     
     const geoId = 'geo-info-' + (u.nick || i).replace(/[^a-zA-Z0-9]/g, '_');
 
     htmlUsers += '<tr>' +
-      '<td><strong>' + u.nick + '</strong> ' + (isAdm ? '⭐' : '') + '</td>' +
-      '<td>' + (u.rank || 'user') + '</td>' +
+      '<td><strong>' + __e(u.nick) + '</strong> ' + (isAdm ? '⭐' : '') + '</td>' +
+      '<td>' + __e(u.rank || 'user') + '</td>' +
       '<td><strong>' + bal.toLocaleString('es-CO') + ' PPC</strong></td>' +
       '<td>' +
         '<div>' + ipCode + '</div>' +
@@ -205,15 +211,15 @@ function renderUsersTable(list) {
       '</td>' +
       '<td>' + statusText + '</td>' +
       '<td>' +
-        '<button class="btn btn-primary" onclick="setBalPrompt(\'' + u.nick + '\', ' + bal + ')">✏️ Saldo</button> ' +
-        '<button class="btn btn-success" style="background:#8b5cf6;" onclick="editClanPrompt(\'' + u.nick + '\')">🛡️ Clan</button> ' +
+        '<button class="btn btn-primary" onclick="setBalPrompt(' + __j(u.nick) + ', ' + bal + ')">✏️ Saldo</button> ' +
+        '<button class="btn btn-success" style="background:#8b5cf6;" onclick="editClanPrompt(' + __j(u.nick) + ')">🛡️ Clan</button> ' +
         (u.banned ?
-          '<button class="btn btn-primary" style="background:#f59e0b;" onclick="openBanEditor(\'' + u.nick + '\')">✏️ Editar Ban</button> ' +
-          '<button class="btn btn-success" onclick="unbanUserDirectly(\'' + u.nick + '\')">✅ Desbanear</button> '
+          '<button class="btn btn-primary" style="background:#f59e0b;" onclick="openBanEditor(' + __j(u.nick) + ')">✏️ Editar Ban</button> ' +
+          '<button class="btn btn-success" onclick="unbanUserDirectly(' + __j(u.nick) + ')">✅ Desbanear</button> '
           :
-          '<button class="btn btn-danger" onclick="openBanEditor(\'' + u.nick + '\')">🚫 Banear</button> '
+          '<button class="btn btn-danger" onclick="openBanEditor(' + __j(u.nick) + ')">🚫 Banear</button> '
         ) +
-        '<button class="btn btn-nuke" onclick="deleteUser(\'' + u.nick + '\')">☠️</button>' +
+        '<button class="btn btn-nuke" onclick="deleteUser(' + __j(u.nick) + ')">☠️</button>' +
       '</td>' +
     '</tr>';
   }
@@ -248,13 +254,13 @@ function renderTxsTable(list) {
     const fromNick = t.from_nick || t.fromNick || t.from || '-';
     const toNick   = t.to_nick   || t.toNick   || t.to   || '-';
     htmlTxs += '<tr>' +
-      '<td>#' + t.id + '</td>' +
-      '<td>' + (t.type || 'Transfer') + '</td>' +
-      '<td>' + fromNick + '</td>' +
-      '<td>' + toNick + '</td>' +
+      '<td>#' + __e(t.id) + '</td>' +
+      '<td>' + __e(t.type || 'Transfer') + '</td>' +
+      '<td>' + __e(fromNick) + '</td>' +
+      '<td>' + __e(toNick) + '</td>' +
       '<td><strong>' + parseFloat(t.amount || 0).toLocaleString('es-CO') + ' PPC</strong></td>' +
       '<td>' + dateStr + '</td>' +
-      '<td><button class="btn btn-danger" style="padding:2px 8px;font-size:0.75rem" onclick="deleteTx(' + t.id + ')">🗑️</button></td>' +
+      '<td><button class="btn btn-danger" style="padding:2px 8px;font-size:0.75rem" onclick="deleteTx(' + __j(t.id) + ')">🗑️</button></td>' +
     '</tr>';
   }
   tBody.innerHTML = htmlTxs;
@@ -284,13 +290,13 @@ function renderChatTable(list) {
     const c = list[i];
     const dateStr = c.created_at ? new Date(c.created_at).toLocaleString() : '-';
     htmlChat += '<tr>' +
-      '<td>#' + c.id + '</td>' +
-      '<td><strong>' + c.nick + '</strong></td>' +
-      '<td>' + c.msg + '</td>' +
+      '<td>#' + __e(c.id) + '</td>' +
+      '<td><strong>' + __e(c.nick) + '</strong></td>' +
+      '<td>' + __e(c.msg) + '</td>' +
       '<td>' + dateStr + '</td>' +
       '<td>' +
-        '<button class="btn btn-primary" onclick="editChatMsg(' + c.id + ', \'' + (c.msg || '').replace(/'/g, "\\'") + '\')">✏️ Editar</button> ' +
-        '<button class="btn btn-danger" onclick="deleteChatMsg(' + c.id + ')">🗑️ Borrar</button>' +
+        '<button class="btn btn-primary" onclick="editChatMsg(' + __j(c.id) + ', ' + __j(c.msg || '') + ')">✏️ Editar</button> ' +
+        '<button class="btn btn-danger" onclick="deleteChatMsg(' + __j(c.id) + ')">🗑️ Borrar</button>' +
       '</td>' +
     '</tr>';
   }
@@ -309,13 +315,13 @@ function renderBoardTable(list) {
     const b = list[i];
     const dateStr = b.created_at ? new Date(b.created_at).toLocaleString() : '-';
     htmlBoard += '<tr>' +
-      '<td>#' + b.id + '</td>' +
-      '<td><strong>' + b.nick + '</strong></td>' +
-      '<td>' + b.msg + '</td>' +
+      '<td>#' + __e(b.id) + '</td>' +
+      '<td><strong>' + __e(b.nick) + '</strong></td>' +
+      '<td>' + __e(b.msg) + '</td>' +
       '<td>' + dateStr + '</td>' +
       '<td>' +
-        '<button class="btn btn-primary" onclick="editBoardPost(' + b.id + ', \'' + (b.msg || '').replace(/'/g, "\\'") + '\')">✏️ Editar</button> ' +
-        '<button class="btn btn-danger" onclick="deleteBoardPost(' + b.id + ')">🗑️ Borrar</button>' +
+        '<button class="btn btn-primary" onclick="editBoardPost(' + __j(b.id) + ', ' + __j(b.msg || '') + ')">✏️ Editar</button> ' +
+        '<button class="btn btn-danger" onclick="deleteBoardPost(' + __j(b.id) + ')">🗑️ Borrar</button>' +
       '</td>' +
     '</tr>';
   }
@@ -334,11 +340,11 @@ function renderLoansTable(list) {
     const l = list[i];
     const dateStr = l.created_at ? new Date(l.created_at).toLocaleString() : '-';
     htmlLoans += '<tr>' +
-      '<td>#' + l.id + '</td>' +
-      '<td><strong>' + (l.nick || l.borrower_nick || '-') + '</strong></td>' +
+      '<td>#' + __e(l.id) + '</td>' +
+      '<td><strong>' + __e(l.nick || l.borrower_nick || '-') + '</strong></td>' +
       '<td><strong>' + parseFloat(l.amount || 0).toLocaleString('es-CO') + ' PPC</strong></td>' +
-      '<td>' + (l.status || 'pending') + '</td>' +
-      '<td>' + (l.note || '-') + '</td>' +
+      '<td>' + __e(l.status || 'pending') + '</td>' +
+      '<td>' + __e(l.note || '-') + '</td>' +
       '<td>' + dateStr + '</td>' +
     '</tr>';
   }
@@ -403,16 +409,16 @@ async function runSqlQuery() {
     });
     const data = await res.json();
     if (!res.ok) {
-      container.innerHTML = '<div style="background:#7f1d1d; color:#fca5a5; padding:1rem; border-radius:8px;">❌ Error SQL: ' + (data.error || 'Error desconocido') + '</div>';
+      container.innerHTML = '<div style="background:#7f1d1d; color:#fca5a5; padding:1rem; border-radius:8px;">❌ Error SQL: ' + __e(data.error || 'Error desconocido') + '</div>';
       return;
     }
 
     if (Array.isArray(data.rows) && data.rows.length > 0) {
       const keys = Object.keys(data.rows[0]);
       let html = '<p style="color:var(--success); margin-bottom:0.5rem;">✅ Comando ' + (data.command || 'SELECT') + ' ejecutado (' + data.rows.length + ' filas devueltas)</p>';
-      html += '<table><thead><tr>' + keys.map(k => '<th>' + k + '</th>').join('') + '</tr></thead><tbody>';
+      html += '<table><thead><tr>' + keys.map(k => '<th>' + __e(k) + '</th>').join('') + '</tr></thead><tbody>';
       for (let r of data.rows) {
-        html += '<tr>' + keys.map(k => '<td>' + (typeof r[k] === 'object' ? JSON.stringify(r[k]) : r[k]) + '</td>').join('') + '</tr>';
+        html += '<tr>' + keys.map(k => '<td>' + __e(typeof r[k] === 'object' ? JSON.stringify(r[k]) : r[k]) + '</td>').join('') + '</tr>';
       }
       html += '</tbody></table>';
       container.innerHTML = html;
@@ -420,7 +426,7 @@ async function runSqlQuery() {
       container.innerHTML = '<div style="background:#064e3b; color:#34d399; padding:1rem; border-radius:8px;">✅ Comando ' + (data.command || 'SQL') + ' ejecutado exitosamente. Filas afectadas: ' + (data.rowCount || 0) + '</div>';
     }
   } catch (e) {
-    container.innerHTML = '<div style="background:#7f1d1d; color:#fca5a5; padding:1rem; border-radius:8px;">❌ Error de red: ' + e.message + '</div>';
+    container.innerHTML = '<div style="background:#7f1d1d; color:#fca5a5; padding:1rem; border-radius:8px;">❌ Error de red: ' + __e(e.message) + '</div>';
   }
 }
 
@@ -832,16 +838,16 @@ async function loadPapuwhatsConversations() {
 
     let html = '<option value="ALL">🌐 Ver todos los mensajes de todos los chats (' + convs.length + ' conversaciones)</option>';
     for (let c of convs) {
-      const pair = c.user1 + ' ↔ ' + c.user2;
+      const pair = __e(c.user1) + ' ↔ ' + __e(c.user2);
       const lastDate = c.last_message_at ? new Date(c.last_message_at).toLocaleDateString() : '';
-      html += '<option value="' + c.user1 + '|' + c.user2 + '">💬 ' + pair + ' (' + c.total_messages + ' msgs - Ult: ' + lastDate + ')</option>';
+      html += '<option value="' + __e(c.user1 + '|' + c.user2) + '">💬 ' + pair + ' (' + __e(c.total_messages) + ' msgs - Ult: ' + lastDate + ')</option>';
     }
     select.innerHTML = html;
 
     // Cargar por defecto la primera opción
     loadPapuwhatsMessages(select.value);
   } catch (e) {
-    select.innerHTML = '<option value="">Error cargando lista de chats: ' + e.message + '</option>';
+    select.innerHTML = '<option value="">Error cargando lista de chats: ' + __e(e.message) + '</option>';
   }
 }
 
@@ -873,19 +879,19 @@ async function loadPapuwhatsMessages(val) {
       const readBadge = m.read ? '<span style="color:var(--success)">✓✓ Leído</span>' : '<span style="color:var(--text-muted)">✓ Enviado</span>';
       
       html += '<tr>' +
-        '<td>#' + m.id + '</td>' +
-        '<td><strong>' + m.from_nick + '</strong></td>' +
-        '<td><strong>' + m.to_nick + '</strong></td>' +
-        '<td>' + (m.msg || m.text || '') + '</td>' +
+        '<td>#' + __e(m.id) + '</td>' +
+        '<td><strong>' + __e(m.from_nick) + '</strong></td>' +
+        '<td><strong>' + __e(m.to_nick) + '</strong></td>' +
+        '<td>' + __e(m.msg || m.text || '') + '</td>' +
         '<td>' + readBadge + '</td>' +
         '<td>' + dateStr + '</td>' +
-        '<td><button class="btn btn-danger" style="padding:2px 8px;font-size:0.75rem" onclick="deletePapuwhatsMsg(' + m.id + ')">🗑️ Eliminar</button></td>' +
+        '<td><button class="btn btn-danger" style="padding:2px 8px;font-size:0.75rem" onclick="deletePapuwhatsMsg(' + __j(m.id) + ')">🗑️ Eliminar</button></td>' +
       '</tr>';
     }
     tbody.innerHTML = html;
 
   } catch (e) {
-    tbody.innerHTML = '<tr><td colspan="7" style="color:var(--danger)">Error: ' + e.message + '</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" style="color:var(--danger)">Error: ' + __e(e.message) + '</td></tr>';
   }
 }
 
