@@ -451,8 +451,7 @@ El backend NO está en este repo. Está en la PC Linux del usuario, manejado por
     - Faltaban 10 fandoms: Berserk, Chainsaw, Death Note, Elfen, Re:Zero, Rimuru, Bocchi, Vocaloid, Mushoku, Flores
     - Ahora todos suman `(rank.mult - 1)` al multiplicador base
 
-**Credenciales de usuario**:
-- Login: `solariswat` / `nosexd103`
+**Credenciales de usuario**: (eliminadas por seguridad el 16-dic-2026 — nunca guardar contraseñas en este archivo público; usar un gestor de contraseñas. La contraseña que estaba aquí debe considerarse comprometida y cambiarse.)
 
 **Fixes sesión 20 (auditoría multi-agente + P-USD para usuarios)**:
 
