@@ -1,0 +1,393 @@
+/* ═══════════════════════════════════════════════════════════════════
+   PapusBank · Rediseño moderno (css/modern.css)  —  va al final de todo.
+   Objetivo: aspecto más limpio y actual SIN costo de rendimiento.
+   · Superficies sólidas (nada de backdrop-filter / vidrio).
+   · Sin animaciones infinitas; transiciones cortas solo en hover/pulsar.
+   · Sombras baratas (una sola sombra pequeña o borde).
+   · Colores basados en var(--primary)/var(--secondary) para respetar los temas
+     y colores propios de Personalizar.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+    --md-bg: #070c18;
+    --md-surface: #0e1628;
+    --md-surface-2: #131e34;
+    --md-surface-3: #18253f;
+    --md-line: rgba(148, 180, 230, .10);
+    --md-line-2: rgba(148, 180, 230, .18);
+    --md-text: #e8eefb;
+    --md-muted: #93a4c3;
+    --md-r: 18px;
+    --md-r-sm: 12px;
+    --md-shadow: 0 1px 0 rgba(255, 255, 255, .035) inset, 0 8px 20px -16px rgba(0, 0, 0, .9);
+}
+
+/* ── Tipografía: títulos limpios (Inter), Orbitron solo para la marca ── */
+body, button, input, select, textarea { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+body { color: var(--md-text); -webkit-font-smoothing: antialiased; }
+.section-title, .dash-card-title, h1, h2, h3, .page-title, .ps-card h3, .stat-value,
+.bank-card-balance, .modal-header h2, .modal-header h3 {
+    font-family: 'Inter', system-ui, sans-serif !important;
+    letter-spacing: -.01em;
+}
+.section-title { font-size: 17px; font-weight: 700; color: var(--md-text); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+.page-title, #page-header-title { font-family: 'Inter', system-ui, sans-serif !important; font-weight: 700; letter-spacing: -.01em; font-size: 17px; }
+
+/* ── Fondo: el fondo de pantalla queda, pero más oscuro y tranquilo para que resalten las tarjetas ── */
+html.pb-lite body::before { filter: brightness(.55) saturate(.85); }
+html.pb-lite body::after {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(7, 12, 24, .55), rgba(7, 12, 24, .78));
+}
+
+/* ── Tarjetas: superficie sólida, borde fino, radio consistente ── */
+.glass-card, .stat-card, .form-panel, .ps-card, .pl-card, .v4-card, .cs-card, .pv-card, .modal-card, .info-box {
+    background: var(--md-surface) !important;
+    border: 1px solid var(--md-line) !important;
+    border-radius: var(--md-r) !important;
+    box-shadow: var(--md-shadow) !important;
+}
+.glass-card { padding: 20px; }
+.page-inner { padding-top: 18px; }
+.grid-container { gap: 16px; }
+
+/* ── Cabecera ── */
+#top-header, #main-header {
+    background: #080e1c !important;
+    border-bottom: 1px solid var(--md-line) !important;
+    box-shadow: none !important;
+}
+.header-user-widget { background: var(--md-surface-2) !important; border: 1px solid var(--md-line) !important; border-radius: 999px !important; }
+.header-user-text #header-user-nick { font-weight: 600; }
+.btn-icon, #hamburger-btn { border-radius: 12px !important; }
+
+/* ── Menú lateral ── */
+#sidebar { background: #080e1c !important; border-right: 1px solid var(--md-line) !important; }
+.sidebar-link {
+    border-radius: 12px !important;
+    margin: 2px 10px !important;
+    padding: 10px 12px !important;
+    color: #b9c6de !important;
+    border: 1px solid transparent !important;
+    font-weight: 500;
+    transition: background-color .15s ease, color .15s ease;
+}
+.sidebar-link i { width: 20px; text-align: center; color: #7f90af; transition: color .15s ease; }
+.sidebar-link:hover { background: var(--md-surface-2) !important; color: var(--md-text) !important; }
+.sidebar-link.active {
+    background: color-mix(in srgb, var(--primary) 14%, var(--md-surface)) !important;
+    color: #fff !important;
+    border-color: color-mix(in srgb, var(--primary) 28%, transparent) !important;
+    box-shadow: none !important;
+}
+.sidebar-link.active i { color: var(--primary); }
+.nav-section-label { font-size: 10.5px !important; letter-spacing: .12em !important; color: #61708c !important; font-weight: 700; padding-left: 22px !important; }
+
+/* ── Saludo ── */
+.pb-greet h1, .pb-greet h2, .pb-greet { letter-spacing: -.02em; }
+
+/* ── Tarjeta de saldo: jerarquía clara ── */
+.bank-card {
+    background:
+        radial-gradient(420px 220px at 100% 0%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 70%),
+        linear-gradient(145deg, #142447 0%, #0d1830 55%, #0a1224 100%) !important;
+    border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 14px 30px -22px rgba(0, 0, 0, .95) !important;
+    padding: 22px 22px 20px !important;
+}
+.bank-card::before { opacity: .35; }
+.bank-card-logo { font-size: 11px !important; letter-spacing: 2.5px !important; color: #a9bad8 !important; }
+.bank-card-sub {
+    margin: 18px 0 4px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    text-transform: uppercase;
+    letter-spacing: .1em !important;
+    color: #8fa3c6 !important;
+}
+.bank-card-balance {
+    font-size: clamp(40px, 11vw, 56px) !important;
+    font-weight: 800 !important;
+    letter-spacing: -.03em !important;
+    color: #fff !important;
+    font-variant-numeric: tabular-nums;
+    text-shadow: none !important;
+}
+.bank-card-bottom { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .07); }
+.bank-card-number { font-family: 'Inter', monospace !important; letter-spacing: 2px !important; color: #8fa3c6 !important; }
+#bank-card-holder { background: rgba(255, 255, 255, .07); padding: 4px 10px; border-radius: 999px; font-size: 10.5px !important; letter-spacing: 1.5px !important; color: #c9d6ee; }
+
+/* ── Estadísticas ── */
+.stat-card { padding: 14px 16px !important; }
+.stat-icon { border-radius: 12px !important; width: 38px !important; height: 38px !important; }
+.stat-label { font-size: 11.5px !important; color: var(--md-muted) !important; font-weight: 500; text-transform: none !important; letter-spacing: 0 !important; }
+.stat-value { font-size: 18px !important; font-weight: 700 !important; color: var(--md-text) !important; font-variant-numeric: tabular-nums; }
+
+/* ── Accesos rápidos ── */
+.quick-action-btn {
+    background: var(--md-surface) !important;
+    border: 1px solid var(--md-line) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+    color: #d6e0f2 !important;
+    font-weight: 600 !important;
+    transition: background-color .15s ease, border-color .15s ease, transform .1s ease !important;
+}
+.quick-action-btn i {
+    border-radius: 12px !important;
+    background: color-mix(in srgb, var(--c, var(--primary)) 14%, transparent) !important;
+    box-shadow: none !important;
+}
+.quick-action-btn:hover { background: var(--md-surface-2) !important; border-color: color-mix(in srgb, var(--c, var(--primary)) 40%, transparent) !important; }
+.quick-action-btn:active { transform: scale(.97); }
+
+/* ── Botones ── */
+.btn { border-radius: 12px !important; font-weight: 600 !important; letter-spacing: 0 !important; transition: background-color .15s ease, border-color .15s ease, transform .1s ease !important; }
+.btn:active { transform: scale(.98); }
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--secondary))) !important;
+    color: #03121c !important;
+    border: none !important;
+    box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--primary) 80%, transparent) !important;
+    text-shadow: none !important;
+}
+.btn-secondary { background: var(--md-surface-2) !important; border: 1px solid var(--md-line-2) !important; color: #d6e0f2 !important; box-shadow: none !important; }
+.btn-secondary:hover { background: var(--md-surface-3) !important; border-color: color-mix(in srgb, var(--primary) 40%, transparent) !important; }
+.btn-danger { border-radius: 12px !important; }
+
+/* ── Formularios ── */
+.form-control, .input-field input, .adm-input, .adm-select, select.form-control, textarea.form-control {
+    background: #0a1222 !important;
+    border: 1px solid var(--md-line-2) !important;
+    border-radius: 12px !important;
+    color: var(--md-text) !important;
+    box-shadow: none !important;
+}
+.form-control:focus, .input-field input:focus { border-color: var(--primary) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent) !important; outline: none; }
+.form-label { color: #b9c6de !important; font-weight: 600 !important; font-size: 13px !important; }
+
+/* ── Listas y tablas ── */
+.tx-item, .tf-msg-card {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid var(--md-line) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 12px 4px !important;
+}
+.tx-item:last-child { border-bottom: none !important; }
+.tx-item:hover { background: rgba(255, 255, 255, .02) !important; }
+.data-table th { color: var(--md-muted) !important; font-size: 11.5px !important; text-transform: uppercase; letter-spacing: .06em; font-weight: 600 !important; border-bottom: 1px solid var(--md-line-2) !important; }
+.data-table td { border-bottom: 1px solid var(--md-line) !important; }
+.empty-msg { color: var(--md-muted) !important; }
+
+/* ── Modales ── */
+.modal-overlay, .modal-backdrop { background: rgba(3, 6, 14, .82) !important; }
+.modal-card { background: var(--md-surface) !important; }
+.modal-header { border-bottom: 1px solid var(--md-line) !important; }
+
+/* ── Login / registro: fondo totalmente opaco (antes se transparentaba el dashboard) ── */
+html.pb-lite body #auth-overlay, html body #auth-overlay { background: #060b17 !important; }
+.auth-container, .form-content {
+    background: var(--md-surface) !important;
+    border: 1px solid var(--md-line) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 20px 50px -30px rgba(0, 0, 0, .9) !important;
+}
+
+/* ── Reproductor ── */
+#music-player-bar, #mini-player { background: #080e1c !important; border-top: 1px solid var(--md-line) !important; }
+
+/* ── Móvil: espaciados más cómodos ── */
+@media (max-width: 640px) {
+    .glass-card { padding: 16px; }
+    .page-inner { padding-left: 14px; padding-right: 14px; }
+    .bank-card { padding: 20px 18px 18px !important; }
+    .stat-card { padding: 12px 14px !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODOS "INTERMEDIO" (html.pb-mid) y "MÁXIMO" (html.pb-rich) — comparten vidrio y animaciones.
+   Vidrio desenfocado, fondo animado, entradas, brillos y efectos al pasar/pulsar.
+   En "Fluido" (html.pb-lite) no se aplica nada de esto.
+   ═══════════════════════════════════════════════════════════════════ */
+@property --pb-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+/* Fondo animado: auroras de color que se mueven despacio sobre el fondo de pantalla */
+html:is(.pb-rich, .pb-mid) body::before,
+html:is(.pb-rich, .pb-mid) body::after {
+    content: ''; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+    will-change: transform;
+}
+html:is(.pb-rich, .pb-mid) body::before {
+    background:
+        radial-gradient(closest-side, color-mix(in srgb, var(--primary) 55%, transparent), transparent 70%) 12% 18% / 55% 55% no-repeat,
+        radial-gradient(closest-side, color-mix(in srgb, var(--secondary) 40%, transparent), transparent 70%) 85% 30% / 50% 50% no-repeat,
+        linear-gradient(180deg, rgba(7, 12, 24, .45), rgba(7, 12, 24, .7));
+    animation: pbAuroraA 22s ease-in-out infinite alternate;
+}
+html:is(.pb-rich, .pb-mid) body::after {
+    background:
+        radial-gradient(closest-side, rgba(168, 85, 247, .42), transparent 70%) 70% 85% / 55% 55% no-repeat,
+        radial-gradient(closest-side, rgba(255, 79, 216, .26), transparent 70%) 20% 90% / 45% 45% no-repeat;
+    animation: pbAuroraB 28s ease-in-out infinite alternate;
+}
+@keyframes pbAuroraA { from { transform: translate3d(-3%, -2%, 0) scale(1); } to { transform: translate3d(4%, 3%, 0) scale(1.08); } }
+@keyframes pbAuroraB { from { transform: translate3d(3%, 2%, 0) scale(1.05); } to { transform: translate3d(-4%, -3%, 0) scale(1); } }
+
+/* Vidrio */
+html:is(.pb-rich, .pb-mid) .glass-card, html:is(.pb-rich, .pb-mid) .stat-card, html:is(.pb-rich, .pb-mid) .ps-card, html:is(.pb-rich, .pb-mid) .pl-card,
+html:is(.pb-rich, .pb-mid) .v4-card, html:is(.pb-rich, .pb-mid) .modal-card, html:is(.pb-rich, .pb-mid) .quick-action-btn {
+    background: linear-gradient(160deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .015) 45%), rgba(14, 22, 40, .62) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.35);
+    backdrop-filter: blur(16px) saturate(1.35);
+    border-color: rgba(160, 200, 255, .14) !important;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 18px 40px -26px rgba(0, 0, 0, .9) !important;
+}
+html:is(.pb-rich, .pb-mid) #top-header, html:is(.pb-rich, .pb-mid) #main-header, html:is(.pb-rich, .pb-mid) #sidebar,
+html:is(.pb-rich, .pb-mid) #music-player-bar, html:is(.pb-rich, .pb-mid) #mini-player {
+    background: rgba(8, 14, 28, .72) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    backdrop-filter: blur(18px) saturate(1.3);
+}
+html:is(.pb-rich, .pb-mid) .auth-container, html:is(.pb-rich, .pb-mid) .form-content {
+    background: rgba(14, 22, 40, .7) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(1.3);
+    backdrop-filter: blur(20px) saturate(1.3);
+}
+html:is(.pb-rich, .pb-mid) body #auth-overlay { background: rgba(6, 11, 23, .55) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+/* Tarjeta de saldo: borde de luz que gira y brillo que pasa */
+html:is(.pb-rich, .pb-mid) .bank-card {
+    background:
+        radial-gradient(420px 220px at 100% 0%, color-mix(in srgb, var(--primary) 34%, transparent), transparent 70%),
+        radial-gradient(380px 240px at 0% 100%, color-mix(in srgb, var(--secondary) 20%, transparent), transparent 70%),
+        linear-gradient(145deg, rgba(20, 36, 71, .85) 0%, rgba(13, 24, 48, .85) 55%, rgba(10, 18, 36, .9) 100%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 30%, transparent), 0 24px 50px -28px color-mix(in srgb, var(--primary) 70%, transparent) !important;
+}
+html:is(.pb-rich, .pb-mid) .bank-card-shimmer { display: block !important; }
+html:is(.pb-rich, .pb-mid) .bank-card-balance {
+    background: linear-gradient(90deg, #fff 0%, color-mix(in srgb, var(--primary) 60%, #fff) 50%, #fff 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent !important;
+}
+
+/* Entradas animadas de las tarjetas (las marca perf.js al abrir cada página) */
+html:is(.pb-rich, .pb-mid) .pb-enter { animation: pbEnter .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--pb-i, 0) * 45ms); }
+@keyframes pbEnter { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.985); } to { opacity: 1; transform: none; } }
+
+/* Hover / pulsar */
+@media (hover: hover) {
+    html:is(.pb-rich, .pb-mid) .glass-card, html:is(.pb-rich, .pb-mid) .stat-card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+    html:is(.pb-rich, .pb-mid) .stat-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--primary) 40%, transparent) !important; }
+    html:is(.pb-rich, .pb-mid) .quick-action-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--c, var(--primary)) 90%, transparent) !important; }
+    html:is(.pb-rich, .pb-mid) .quick-action-btn:hover i { transform: scale(1.08); }
+    html:is(.pb-rich, .pb-mid) .btn-primary:hover { filter: brightness(1.08); box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--primary) 90%, transparent) !important; }
+    html:is(.pb-rich, .pb-mid) .sidebar-link:hover { transform: translateX(2px); }
+}
+html:is(.pb-rich, .pb-mid) .quick-action-btn i { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+html:is(.pb-rich, .pb-mid) .sidebar-link { transition: background-color .2s ease, color .2s ease, transform .2s ease; }
+html:is(.pb-rich, .pb-mid) .btn, html:is(.pb-rich, .pb-mid) .quick-action-btn { transition: transform .18s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease, filter .2s ease !important; }
+html:is(.pb-rich, .pb-mid) .btn:active, html:is(.pb-rich, .pb-mid) .quick-action-btn:active { transform: scale(.96); }
+
+/* Botón principal con brillo que recorre */
+html:is(.pb-rich, .pb-mid) .btn-primary { position: relative; overflow: hidden; }
+html:is(.pb-rich, .pb-mid) .btn-primary::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .35) 50%, transparent 70%);
+    transform: translateX(-120%);
+    animation: pbSheen 4.5s ease-in-out infinite;
+}
+@keyframes pbSheen { 0%, 60% { transform: translateX(-120%); } 80%, 100% { transform: translateX(120%); } }
+
+/* Cambio de página suave */
+html:is(.pb-rich, .pb-mid) .page.active > .page-inner { animation: pbPageIn .35s ease both; }
+@keyframes pbPageIn { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+    html:is(.pb-rich, .pb-mid) body::before, html:is(.pb-rich, .pb-mid) body::after, html:is(.pb-rich, .pb-mid) .pb-enter,
+    html:is(.pb-rich, .pb-mid) .btn-primary::after, html:is(.pb-rich, .pb-mid) .page.active > .page-inner { animation: none !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   INTERMEDIO (html.pb-mid): vidrio + animaciones, pero cuidado con gama media
+   ═══════════════════════════════════════════════════════════════════ */
+/* Menos desenfoque que en Máximo (el desenfoque es lo que más cuesta en una GPU móvil) */
+html.pb-mid .glass-card, html.pb-mid .stat-card, html.pb-mid .ps-card, html.pb-mid .pl-card,
+html.pb-mid .v4-card, html.pb-mid .modal-card, html.pb-mid .quick-action-btn {
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    backdrop-filter: blur(10px) saturate(1.2);
+}
+html.pb-mid #top-header, html.pb-mid #main-header, html.pb-mid #sidebar,
+html.pb-mid #music-player-bar, html.pb-mid #mini-player,
+html.pb-mid .auth-container, html.pb-mid .form-content, html.pb-mid .bank-card {
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    backdrop-filter: blur(10px) saturate(1.2);
+}
+/* Mientras se hace scroll se quita el desenfoque (se ve casi igual, pero el scroll va suave) */
+html.pb-mid.pb-scrolling .glass-card, html.pb-mid.pb-scrolling .stat-card, html.pb-mid.pb-scrolling .ps-card,
+html.pb-mid.pb-scrolling .pl-card, html.pb-mid.pb-scrolling .v4-card, html.pb-mid.pb-scrolling .quick-action-btn,
+html.pb-mid.pb-scrolling #top-header, html.pb-mid.pb-scrolling #main-header, html.pb-mid.pb-scrolling #sidebar,
+html.pb-mid.pb-scrolling #music-player-bar, html.pb-mid.pb-scrolling #mini-player, html.pb-mid.pb-scrolling .bank-card {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: rgba(14, 22, 40, .9) !important;
+}
+/* Fondo con auroras quietas (sin animación continua) y sin brillo que recorre los botones */
+html.pb-mid body::before, html.pb-mid body::after { animation: none !important; will-change: auto; }
+html.pb-mid .btn-primary::after { display: none !important; }
+html.pb-mid .bank-card-shimmer { display: none !important; }
+/* Entradas más cortas */
+html.pb-mid .pb-enter { animation-duration: .4s; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   MÁXIMO (html.pb-rich): lo más rico
+   ═══════════════════════════════════════════════════════════════════ */
+html.pb-rich .glass-card, html.pb-rich .stat-card, html.pb-rich .ps-card, html.pb-rich .pl-card,
+html.pb-rich .v4-card, html.pb-rich .modal-card, html.pb-rich .quick-action-btn {
+    -webkit-backdrop-filter: blur(20px) saturate(1.45);
+    backdrop-filter: blur(20px) saturate(1.45);
+}
+html.pb-rich .glass-card { position: relative; }
+/* Partículas flotantes en el fondo (solo Máximo) */
+.pb-max-particles { display: none; }
+html.pb-rich .pb-max-particles {
+    display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+}
+html.pb-rich .pb-max-particles i {
+    position: absolute; bottom: -12px; width: 4px; height: 4px; border-radius: 50%;
+    background: color-mix(in srgb, var(--primary) 70%, #fff);
+    box-shadow: 0 0 8px 1px color-mix(in srgb, var(--primary) 60%, transparent);
+    opacity: 0;
+    animation: pbFloatUp linear infinite;
+}
+@keyframes pbFloatUp {
+    0% { transform: translate3d(0, 0, 0); opacity: 0; }
+    12% { opacity: .8; }
+    85% { opacity: .5; }
+    100% { transform: translate3d(var(--dx, 20px), -110vh, 0); opacity: 0; }
+}
+/* Borde de luz en la tarjeta de saldo */
+html.pb-rich .bank-card { position: relative; }
+html.pb-rich .bank-card::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: conic-gradient(from var(--pb-ang, 0deg), transparent 0 60%, color-mix(in srgb, var(--primary) 85%, #fff) 75%, transparent 90%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: pbSpin 7s linear infinite;
+}
+@keyframes pbSpin { to { --pb-ang: 360deg; } }
+
+/* Pestaña oculta: se pausan todas las animaciones continuas (Intermedio y Máximo) */
+html.pb-hidden body::before, html.pb-hidden body::after, html.pb-hidden .btn-primary::after,
+html.pb-hidden .bank-card::after, html.pb-hidden .bank-card-shimmer, html.pb-hidden .pb-max-particles i,
+html.pb-hidden .pb-ambient { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+    html.pb-rich .pb-max-particles i, html.pb-rich .bank-card::after { animation: none !important; }
+}
+
+/* Selector de 3 modos: que quepa en móvil */
+.ps-row-perf { flex-wrap: wrap; row-gap: 8px; }
+.ps-perf button { padding: 8px 10px !important; font-size: 11.5px !important; white-space: nowrap; }

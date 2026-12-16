@@ -56,7 +56,7 @@
             '<div class="pl-chips">' + chips.join('') + '</div></div></div>';
     }
     function calcBlock(st) {
-        const plans = st.terms.map((t) => {
+        const plans = (st.terms || []).map((t) => {
             const it = Math.round(S.amount * t.rate);
             return '<button class="pl-plan' + (t.days === S.term ? ' on' : '') + '" data-term="' + t.days + '">' +
                 '<span class="pl-plan-d">' + t.days + '<small>días</small></span><span class="pl-plan-r">' + Math.round(t.rate * 100) + '% fijo</span>' +
@@ -103,7 +103,7 @@
             '<div class="pl-sub">Tu saldo: ' + f(balance) + ' PPC</div></div>';
     }
     function historyBlock(st) {
-        if (!st.history.length) return '';
+        if (!(st.history || []).length) return '';
         return '<div class="pl-card pl-in"><h3><i class="fa-solid fa-clock-rotate-left"></i> Historial</h3><div class="pl-hist">' + st.history.map((h) =>
             '<div class="pl-h"><div><b>' + f(h.principal) + ' PPC</b><small>' + h.termDays + ' días · ' + dateStr(h.takenAt) + '</small></div><div class="pl-h-r"><b>' + f(h.paid) + '</b><span class="pl-badge ' + (h.status === 'paid' ? 'pl-ok' : 'pl-warnb') + '">' + (h.status === 'paid' ? 'Pagado' : 'Pagado con mora') + '</span></div></div>').join('') + '</div></div>';
     }

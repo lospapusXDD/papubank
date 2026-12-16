@@ -318,10 +318,12 @@ async function giveKarma(targetNick) {
     } catch (e) { showToast ? showToast('Error: ' + e.message, '#ff4466') : alert('Error'); }
 }
 
-/* ─────────────── PAPUBOT (GROQ AI) — Conversación persistente por usuario ─────────────── */
-const PAPUBOT_GROQ_KEY = ['gsk_OhFQYt5ncZMBvj7x9ez4WG', 'dyb3FYcLQL8dWTcFCV907Up5iusAh3'].join('');
-const PAPUBOT_GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const PAPUBOT_GROQ_MODELS = ['openai/gpt-oss-20b', 'qwen/qwen3.8-27b'];
+/* ─────────────── PAPUBOT (IA) — Conversación persistente por usuario ───────────────
+ * La clave de la IA (Groq) YA NO vive en el navegador: el frontend llama al backend
+ * (POST /api/v4/ai/papubot, ver backend-patches/routes/ai_v4.js) y el servidor usa
+ * la variable de entorno GROQ_API_KEY. Si el endpoint aún no está desplegado,
+ * PapuBot responde con las respuestas rápidas locales (PAPUBOT_ANSWERS). */
+const PAPUBOT_AI_PATH = '/v4/ai/papubot';
 let _papubotHistory = [];
 let _papubotBusy = false;
 let _papubotLoaded = false;
@@ -535,31 +537,11 @@ async function _callGroqPapuBot(userMsg) {
         ..._papubotHistory.slice(-PAPUBOT_CONTEXT_WINDOW),
         { role: 'user', content: userMsg }
     ];
-    let lastErr = null;
-    for (const model of PAPUBOT_GROQ_MODELS) {
-        try {
-            const res = await fetch(PAPUBOT_GROQ_URL, {
-                method: 'POST',
-                headers: {
-                    'Authorization': 'Bearer ' + PAPUBOT_GROQ_KEY,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    model,
-                    messages,
-                    temperature: 0.7,
-                    max_tokens: 700
-                })
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error((data && data.error && data.error.message) || ('HTTP ' + res.status));
-            const reply = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-            if (reply && reply.trim()) return reply.trim();
-        } catch (err) {
-            lastErr = err;
-        }
-    }
-    throw lastErr || new Error('Sin respuesta de Groq');
+    // El servidor elige el modelo, limita tokens y aplica límite de uso por usuario.
+    const data = await apiFetch('POST', PAPUBOT_AI_PATH, { messages, mode: getPapuBotMode() });
+    const reply = data && (data.reply || (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content));
+    if (reply && String(reply).trim()) return String(reply).trim();
+    throw new Error('Sin respuesta de PapuBot');
 }
 
 function _papubotBubble(container, html, mine, id) {

@@ -1,0 +1,104 @@
+/* ═══════════════════════════════════════════════════════════════════
+   PapusBank · Modo rendimiento + pulido visual (css/lite.css)
+   Va al final de todas las hojas. Casi todo está bajo html.pb-lite (activo
+   por defecto; se apaga en Personalizar → Interfaz → Rendimiento), salvo los
+   detalles de accesibilidad de arriba, que valen siempre.
+   Idea: superficies sólidas en vez de vidrio desenfocado (backdrop-filter es
+   lo que más tironea en celulares y PCs modestas), una sola capa de fondo
+   fija y animaciones solo con transform/opacity.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Siempre: foco visible, números tabulares, respeto a "reducir movimiento" ── */
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.stat-value { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+/* ── Paleta de superficies del modo rendimiento ── */
+html.pb-lite {
+    --pb-surface: rgba(10, 19, 36, .90);
+    --pb-surface-2: rgba(15, 28, 52, .94);
+    --dark-card: var(--pb-surface);
+    --dark-card-hover: var(--pb-surface-2);
+    --pb-line: rgba(140, 200, 255, .11);
+    --pb-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 6px 14px -10px rgba(0, 0, 0, .7);
+    --adm-surface: rgba(10, 19, 36, .92);
+}
+
+/* 1) Sin vidrio desenfocado en ningún lado */
+html.pb-lite *, html.pb-lite *::before, html.pb-lite *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* 2) Fondo: una capa fija compuesta por la GPU en vez de background-attachment:fixed */
+html.pb-lite body {
+    background-image: none !important;
+    background-attachment: scroll !important;
+}
+html.pb-lite body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--pb-wall, linear-gradient(#030914, #030914));
+    background-size: cover;
+    background-position: center;
+    transform: translateZ(0);
+}
+
+/* 3) Tarjetas: superficie sólida con un brillo superior estático (sin spotlight que sigue al mouse) */
+html.pb-lite .glass-card,
+html.pb-lite .stat-card,
+html.pb-lite .v4-card, html.pb-lite .pl-card, html.pb-lite .cs-card,
+html.pb-lite .ps-card, html.pb-lite .pv-card, html.pb-lite .adm-card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .028), rgba(255, 255, 255, 0) 42%), var(--pb-surface) !important;
+    box-shadow: var(--pb-shadow) !important;
+}
+html.pb-lite .glass-card:hover,
+html.pb-lite .stat-card:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, 0) 42%), var(--pb-surface-2) !important;
+}
+html.pb-lite .quick-action-btn:hover { box-shadow: 0 6px 14px -10px color-mix(in srgb, var(--c, var(--primary)) 70%, transparent); }
+
+/* 4) Barras y paneles que antes eran translúcidos + blur */
+html.pb-lite #top-header, html.pb-lite #main-header { background: rgba(5, 11, 24, .96) !important; }
+html.pb-lite #sidebar { background: #050c1a !important; box-shadow: none !important; }
+html.pb-lite #music-player-bar, html.pb-lite #mini-player,
+html.pb-lite #lyrics-panel, html.pb-lite #floating-lyrics, html.pb-lite #chat-panel { background: rgba(4, 10, 22, .98) !important; }
+html.pb-lite .toast { background: rgba(10, 22, 44, .98) !important; }
+html.pb-lite .cp-tabs { background: rgba(8, 14, 32, .96) !important; }
+html.pb-lite .tn-tag, html.pb-lite .pf-banner-sound { background: rgba(0, 0, 0, .72) !important; }
+html.pb-lite .btn-ghost { background: rgba(0, 212, 255, .1); }
+html.pb-lite .input-field input { background: rgba(4, 10, 22, .85); }
+
+/* 5) Fondos de modales: más oscuros en vez de desenfocados */
+html.pb-lite .modal-overlay, html.pb-lite .modal-backdrop, html.pb-lite .tn-modal,
+html.pb-lite .adm-drawer-backdrop, html.pb-lite .gfx-bg { background: rgba(2, 6, 14, .86) !important; }
+html.pb-lite #auth-overlay { background: rgba(3, 8, 20, .90) !important; }
+html.pb-lite .auth-container { background: rgba(6, 14, 32, .94) !important; box-shadow: 0 18px 40px -20px rgba(0, 0, 0, .8) !important; }
+html.pb-lite .overlay-panel { background: linear-gradient(160deg, #06122a, #040a18) !important; }
+html.pb-lite .gfx-stage { background: rgba(14, 22, 44, .96) !important; }
+
+/* 6) Animaciones infinitas decorativas: se reproducen una vez y se quedan quietas.
+      Los indicadores de carga (spinners) siguen girando. */
+html.pb-lite *:not(.fa-spin):not(.fa-spinner):not(.fa-circle-notch):not(.fa-pulse):not([class*="spin"]):not([class*="load"]):not([class*="skeleton"]):not([class*="typing"]):not([class*="dot"]) {
+    animation-iteration-count: 1 !important;
+}
+html.pb-lite .bank-card-shimmer { display: none !important; }
+
+/* 7) Desenfoques decorativos (filter: blur en manchas/brillos) fuera */
+html.pb-lite [class*="blob"], html.pb-lite [class*="orb"] { filter: none !important; }
+
+/* 8) Listas largas: el navegador no pinta lo que está fuera de pantalla */
+html.pb-lite .data-table tbody tr,
+html.pb-lite .tx-item, html.pb-lite .tf-msg-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 56px;
+}
+
+/* 9) Barra de scroll más discreta */
+html.pb-lite ::-webkit-scrollbar-thumb { background: rgba(0, 212, 255, .45); border-radius: 6px; }
+html.pb-lite ::-webkit-scrollbar-thumb:hover { background: var(--primary); }

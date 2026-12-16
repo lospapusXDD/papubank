@@ -26,7 +26,7 @@ function toggleChatPanel() {
     if (_chatOpen) {
         loadChat();
         _chatTimer = setInterval(() => {
-            if (_chatOpen) loadChat(true);
+            if (_chatOpen && !document.hidden) loadChat(true); // no consultar con la pestaña oculta
         }, 5000);
     }
 }

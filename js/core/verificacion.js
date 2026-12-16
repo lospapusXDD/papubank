@@ -7,7 +7,8 @@ function _vfNorm(m, nick) {
     const typeLabels = { verification: 'Código de verificación', code: 'Código de verificación', login: 'Inicio de sesión', transfer: 'Transferencia', gift: 'Regalo', system: 'Aviso del sistema' };
     return {
         id: m.id,
-        nick: m.nick || m.to || m.recipient || '',
+        nick: m.nick || m.to || m.to_nick || m.toNick || m.recipient || m.user || m.user_nick || '',
+        broadcast: m.broadcast === true || m.nick === '*' || m.to === '*' || m.scope === 'all',
         title: m.title || d.title || typeLabels[m.type] || 'Mensaje',
         body: m.body || m.message || d.body || d.message || d.text || '',
         code: m.code || d.code || '',
@@ -41,12 +42,24 @@ async function loadVerificacionPage() {
     container.innerHTML = '<div class="empty-msg"><i class="fa-solid fa-spinner fa-spin"></i> Cargando mensajes...</div>';
     try {
         const db = window._db;
-        const snap = await window._fbGetDocs(window._fbCollection(db, 'notifications'));
         const me = String((currentUser && currentUser.nick) || '').toLowerCase();
         const msgs = [];
-        snap.forEach(d => msgs.push(_vfNorm({ id: d.id, ...d.data() })));
-        // Privacidad: nunca mostrar mensajes dirigidos a otro usuario
-        const mine = msgs.filter(m => !m.nick || !me || String(m.nick).toLowerCase() === me).sort((a, b) => b.ms - a.ms);
+        // Preferir el endpoint que filtra en el servidor (parche v4): así los
+        // códigos de otros usuarios ni siquiera llegan a este navegador.
+        let serverFiltered = false;
+        try {
+            const r = await apiFetch('GET', '/v4/notifications/mine');
+            const arr = Array.isArray(r) ? r : (r && Array.isArray(r.items) ? r.items : []);
+            arr.forEach(n => msgs.push(_vfNorm(n)));
+            serverFiltered = true;
+        } catch (e) {
+            if (e && e.status !== 404) throw e;
+            const snap = await window._fbGetDocs(window._fbCollection(db, 'notifications'));
+            snap.forEach(d => msgs.push(_vfNorm({ id: d.id, ...d.data() })));
+        }
+        // Privacidad: solo mensajes para mí o avisos marcados como globales.
+        // (Antes se mostraban también los que no tenían destinatario.)
+        const mine = msgs.filter(m => serverFiltered || m.broadcast || (me && String(m.nick).toLowerCase() === me)).sort((a, b) => b.ms - a.ms);
         const unread = mine.filter(m => !m.read).length;
 
         let inbox = '';

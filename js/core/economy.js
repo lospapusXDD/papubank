@@ -88,8 +88,10 @@ async function acceptLoan(loanId) {
         const lenderAccRef = window._fbDoc(window._db, 'bank_accounts', loan.lender);
         const borrowerAccRef = window._fbDoc(window._db, 'bank_accounts', loan.borrower);
         
-        await window._fbUpdateDoc(lenderAccRef, { balance: window._fbIncrement(-loan.amount) });
-        await window._fbUpdateDoc(borrowerAccRef, { balance: window._fbIncrement(loan.amount) });
+        await window._fbAtomicBatch([
+            { ref: lenderAccRef, data: { balance: window._fbIncrement(-loan.amount) } },
+            { ref: borrowerAccRef, data: { balance: window._fbIncrement(loan.amount) } }
+        ], 'p2p_loan_accept:' + loanId);
         
         // Update loan status
         await window._fbUpdateDoc(window._fbDoc(window._db, 'loans', loanId), {
@@ -123,8 +125,10 @@ async function repayLoan(loanId) {
         const borrowerAccRef = window._fbDoc(window._db, 'bank_accounts', loan.borrower);
         const lenderAccRef = window._fbDoc(window._db, 'bank_accounts', loan.lender);
         
-        await window._fbUpdateDoc(borrowerAccRef, { balance: window._fbIncrement(-totalOwed) });
-        await window._fbUpdateDoc(lenderAccRef, { balance: window._fbIncrement(totalOwed) });
+        await window._fbAtomicBatch([
+            { ref: borrowerAccRef, data: { balance: window._fbIncrement(-totalOwed) } },
+            { ref: lenderAccRef, data: { balance: window._fbIncrement(totalOwed) } }
+        ], 'p2p_loan_repay:' + loanId);
         
         await window._fbUpdateDoc(window._fbDoc(window._db, 'loans', loanId), {
             status: 'paid',

@@ -327,11 +327,14 @@ window.completeLogin = async function(res, nick) {
     localStorage.setItem('papubank_jwt', res.accessToken);
     if (res.refreshToken) localStorage.setItem('papubank_refresh', res.refreshToken);
 
-    currentUser = { nick, hash: res.hash };
-    Object.assign(currentUser, Object.fromEntries(Object.entries(res || {}).filter(([, v]) => v != null)));
+    currentUser = { nick };
+    Object.assign(currentUser, Object.fromEntries(Object.entries(res || {}).filter(([k, v]) => v != null && k !== 'hash' && k !== 'accessToken' && k !== 'refreshToken')));
     currentUser.nick = nick;
-    localStorage.setItem(SESSION_KEY, JSON.stringify({ nick, hash: res.hash }));
-    localStorage.setItem('papus_session_v2', JSON.stringify({ nick, hash: res.hash }));
+    // La sesión guardada ya NO incluye el hash de la contraseña (antes se podía
+    // reutilizar para entrar). Solo el nick; el acceso lo dan el JWT y, si el
+    // backend tiene el parche v4, un token de renovación rotativo.
+    _saveSession(nick);
+    _obtainRefreshToken();
 
     document.getElementById('auth-overlay').style.display = 'none';
 
@@ -432,7 +435,7 @@ window.doRegister = async function() {
     if (!nick || !pass || !confirmPass) { errEl.textContent = 'Completa todos los campos'; return; }
     if (pass !== confirmPass) { errEl.textContent = 'Las contraseñas no coinciden'; return; }
     if (nick.length < 3) { errEl.textContent = 'El nick debe tener al menos 3 caracteres'; return; }
-    if (pass.length < 4) { errEl.textContent = 'La contraseña debe tener al menos 4 caracteres'; return; }
+    if (pass.length < 6) { errEl.textContent = 'La contraseña debe tener al menos 6 caracteres'; return; }
 
     btn.disabled = true;
     btn.textContent = 'Registrando...';
@@ -446,10 +449,10 @@ window.doRegister = async function() {
         if (res.accessToken) localStorage.setItem('papubank_jwt', res.accessToken);
         if (res.refreshToken) localStorage.setItem('papubank_refresh', res.refreshToken);
 
-        currentUser = { nick, hash, jjkRank: null, avatar: 'assets/avatars/avt_gojo.jpg' };
-        Object.assign(currentUser, Object.fromEntries(Object.entries(res || {}).filter(([, v]) => v != null)));
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ nick, hash }));
-        localStorage.setItem('papus_session_v2', JSON.stringify({ nick, hash }));
+        currentUser = { nick, jjkRank: null, avatar: 'assets/avatars/avt_gojo.jpg' };
+        Object.assign(currentUser, Object.fromEntries(Object.entries(res || {}).filter(([k, v]) => v != null && k !== 'hash' && k !== 'accessToken' && k !== 'refreshToken')));
+        _saveSession(nick);
+        _obtainRefreshToken();
 
         document.getElementById('auth-overlay').style.display = 'none';
 
@@ -479,16 +482,50 @@ window.initAuthOverlayEvents = function() {
 };
 
 
+// ── Sesión ──────────────────────────────────────────────────────────────
+function _saveSession(nick) {
+    const s = JSON.stringify({ nick });
+    localStorage.setItem(SESSION_KEY, s);
+    localStorage.setItem('papus_session_v2', s);
+}
+// Pide al servidor un token de renovación (POST /api/v4/auth/session, parche v4).
+// Si el parche no está desplegado no pasa nada: se sigue usando solo el JWT.
+async function _obtainRefreshToken() {
+    if (!window._apiToken) return;
+    try {
+        const r = await apiFetch('POST', '/v4/auth/session', { device: (navigator.userAgent || '').slice(0, 120) });
+        if (r && r.refreshToken) localStorage.setItem('papubank_refresh', r.refreshToken);
+    } catch (e) { /* 404 = parche no desplegado */ }
+}
+// Cambia un token de renovación por un JWT nuevo (rotación: el viejo deja de valer).
+async function _refreshAccessToken() {
+    const rt = localStorage.getItem('papubank_refresh');
+    if (!rt) return null;
+    try {
+        const r = await apiFetch('POST', '/v4/auth/refresh', { refreshToken: rt });
+        if (r && r.accessToken) {
+            window._apiToken = r.accessToken;
+            localStorage.setItem('papubank_jwt', r.accessToken);
+            if (r.refreshToken) localStorage.setItem('papubank_refresh', r.refreshToken);
+            return r.accessToken;
+        }
+    } catch (e) {
+        if (e && (e.status === 401 || e.status === 403)) localStorage.removeItem('papubank_refresh');
+    }
+    return null;
+}
+
 let _autoLoginRunning = false;
 async function tryAutoLogin() {
     if (_autoLoginRunning) return;
     _autoLoginRunning = true;
     try {
-        const savedJwt = localStorage.getItem('papubank_jwt');
+        let savedJwt = localStorage.getItem('papubank_jwt');
         const savedSession = localStorage.getItem(SESSION_KEY) || localStorage.getItem('papus_session_v2');
         if (!savedSession) return;
         const { nick } = JSON.parse(savedSession);
         if (!nick) return;
+        if (!savedJwt) savedJwt = await _refreshAccessToken();
 
         await new Promise(resolve => {
             let att = 0;
@@ -545,6 +582,11 @@ async function tryAutoLogin() {
             } catch(e) {
                 window._apiToken = null;
                 localStorage.removeItem('papubank_jwt');
+                // JWT vencido: intentar renovarlo una vez con el token de renovación
+                if (e && e.status === 401 && await _refreshAccessToken()) {
+                    _autoLoginRunning = false;
+                    return tryAutoLogin();
+                }
                 if (painted) {
                     // La copia local no sirvió: volvemos al flujo normal de login
                     document.getElementById('auth-overlay').style.display = 'flex';
@@ -552,8 +594,11 @@ async function tryAutoLogin() {
             }
         }
 
+        // Migración: sesiones viejas guardaban el hash. Se usa UNA vez para no
+        // sacar a nadie y luego se borra (completeLogin guarda solo el nick).
         const { hash } = JSON.parse(savedSession);
         if (!hash) { document.getElementById('auth-overlay').style.display = 'flex'; return; }
+        _saveSession(nick);
         try {
             const res = await apiFetch('POST', '/auth/login', { nick, hash });
 
@@ -1310,8 +1355,17 @@ async function adminResetPassword(nick) {
     const ok = await showConfirm('Confirmar Reset', `Se asignará una nueva contraseña a <strong>${nick}</strong>.`);
     if (!ok) return;
     try {
-        const newHash = hashPass(pass.trim(), nick);
-        await window._fbUpdateDoc(window._fbDoc(window._db, 'users', nick), { hash: newHash });
+        // El backend calcula el hash con el hashSalt guardado de cada usuario
+        // (no siempre es el nick: p. ej. cuentas renombradas). Antes se usaba el nick
+        // y la cuenta quedaba sin poder entrar.
+        try {
+            await apiFetch('POST', '/v4/auth/admin-reset-password', { nick, password: pass.trim() });
+        } catch (e) {
+            if (!e || e.status !== 404) throw e;
+            const u = await apiFetch('GET', '/users/' + encodeURIComponent(nick));
+            const salt = (u && (u.hashSalt || u.hash_salt)) || nick;
+            await window._fbUpdateDoc(window._fbDoc(window._db, 'users', nick), { hash: hashPass(pass.trim(), salt) });
+        }
         showToast(`Contraseña de ${nick} actualizada ✓`, '#00ffaa');
         loadAdminAccounts(true);
     } catch(e) {
@@ -2156,8 +2210,10 @@ async function withdrawFromParejaVault(partner) {
         if ((v.balance || 0) < amt) { showToast('La bóveda no tiene ese monto', '#ff4466'); return; }
         const ok = await showConfirm('Retirar de Bóveda', `Retirarás <strong>${amt.toLocaleString()} PPC</strong> de la bóveda compartida a tu saldo.`);
         if (!ok) return;
-        await window._fbUpdateDoc(vRef, { balance: window._fbIncrement(-amt) });
-        await window._fbUpdateDoc(window._fbDoc(db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(amt) });
+        await window._fbAtomicBatch([
+            { ref: vRef, data: { balance: window._fbIncrement(-amt) } },
+            { ref: window._fbDoc(db, 'bank_accounts', currentUser.nick), data: { balance: window._fbIncrement(amt) } }
+        ], 'couple_vault_withdraw');
         await logVaultOp('shared', vaultId, 'withdraw', currentUser.nick, vaultId, amt, 'Retiro de bóveda de pareja');
         await addTx({ type: 'Bóveda Pareja', from: 'Bóveda Compartida', to: currentUser.nick, amount: amt, note: 'Retiro de bóveda de pareja' });
         if (input) input.value = '';
@@ -2187,12 +2243,15 @@ async function depositToVault(partner) {
         const snap = await window._fbGetDoc(vaultRef);
 
         if (!snap.exists()) {
+            // Primero se cobra (falla si no alcanza) y luego se crea la bóveda
+            await window._fbUpdateDoc(window._fbDoc(db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(-amt) });
             await window._fbSetDoc(vaultRef, { balance: amt, members: [currentUser.nick, partner], createdAt: window._fbServerTimestamp() });
         } else {
-            await window._fbUpdateDoc(vaultRef, { balance: window._fbIncrement(amt) });
+            await window._fbAtomicBatch([
+                { ref: window._fbDoc(db, 'bank_accounts', currentUser.nick), data: { balance: window._fbIncrement(-amt) } },
+                { ref: vaultRef, data: { balance: window._fbIncrement(amt) } }
+            ], 'couple_vault_deposit');
         }
-
-        await window._fbUpdateDoc(window._fbDoc(db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(-amt) });
         await addTx({ type: 'Bóveda', from: currentUser.nick, to: 'Bóveda Compartida', amount: amt, note: `Depósito a bóveda con ${partner}` });
 
         showToast(`¡Depositaste ${formatMoney(amt)} a la bóveda compartida!`, '#ff69b4');

@@ -10,27 +10,46 @@ function getVaultInterestRate(user) {
     return base * mult;
 }
 
+// Historial de bóvedas. La tabla vault_ops no existía en el backend (el
+// historial salía vacío o solo de este navegador). Con el parche v4
+// (backend-patches/routes/vault_ops_v4.js) se guarda en el servidor; sin él,
+// se sigue usando localStorage como antes.
+let _vaultOpsMissing = false;
 async function logVaultOp(scope, vaultId, type, by, to, amount, note) {
+    const op = { scope, vaultId, type, by: by || 'Sistema', to: to || by || 'Sistema', amount: amount || 0, note: note || '', timestamp: new Date().toISOString() };
     try {
         const lsKey = `vault_ops_${scope}_${vaultId}`;
         const list = JSON.parse(localStorage.getItem(lsKey) || '[]');
-        list.unshift({ scope, vaultId, type, by: by || 'Sistema', to: to || by || 'Sistema', amount: amount || 0, note: note || '', timestamp: new Date().toISOString() });
+        list.unshift(op);
         localStorage.setItem(lsKey, JSON.stringify(list.slice(0, 50)));
     } catch (e) {}
+    if (_vaultOpsMissing) return;
+    try { await apiFetch('POST', '/v4/vault-ops', op); }
+    catch (e) { if (e && e.status === 404) _vaultOpsMissing = true; }
 }
 
 async function fetchVaultOps(scope, vaultId, max) {
     try {
+        if (!_vaultOpsMissing) {
+            try {
+                const r = await apiFetch('GET', '/v4/vault-ops?scope=' + encodeURIComponent(scope) + '&vaultId=' + encodeURIComponent(vaultId) + '&limit=' + (max || 30));
+                const arr = Array.isArray(r) ? r : (r && r.items) || [];
+                return arr.map(o => ({ ...o, vaultId: o.vaultId || o.vault_id, by: o.by || o.by_nick, to: o.to || o.to_nick, timestamp: o.timestamp || o.created_at }));
+            } catch (e) { if (e && e.status === 404) _vaultOpsMissing = true; }
+        }
         const lsKey = `vault_ops_${scope}_${vaultId}`;
         const local = JSON.parse(localStorage.getItem(lsKey) || '[]');
         if (local.length) return local.slice(0, max || 30);
         if (!window._db) return [];
+        const meNick = currentUser ? currentUser.nick : '';
         const txSnap = await window._fbGetDocs(window._fbCollection(window._db, 'transactions'));
         const ops = [];
         txSnap.forEach(d => {
             const t = d.data();
             const type = String(t.type || '').toLowerCase();
             if (!type.includes('bóveda') && !type.includes('boveda')) return;
+            // La bóveda personal solo debe mostrar mis movimientos (antes salían los de todos)
+            if (scope === 'personal' && (t.from_user || t.from) !== meNick && (t.to_user || t.to) !== meNick) return;
             ops.push({
                 type: (t.to === 'Bóveda Compartida' || t.to === 'Bóveda') ? 'deposit' : 'withdraw',
                 by: t.from_user || t.from || 'Sistema',
@@ -274,9 +293,12 @@ async function clanVaultDeposit() {
             await window._fbSetDoc(vaultRef, { balance: amt, frozen: false, createdAt: window._fbServerTimestamp() });
         } else {
             if (vSnap.data().frozen) { showToast('La bóveda del clan está congelada', '#ff4466'); return; }
-            await window._fbUpdateDoc(vaultRef, { balance: window._fbIncrement(amt) });
+            await window._fbAtomicBatch([
+                { ref: window._fbDoc(db, 'bank_accounts', currentUser.nick), data: { balance: window._fbIncrement(-amt) } },
+                { ref: vaultRef, data: { balance: window._fbIncrement(amt) } }
+            ], 'clan_vault_deposit');
         }
-        await window._fbUpdateDoc(window._fbDoc(db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(-amt) });
+        if (!vSnap.exists()) await window._fbUpdateDoc(window._fbDoc(db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(-amt) });
         await logVaultOp('clan', 'clan', 'deposit', currentUser.nick, 'Clan', amt, 'Depósito a la bóveda del clan');
         await addTx({ type: 'Bóveda Clan', from: currentUser.nick, to: 'Bóveda del Clan', amount: amt, note: 'Depósito a la bóveda del clan' });
         input.value = '';
@@ -302,8 +324,10 @@ async function clanVaultAdminWithdraw() {
         if ((vault.balance || 0) < amt) { showToast('La bóveda no tiene ese monto', '#ff4466'); return; }
         const targetSnap = await window._fbGetDoc(window._fbDoc(db, 'bank_accounts', toNick));
         if (!targetSnap.exists()) { showToast('El usuario no tiene cuenta bancaria', '#ff4466'); return; }
-        await window._fbUpdateDoc(vaultRef, { balance: window._fbIncrement(-amt) });
-        await window._fbUpdateDoc(window._fbDoc(db, 'bank_accounts', toNick), { balance: window._fbIncrement(amt), totalIn: window._fbIncrement(amt) });
+        await window._fbAtomicBatch([
+            { ref: vaultRef, data: { balance: window._fbIncrement(-amt) } },
+            { ref: window._fbDoc(db, 'bank_accounts', toNick), data: { balance: window._fbIncrement(amt), totalIn: window._fbIncrement(amt) } }
+        ], 'clan_vault_admin_withdraw');
         await logVaultOp('clan', 'clan', 'admin_withdraw', currentUser.nick, toNick, amt, 'Retiro administrativo de la bóveda del clan hacia ' + toNick);
         await addTx({ type: 'Bóveda Clan', from: 'Bóveda del Clan', to: toNick, amount: amt, note: 'Retiro administrativo por ' + currentUser.nick });
         showToast('Entregaste ' + amt.toLocaleString() + ' PPC a ' + toNick + ' ✓', '#00ffaa');
@@ -434,8 +458,10 @@ async function sharedVaultDeposit(vaultId) {
         const vSnap = await window._fbGetDoc(vRef);
         const v = vSnap.exists() ? vSnap.data() : { members: [] };
         if (!(v.members || []).includes(currentUser.nick)) { showToast('No eres miembro de esta bóveda', '#ff4466'); return; }
-        await window._fbUpdateDoc(vRef, { balance: window._fbIncrement(amt) });
-        await window._fbUpdateDoc(window._fbDoc(db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(-amt) });
+        await window._fbAtomicBatch([
+            { ref: window._fbDoc(db, 'bank_accounts', currentUser.nick), data: { balance: window._fbIncrement(-amt) } },
+            { ref: vRef, data: { balance: window._fbIncrement(amt) } }
+        ], 'shared_vault_deposit');
         await logVaultOp('shared', vaultId, 'deposit', currentUser.nick, vaultId, amt, 'Depósito a bóveda compartida');
         await addTx({ type: 'Bóveda Compartida', from: currentUser.nick, to: 'Bóveda ' + vaultId, amount: amt, note: 'Depósito a bóveda compartida' });
         input.value = '';
@@ -459,8 +485,10 @@ async function sharedVaultWithdraw(vaultId) {
         if ((v.balance || 0) < amt) { showToast('La bóveda no tiene ese monto', '#ff4466'); return; }
         const ok = await showConfirm('Retirar de Bóveda Compartida', 'Retirarás <strong>' + amt.toLocaleString() + ' PPC</strong> de la bóveda compartida a tu saldo.');
         if (!ok) return;
-        await window._fbUpdateDoc(vRef, { balance: window._fbIncrement(-amt) });
-        await window._fbUpdateDoc(window._fbDoc(db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(amt) });
+        await window._fbAtomicBatch([
+            { ref: vRef, data: { balance: window._fbIncrement(-amt) } },
+            { ref: window._fbDoc(db, 'bank_accounts', currentUser.nick), data: { balance: window._fbIncrement(amt) } }
+        ], 'shared_vault_withdraw');
         await logVaultOp('shared', vaultId, 'withdraw', currentUser.nick, vaultId, amt, 'Retiro de bóveda compartida');
         await addTx({ type: 'Bóveda Compartida', from: 'Bóveda ' + vaultId, to: currentUser.nick, amount: amt, note: 'Retiro de bóveda compartida' });
         input.value = '';

@@ -990,14 +990,11 @@ async function triggerSplit() {
                     continue;
                 }
                 // Deduct balance from debtor and give to creator (simple instant split execution)
-                await window._fbUpdateDoc(userRef, {
-                    balance: window._fbIncrement(-splitPerPerson)
-                });
-                
                 const creatorRef = window._fbDoc(db, 'bank_accounts', currentUser.nick);
-                await window._fbUpdateDoc(creatorRef, {
-                    balance: window._fbIncrement(splitPerPerson)
-                });
+                await window._fbAtomicBatch([
+                    { ref: userRef, data: { balance: window._fbIncrement(-splitPerPerson) } },
+                    { ref: creatorRef, data: { balance: window._fbIncrement(splitPerPerson) } }
+                ], 'split');
                 
                 await addTx({
                     type: 'Split Cuenta',

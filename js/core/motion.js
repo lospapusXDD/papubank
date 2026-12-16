@@ -12,6 +12,7 @@
     const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     const motion = {
         reduced: !!(mq && mq.matches),
+        lite: document.documentElement.classList.contains('pb-lite'),
         navAt: 0
     };
     window.__pbMotion = motion;
@@ -99,7 +100,8 @@
     /* ─────────────── 3. Spotlight en tarjetas + tilt de la tarjeta bancaria ─────────────── */
     let rafPending = false, lastMove = null;
     function onPointerMove(e) {
-        if (motion.reduced || e.pointerType === 'touch') return;
+        // En modo rendimiento no hay spotlight/tilt: cada movimiento del mouse repintaba tarjetas
+        if (motion.reduced || motion.lite || e.pointerType === 'touch') return;
         lastMove = e;
         if (rafPending) return;
         rafPending = true;
