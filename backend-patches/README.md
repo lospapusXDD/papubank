@@ -155,3 +155,100 @@ hacer una transferencia pequeña y preguntarle algo a PapuBot. En PapuAdmin: ent
 | Historial de bóvedas | Solo en este navegador | En la base de datos |
 | Notificaciones | Filtradas en el navegador | Filtradas en el servidor |
 | Cambiar contraseña / reset por admin | Verifica la contraseña vieja con /auth/login y guarda el hash | En el servidor |
+
+---
+
+## 9. Música servida desde la PC (rama `musica-en-pc`)
+
+Las 119 canciones ya no viven en GitHub: se guardan en la PC y la API las entrega en `/api/v4/music`.
+Las letras, que antes estaban escritas dentro de `js/social/media-player.js`, ahora son archivos `.lrc` en la PC.
+
+**Orden recomendado:** primero dejar la música y el módulo funcionando en la PC, comprobar, y **después** publicar el frontend nuevo.
+Si se publica el frontend antes, el reproductor mostrará "El servidor todavía no tiene la música instalada" hasta que se monte el módulo.
+
+### 9.1 Carpetas en la PC
+
+| Carpeta | Para qué |
+|---|---|
+| `/home/mmmmmm/papusbank-media/music` | Biblioteca (`MUSIC_DIR`): `audio/`, `lyrics/`, `covers/`, `catalog.json`, `informes/` |
+| `/home/mmmmmm/papusbank-media/nuevas` | Aquí dejas las canciones nuevas que descargues (mp3, m4a, opus…) |
+
+### 9.2 Pasar las 119 canciones actuales
+
+```bash
+SRC=/ruta/a/papubank/backend-patches/music      # esta carpeta del repo
+bash $SRC/migrar_musica.sh --dry-run            # solo muestra qué haría
+bash $SRC/migrar_musica.sh                     # clona el repo y saca assets/audio del commit 9e549f3 (antes de borrar la música)
+# o, si ya tienes una copia vieja del repo:  bash $SRC/migrar_musica.sh --repo /ruta/a/copia-vieja
+```
+
+Copia los MP3 a `music/audio/`, las letras a `music/lyrics/` y crea `music/catalog.json` (títulos, artistas, duración,
+letra y los desfases de letra que tenía el reproductor). No pisa archivos existentes y se puede repetir.
+Comprueba: `ls /home/mmmmmm/papusbank-media/music/audio | wc -l` → 119.
+
+### 9.3 Montar el módulo en la API
+
+```bash
+API=/home/mmmmmm/.gemini/antigravity/scratch/papusbank-api
+BP=/ruta/a/papubank/backend-patches
+cp $BP/routes/music_v4.js $API/src/routes/
+python3 $BP/patch_app_music.py $API --dry-run
+python3 $BP/patch_app_music.py $API            # copia en src/app.js.bak-music
+cd $API && node --check src/app.js && node --check src/routes/music_v4.js
+```
+
+Luego reiniciar igual que en la sección 6 (`kill $(systemctl show papusbank -p MainPID --value)`).
+
+Variables opcionales en el `.env` de la API:
+
+| Variable | Efecto |
+|---|---|
+| `MUSIC_DIR` | Carpeta de la música (por defecto `/home/mmmmmm/papusbank-media/music`). |
+| `MUSIC_PUBLIC=1` | Cualquiera puede escuchar sin iniciar sesión. Por defecto la música pide sesión. |
+| `MUSIC_TOKEN_HOURS` | Horas que vale el permiso de audio que recibe el reproductor (por defecto 6). |
+| `MUSIC_SECRET` | Secreto propio para firmar ese permiso; si falta usa `JWT_SECRET`. |
+
+### 9.4 Cómo funciona el acceso
+
+- `GET /api/v4/music/catalog` pide el JWT del usuario (`Authorization: Bearer …`) y devuelve la lista y un `mediaToken` de 6 h.
+- El `<audio>` del navegador no puede mandar cabeceras, así que el reproductor pone `?mt=<mediaToken>` en la URL del audio, la letra y la portada.
+- El `mediaToken` solo sirve para leer archivos de música; no da acceso a nada más de la API.
+- Los archivos se entregan por partes (HTTP Range, respuestas 206), así se puede adelantar la canción sin bajarla entera.
+- Límites: 60 peticiones/min al catálogo y 1500/min a archivos por IP (cada salto en la barra abre una petición nueva).
+
+Pruebas:
+
+```bash
+B=http://127.0.0.1:3001/api/v4/music
+curl -s $B/health                                              # {"ok":true,"tracks":119,...}
+curl -s -o /dev/null -w "%{http_code}\n" $B/catalog              # 401 = pide sesión
+curl -s -o /dev/null -w "%{http_code}\n" "$B/file/audio/505.mp3"  # 401 sin mt
+curl -s -o /dev/null -w "%{http_code}\n" "$B/file/..%2f..%2fsrc/app.js"   # 404
+```
+
+Rollback: `cp src/app.js.bak-music src/app.js` y reiniciar. La música en `papusbank-media` no hace falta borrarla.
+
+### 9.5 Agregar canciones nuevas (las ~600 de tu playlist)
+
+1. Deja los archivos descargados en `/home/mmmmmm/papusbank-media/nuevas/` (sirven los nombres de yt-dlp como `Artista - Título (Official Video) [videoid].mp3`).
+2. Ejecuta:
+
+```bash
+python3 $SRC/ingerir_musica.py --dry-run     # enseña cómo quedaría cada canción y si encuentra letra
+python3 $SRC/ingerir_musica.py              # lo hace de verdad
+```
+
+Para cada archivo: lee duración y etiquetas (ffprobe), limpia título y artista, convierte solo lo que el navegador no
+reproduce bien (flac, wav…) a mp3 192k (`--formato mp3|opus|m4a|conservar`), saca la portada incrustada o la busca en iTunes
+(solo si coincide título y artista), busca la letra sincronizada en LRCLIB, guarda todo con nombre limpio
+`Artista - Título.ext` en `music/` y lo agrega a `catalog.json` sin duplicados. Los originales pasan a `nuevas/procesadas/`
+(o `duplicadas/`, `fallidas/`). Si se corta, al volver a ejecutarlo sigue con lo que falta. El informe queda en
+`music/informes/ingesta-FECHA.txt` (con letra sincronizada, solo texto, sin letra, sin portada, duplicadas, fallidas).
+
+Opciones: `--sin-red` (no consulta internet), `--sin-portadas`, `--limite N`, `--entrada`, `--dest`,
+`--rehacer-letras` (reintenta letras de canciones que quedaron sin letra sincronizada).
+
+No hace falta reiniciar la API: el catálogo se vuelve a leer cuando cambia `catalog.json`.
+Revisa a mano los títulos raros del informe (por ejemplo cuando el archivo se llama "Título - Artista" al revés).
+
+El script **no descarga nada de YouTube**; solo ordena los archivos que ya están en la carpeta.

@@ -3,7 +3,7 @@
 // - Imágenes propias: caché al tiro y se actualiza en segundo plano.
 // - Fuentes / librerías de CDN (URLs con versión): caché primero.
 // - API y audio: no se tocan.
-const VERSION = 'papubank-v7';
+const VERSION = 'papubank-v8';
 const SHELL = `${VERSION}-shell`;
 const STATIC = `${VERSION}-static`;
 const IMAGES = `${VERSION}-img`;
@@ -76,7 +76,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET' || req.headers.has('range')) return;
   const url = new URL(req.url);
   if (url.pathname.includes('/api/')) return;               // API: siempre directo
-  if (/\.(mp3|ogg|wav|m4a|mp4|webm)$/i.test(url.pathname)) return; // audio/video: directo
+  if (/\.(mp3|ogg|oga|opus|wav|m4a|aac|flac|mp4|webm|lrc)$/i.test(url.pathname)) return; // audio/video/letras: directo
+  if (url.pathname.includes('/v4/music/')) return;          // música servida desde la PC: nunca se guarda en caché
 
   if (url.origin === self.location.origin) {
     if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {

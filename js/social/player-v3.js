@@ -59,8 +59,8 @@
         E('pv-next').onclick = () => next();
         E('pv-shuffle').onclick = () => { S.shuffle = !S.shuffle; localStorage.setItem('pb_player_shuffle', S.shuffle ? '1' : '0'); paintModes(); };
         E('pv-repeat').onclick = () => { S.repeatOne = !S.repeatOne; const a = AUD(); if (a) a.loop = S.repeatOne; paintModes(); };
-        E('pv-fav').onclick = () => toggleFav(PL()[IDX()].file);
-        E('pv-anthem').onclick = () => { if (typeof setProfileAnthem === 'function') setProfileAnthem(PL()[IDX()].file); };
+        E('pv-fav').onclick = () => { const t = PL()[IDX()]; if (t) toggleFav(t.file); };
+        E('pv-anthem').onclick = () => { const t = PL()[IDX()]; if (t && typeof setProfileAnthem === 'function') setProfileAnthem(t.file); };
         E('pv-sleep').onclick = cycleSleep;
         const vol = E('pv-vol'); const a0 = AUD(); vol.value = Math.round((a0 ? a0.volume : 1) * 100);
         vol.oninput = () => { const a = AUD(); if (a) { a.volume = vol.value / 100; a.muted = false; } localStorage.setItem('pb_player_vol', vol.value); paintVol(); };
@@ -143,6 +143,7 @@
     function rows() {
         const box = E('pv-rows'); if (!box) return;
         const list = PL().map((t, i) => ({ t, i })).filter(({ t }) => (S.filter !== 'fav' || S.favs.has(t.file)) && (!S.q || (t.title + ' ' + t.artist).toLowerCase().includes(S.q)));
+        if (!PL().length && typeof papuMusic !== 'undefined') { E('pv-count').textContent = '0 canciones'; if (typeof _musicShowStatus === 'function') _musicShowStatus(); return; }
         E('pv-count').textContent = list.length + (list.length === 1 ? ' canción' : ' canciones');
         box.innerHTML = list.length ? list.map(({ t, i }) => '<div class="pv-row' + (i === IDX() ? ' on' + (playing() ? ' playing' : '') : '') + '" data-i="' + i + '">' +
             '<span class="pv-n">' + (i === IDX() ? '<span class="pv-eq"><i></i><i></i><i></i></span>' : i + 1) + '</span>' + cover(t, 'pv-cover-sm') +
@@ -187,4 +188,10 @@
             return r;
         };
     })(window.loadMediaPage);
+    // La lista y las letras ahora llegan del servidor (media-player.js → loadPapuMusicCatalog)
+    document.addEventListener('papu-music-updated', () => {
+        if (!S.built) return;
+        if (!PL().length && typeof _musicShowStatus === 'function') { _musicShowStatus(); return; }
+        paintTrack(); rows();
+    });
 })();
