@@ -2193,6 +2193,9 @@ function installPapusBankPWA() {
 
     const headers = { 'Content-Type': 'application/json' };
     if (window._apiToken) headers['Authorization'] = 'Bearer ' + window._apiToken;
+    if (path.indexOf('/admin') === 0) {
+      try { const pt = sessionStorage.getItem('pb_admin_panel_token'); if (pt) headers['X-Admin-Panel'] = pt; } catch(e) {}
+    }
     const opts = { method, headers };
     if (body) {
       let payload = body;
@@ -2217,14 +2220,18 @@ function installPapusBankPWA() {
       res = await fetch(API_BASE + path, opts);
     } catch(e) {
       clearTimeout(timeout);
-      throw new Error('Sin conexión al servidor');
+      const ne = new Error('Sin conexión al servidor'); ne.status = 0; throw ne;
     }
     clearTimeout(timeout);
 
     const rawText = await res.text();
     let data = {};
     try { data = rawText ? JSON.parse(rawText) : {}; } catch(e) { data = { error: rawText || ('API error ' + res.status) }; }
-    if (!res.ok) throw new Error(data.error || 'API error ' + res.status);
+    if (!res.ok) {
+      // Express responde 404 con HTML ("Cannot POST ..."): no mostrar ese HTML al usuario
+      const msg = (res.status === 404 && /<html|Cannot (GET|POST|PUT|DELETE|PATCH)/i.test(String(data.error || ''))) ? 'API error 404' : (data.error || 'API error ' + res.status);
+      const err = new Error(msg); err.status = res.status; err.data = data; throw err;
+    }
 
     if (method === 'GET' && !body) {
       window._apiCache[cacheKey] = { data, ts: Date.now() };
@@ -2292,8 +2299,52 @@ function installPapusBankPWA() {
     return k;
   }
 
-  window._fbUpdateDoc = async function(ref, data) {
+  // ── Movimientos de dinero atómicos ──────────────────────────────────────
+  // Los incrementos (_fbIncrement) ya no se resuelven en el navegador
+  // (leer → sumar → escribir, que perdía dinero con clics dobles o dos pestañas).
+  // Se mandan a POST /api/v4/atomic/batch (backend-patches/routes/atomic_v4.js):
+  // una sola transacción SQL, sin saldo negativo y con reglas de quién puede
+  // mover qué. Si el parche aún no está desplegado (404) se usa el modo viejo.
+  window._atomicMissing = false;
+  function _splitOps(col, data) {
+    const inc = {}, rest = {};
+    let other = false;
+    for (const [k, v] of Object.entries(data || {})) {
+      const mk = _mapFieldKey(col, k);
+      if (v && typeof v === 'object' && v._op === 'increment') inc[mk] = (inc[mk] || 0) + (Number(v.value) || 0);
+      else { rest[k] = v; if (v && typeof v === 'object' && v._op) other = true; }
+    }
+    return { inc, rest, other };
+  }
+  // ops: [{ ref: 'bank_accounts/nick', data: { balance: _fbIncrement(-5), ... } }, ...]
+  window._fbAtomicBatch = async function(ops, reason) {
+    const list = (ops || []).map(o => { const [col, id] = String(o.ref).split('/'); return { col, id, ...(_splitOps(col, o.data)) }; });
+    const incOps = list.filter(o => Object.keys(o.inc).length).map(o => ({ col: o.col, id: o.id, inc: o.inc }));
+    if (incOps.length && !window._atomicMissing) {
+      try {
+        await apiFetch('POST', '/v4/atomic/batch', { ops: incOps, reason: reason || '' });
+        for (const o of list) if (Object.keys(o.rest).length) await window._fbUpdateDoc(o.col + '/' + o.id, o.rest, true);
+        return true;
+      } catch (e) {
+        if (e && e.status === 404) { window._atomicMissing = true; console.warn('[PapusBank] /v4/atomic no desplegado: modo compatibilidad'); }
+        else throw e;
+      }
+    }
+    // Modo compatibilidad (sin parche): primero los cobros, luego los abonos
+    const neg = (o) => Object.values(o.inc).some(n => n < 0) ? 0 : 1;
+    for (const o of list.slice().sort((a, b) => neg(a) - neg(b))) await _legacyUpdate(o.col, o.id, ops[list.indexOf(o)].data);
+    return true;
+  };
+
+  window._fbUpdateDoc = async function(ref, data, _skipAtomic) {
     const [col, id] = ref.split('/');
+    const parts = _splitOps(col, data);
+    if (!_skipAtomic && Object.keys(parts.inc).length && !parts.other && !window._atomicMissing) {
+      return window._fbAtomicBatch([{ ref: col + '/' + id, data }]);
+    }
+    return _legacyUpdate(col, id, data);
+  };
+  async function _legacyUpdate(col, id, data) {
     const hasOps = Object.values(data).some(v => v && typeof v === 'object' && v._op);
 
     if (hasOps) {
@@ -2323,7 +2374,7 @@ function installPapusBankPWA() {
       }
       await apiFetch('PUT', '/' + col + '/' + id, mapped);
     }
-  };
+  }
   window._fbAddDoc = async function(ref, data) {
     const col = ref.replace(/^\/+|\/+$/g, '');
     return await apiFetch('POST', '/' + col, data);
@@ -2343,7 +2394,8 @@ function installPapusBankPWA() {
     return {
       update: (ref, data) => ops.push({ op: 'update', ref, data }),
       set: (ref, data) => ops.push({ op: 'set', ref, data }),
-      commit: async () => { for (const o of ops) { const [col, id] = o.ref.split('/'); await apiFetch('PUT', '/' + col + '/' + id, o.data); } }
+      // Antes mandaba los objetos {_op:'increment'} crudos al servidor; ahora resuelve las operaciones
+      commit: async () => { for (const o of ops) { await window._fbUpdateDoc(o.ref, o.data); } }
     };
   };
   window._fbOnSnapshot = function() {};
@@ -2516,15 +2568,23 @@ async function changePassword() {
     const newPass = document.getElementById('new-pass-input').value;
     if (!oldPass || !newPass) { showToast('Completa ambos campos', '#ff4466'); return; }
 
-    const oldHash = hashPass(oldPass, currentUser.nick);
-    if (oldHash !== currentUser.hash) { showToast('Contraseña actual incorrecta', '#ff4466'); return; }
-    if (newPass.length < 4) { showToast('Nueva contraseña muy corta (min 4 caracteres)', '#ff4466'); return; }
+    if (newPass.length < 6) { showToast('Nueva contraseña muy corta (mín. 6 caracteres)', '#ff4466'); return; }
 
-    const newHash = hashPass(newPass, currentUser.nick);
     try {
-        await window._fbUpdateDoc(window._fbDoc(window._db, 'users', currentUser.nick), { hash: newHash });
-        currentUser.hash = newHash;
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ nick: currentUser.nick, hash: newHash }));
+        // Lo verifica el servidor (POST /api/v4/auth/change-password, parche v4).
+        // Antes se comparaba en el navegador contra un hash guardado en la sesión.
+        try {
+            await apiFetch('POST', '/v4/auth/change-password', { oldPassword: oldPass, newPassword: newPass });
+        } catch (e) {
+            if (!e || e.status !== 404) throw e;
+            // Sin parche: el servidor valida la contraseña actual con el login normal
+            const chk = await apiFetch('POST', '/auth/login', { nick: currentUser.nick, password: oldPass }).catch(() => null);
+            if (!chk) { showToast('Contraseña actual incorrecta', '#ff4466'); return; }
+            if (chk.accessToken) { window._apiToken = chk.accessToken; localStorage.setItem('papubank_jwt', chk.accessToken); }
+            const u = await apiFetch('GET', '/users/' + encodeURIComponent(currentUser.nick)).catch(() => ({}));
+            const salt = (u && (u.hashSalt || u.hash_salt)) || currentUser.nick;
+            await window._fbUpdateDoc(window._fbDoc(window._db, 'users', currentUser.nick), { hash: hashPass(newPass, salt) });
+        }
         showToast('Contraseña actualizada', '#00ffaa');
         document.getElementById('old-pass-input').value = '';
         document.getElementById('new-pass-input').value = '';
