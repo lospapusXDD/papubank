@@ -3,7 +3,7 @@
 // - Imágenes propias: caché al tiro y se actualiza en segundo plano.
 // - Fuentes / librerías de CDN (URLs con versión): caché primero.
 // - API y audio: no se tocan.
-const VERSION = 'papubank-v9';
+const VERSION = 'papubank-v10';
 const SHELL = `${VERSION}-shell`;
 const STATIC = `${VERSION}-static`;
 const IMAGES = `${VERSION}-img`;
@@ -65,9 +65,11 @@ async function cacheFirst(event, cacheName) {
   const req = event.request;
   const cache = await caches.open(cacheName);
   const hit = await cache.match(req);
-  if (hit) return hit;
+  // Una respuesta opaca (guardada por una petición sin CORS, p. ej. el <link> antiguo sin crossorigin)
+  // no sirve para una petición CORS con integrity: el navegador la rechaza y la hoja/el script no carga.
+  if (hit && !(hit.type === 'opaque' && req.mode === 'cors')) return hit;
   const res = await fetch(req);
-  if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()).catch(() => {});
+  if (res && (res.ok || (res.type === 'opaque' && req.mode !== 'cors'))) cache.put(req, res.clone()).catch(() => {});
   return res;
 }
 
