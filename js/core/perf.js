@@ -228,7 +228,8 @@
         var apply = function () {
             var cs = getComputedStyle(mp);
             var vis = cs.display !== 'none' && cs.visibility !== 'hidden' && mp.offsetHeight > 0;
-            var h = vis ? Math.ceil(mp.getBoundingClientRect().height + Math.max(0, parseFloat(cs.bottom) || 0)) + 16 : 0;
+            // alto del reproductor (compacto o completo) + su separación del borde inferior (incluye safe-area) + margen
+            var h = vis ? Math.ceil(mp.getBoundingClientRect().height + Math.max(0, parseFloat(cs.bottom) || 0)) + 24 : 0;
             root.style.setProperty('--pb-player-space', h + 'px');
             root.classList.toggle('pb-has-player', vis);
         };
