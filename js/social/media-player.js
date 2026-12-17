@@ -15,20 +15,39 @@ const papuPlaylist = [];   // se llena desde el servidor (ver loadPapuMusicCatal
    porque <audio> no puede mandar la cabecera Authorization. Las letras (.lrc) se bajan
    solo cuando suena la canción. Si el servidor está apagado se muestra un aviso. */
 const PAPU_MUSIC_API = (typeof API_BASE !== 'undefined' ? API_BASE : 'https://papusbank.serveousercontent.com/api');
-const papuMusic = { state: 'idle', error: '', mt: null, mtExp: 0, promise: null, loadedAt: 0, lyricsPending: {} };
+const papuMusic = { state: 'idle', error: '', mt: null, mtExp: 0, promise: null, loadedAt: 0, lyricsPending: {},
+    // fast-music: base rápida de medios que manda el catálogo (mediaBase). Si falla, se deja de usar
+    // durante 10 minutos y todo vuelve a PAPU_MUSIC_API (Serveo).
+    mediaBase: null, mediaBaseBadUntil: 0 };
 
-function _musicAbs(p) {
+function _musicMediaBase() {
+    if (!papuMusic.mediaBase) return '';
+    if (Date.now() < papuMusic.mediaBaseBadUntil) return '';
+    return papuMusic.mediaBase;
+}
+function _musicSetMediaBase(v) {
+    let ok = '';
+    if (typeof v === 'string' && /^https:\/\/[^\s\/'"]+\/api\/?$/i.test(v.trim())) ok = v.trim().replace(/\/$/, '');
+    if (ok !== (papuMusic.mediaBase || '')) papuMusic.mediaBaseBadUntil = 0; // URL nueva: se vuelve a probar
+    papuMusic.mediaBase = ok || null;
+}
+function _musicIsMediaUrl(u) {
+    const b = papuMusic.mediaBase;
+    return !!(b && u && String(u).indexOf(b + '/') === 0);
+}
+function _musicAbs(p, forceFallback) {
     if (!p) return '';
     if (/^https?:\/\//i.test(p)) return p;
-    return PAPU_MUSIC_API.replace(/\/$/, '') + (p.charAt(0) === '/' ? p : '/' + p);
+    const base = (!forceFallback && _musicMediaBase()) || PAPU_MUSIC_API;
+    return base.replace(/\/$/, '') + (p.charAt(0) === '/' ? p : '/' + p);
 }
 function _musicWithToken(url) {
     if (!url || !papuMusic.mt) return url;
     return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'mt=' + encodeURIComponent(papuMusic.mt);
 }
-function papuTrackSrc(track) {
+function papuTrackSrc(track, forceFallback) {
     if (!track) return '';
-    return track.audio ? _musicWithToken(_musicAbs(track.audio)) : '';
+    return track.audio ? _musicWithToken(_musicAbs(track.audio, forceFallback)) : '';
 }
 
 function _musicNotify() {
@@ -83,6 +102,7 @@ function loadPapuMusicCatalog(force) {
         papuPlaylist.forEach(t => { if (t.lyrics) oldLyrics[t.file] = t.lyrics; });
         papuMusic.mt = data.mediaToken || null;
         papuMusic.mtExp = data.mediaTokenExpires || 0;
+        _musicSetMediaBase(data.mediaBase);
         papuPlaylist.length = 0;
         list.forEach(t => {
             papuPlaylist.push({
@@ -123,6 +143,7 @@ async function _musicEnsureToken() {
             const data = await _musicFetchCatalog();
             papuMusic.mt = data.mediaToken || null;
             papuMusic.mtExp = data.mediaTokenExpires || 0;
+            _musicSetMediaBase(data.mediaBase);
         } catch (e) {}
     }
 }
@@ -148,22 +169,45 @@ function _musicLyricsArrived(track) {
     _musicNotify();
 }
 
-// Si el audio falla (token caducado, servidor reiniciado…) se renueva el token y se reintenta una vez
+// Si el audio falla:
+//  1) si venía de la base rápida (mediaBase), se reintenta al momento por la API de siempre (Serveo)
+//     y la base rápida se deja de usar 10 minutos;
+//  2) si no, se renueva el token (token caducado, servidor reiniciado…) y se reintenta una vez.
 let _musicRetried = '';
+let _musicErrSeq = 0;
 function _musicHookErrors() {
     if (!pAudio || pAudio._papuMusicErr) return;
     pAudio._papuMusicErr = true;
     pAudio.addEventListener('error', async () => {
         const track = papuPlaylist[curPapuTrack];
         if (!track || !track.audio || !pAudio.getAttribute('src')) return;
+        const failedSrc = pAudio._papuSrc || pAudio.getAttribute('src') || '';
+        const seq = ++_musicErrSeq;
+        if (_musicIsMediaUrl(failedSrc)) {
+            papuMusic.mediaBaseBadUntil = Date.now() + 10 * 60000;
+            console.warn('[música] la base rápida falló; se usa la API de siempre');
+            const wasPlaying0 = pIsPlaying, pos0 = pAudio.currentTime || 0;
+            pAudio._papuSrc = papuTrackSrc(track, true);
+            pAudio._papuTrack = track;
+            pAudio.src = pAudio._papuSrc;
+            pAudio.load();
+            if (pos0) { try { pAudio.currentTime = pos0; } catch (e) {} }
+            if (wasPlaying0) pAudio.play().catch(() => {});
+            return;
+        }
         if (_musicRetried === track.file + '@' + papuMusic.mt) {
             if (typeof showToast === 'function') showToast('No se pudo reproducir la canción (¿servidor apagado?)', '#ff4466');
             return;
         }
         const wasPlaying = pIsPlaying, pos = pAudio.currentTime || 0;
-        try { const data = await _musicFetchCatalog(); papuMusic.mt = data.mediaToken || null; papuMusic.mtExp = data.mediaTokenExpires || 0; } catch (e) {}
+        try {
+            const data = await _musicFetchCatalog();
+            papuMusic.mt = data.mediaToken || null; papuMusic.mtExp = data.mediaTokenExpires || 0;
+            _musicSetMediaBase(data.mediaBase);
+        } catch (e) {}
+        if (seq !== _musicErrSeq || papuPlaylist[curPapuTrack] !== track) return;
         _musicRetried = track.file + '@' + papuMusic.mt;
-        pAudio._papuSrc = papuTrackSrc(track);
+        pAudio._papuSrc = papuTrackSrc(track, Date.now() < papuMusic.mediaBaseBadUntil);
         pAudio.src = pAudio._papuSrc;
         pAudio.load();
         if (pos) { try { pAudio.currentTime = pos; } catch (e) {} }
@@ -183,6 +227,8 @@ function initMediaPlayer() {
     if (!pAudio) return;
     if (pAudio._papuInit) { if (papuMusic.state !== 'ready') loadPapuMusicCatalog(); return; }
     pAudio._papuInit = true;
+    // fast-music: solo metadatos hasta que se pulse play (menos datos y menos túnel ocupado)
+    try { pAudio.preload = 'metadata'; } catch (e) {}
     _musicHookErrors();
     loadPapuMusicCatalog();
 
@@ -216,12 +262,15 @@ function loadPapuTrack(idx) {
     const track = papuPlaylist[idx];
     if (!pAudio || !track) { _musicShowStatus(); return; }
 
-    const wantSrc = papuTrackSrc(track);
-    if (pAudio._papuSrc !== wantSrc || !pAudio.getAttribute('src')) {
+    // Si la base rápida falló hace poco, se usa la de siempre
+    const wantSrc = papuTrackSrc(track, Date.now() < papuMusic.mediaBaseBadUntil);
+    if (pAudio._papuSrc !== wantSrc || !pAudio.getAttribute("src")) {
         pAudio._papuSrc = wantSrc;
+        pAudio._papuTrack = track;
         pAudio.src = wantSrc;
         pAudio.load();
     }
+    _musicSchedulePrefetch();
     if (track.lrc && !track.lyrics) loadPapuLyrics(track).then(() => _musicLyricsArrived(track));
 
     // Update mini-player title
@@ -299,6 +348,42 @@ function playPapuTrack(idx) {
     curPapuTrack = idx;
     loadPapuTrack(curPapuTrack);
     if (!pIsPlaying) togglePapuMusic();
+}
+
+/* ── fast-music: precarga de la siguiente canción (solo una a la vez) ─────────
+   Cuando la canción actual ya puede sonar, se precarga la siguiente con un <audio> oculto.
+   Así, al pasar de canción, el navegador la saca de su caché (el servidor manda Cache-Control
+   y ETag). No se precarga si el usuario pidió ahorro de datos o usa 2G. */
+let _musicPrefetch = { url: '', el: null, timer: null };
+function _musicSameFile(a, b) {
+    const strip = (u) => String(u || '').replace(/^https?:\/\/[^/]+/i, '').replace(/[?&]mt=[^&]*/, '');
+    return !!a && !!b && strip(a) === strip(b);
+}
+function _musicDataSaver() {
+    const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')));
+}
+function _musicPrefetchNext() {
+    if (!papuPlaylist.length || papuPlaylist.length < 2 || _musicDataSaver()) return;
+    const next = papuPlaylist[(curPapuTrack + 1) % papuPlaylist.length];
+    if (!next || !next.audio) return;
+    const url = papuTrackSrc(next, Date.now() < papuMusic.mediaBaseBadUntil);
+    if (!url || _musicPrefetch.url === url) return;
+    if (!_musicPrefetch.el) {
+        const el = new Audio();
+        el.preload = 'auto';
+        el.muted = true;
+        _musicPrefetch.el = el;
+    }
+    _musicPrefetch.url = url;
+    try { _musicPrefetch.el.src = url; _musicPrefetch.el.load(); } catch (e) {}
+}
+function _musicSchedulePrefetch() {
+    if (!pAudio) return;
+    clearTimeout(_musicPrefetch.timer);
+    const start = () => { clearTimeout(_musicPrefetch.timer); _musicPrefetch.timer = setTimeout(_musicPrefetchNext, 1500); };
+    if (pAudio.readyState >= 3) start();
+    else pAudio.addEventListener('canplay', start, { once: true });
 }
 
 /* ── Lyrics toggle (floating panel) ─────────────── */
