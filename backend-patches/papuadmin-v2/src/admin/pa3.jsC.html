@@ -1,0 +1,160 @@
+
+  // ═════ Cámara: fuente, fotos, clips y detección IA en el navegador ═════
+  var C = { src: 'pc', facing: 'environment', stream: null, ai: false, mode: 'objetos', models: {}, loop: 0, last: 0, busy: false, prev: null, seen: {}, log: [], rec: null, recT: 0, recTimer: null, frames: 0, fpsT: 0 };
+  var CDN = { tf: 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js', coco: 'https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js', face: 'https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.1.0/dist/blazeface.min.umd.js' };
+  var LBL = { person: 'persona', bicycle: 'bicicleta', car: 'carro', motorcycle: 'moto', bus: 'bus', truck: 'camión', cat: 'gato', dog: 'perro', bird: 'pájaro', backpack: 'morral', umbrella: 'sombrilla', handbag: 'bolso', bottle: 'botella', cup: 'taza', chair: 'silla', couch: 'sofá', bed: 'cama', tv: 'televisor', laptop: 'portátil', mouse: 'mouse', keyboard: 'teclado', 'cell phone': 'celular', remote: 'control', book: 'libro', clock: 'reloj', 'potted plant': 'planta', 'dining table': 'mesa', knife: 'cuchillo', scissors: 'tijeras', 'teddy bear': 'peluche', toothbrush: 'cepillo', refrigerator: 'nevera', sink: 'lavaplatos', microwave: 'microondas', oven: 'horno', banana: 'banano', apple: 'manzana', orange: 'naranja', pizza: 'pizza', cake: 'torta', 'sports ball': 'balón', 'wine glass': 'copa', bowl: 'tazón', vase: 'florero', cara: 'cara', movimiento: 'movimiento' };
+  var COLORS = { persona: '#22d38a', cara: '#ffd23c', movimiento: '#ff4f8b' };
+  function vid() { return document.getElementById('cam-stream-video'); }
+  function loadScript(u) { return new Promise(function (res, rej) { if ($('script[src="' + u + '"]')) return res(); var s = document.createElement('script'); s.src = u; s.async = true; s.crossOrigin = 'anonymous'; s.onload = res; s.onerror = function () { rej(new Error('No se pudo descargar ' + u.split('/npm/')[1])); }; document.head.appendChild(s); }); }
+  function aiState(t) { var e = $('#pa3-aistate'); if (e) e.textContent = t; }
+  async function ensureModel(mode) {
+    if (mode === 'movimiento') return true;
+    var key = mode === 'caras' ? 'face' : 'coco'; if (C.models[key]) return C.models[key];
+    aiState('Descargando modelo…');
+    await loadScript(CDN.tf); await loadScript(key === 'face' ? CDN.face : CDN.coco);
+    try { if (window.tf && tf.getBackend && tf.getBackend() !== 'webgl') await tf.setBackend('webgl').catch(function () {}); } catch (_) {}
+    C.models[key] = key === 'face' ? await blazeface.load() : await cocoSsd.load({ base: 'lite_mobilenet_v2' });
+    return C.models[key];
+  }
+  C.setMode = async function (m) { C.mode = m; $$('#pa3-modes button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); }); C.prev = null; clearOv(); if (C.ai) { try { await ensureModel(m); aiState('Activa · ' + m); } catch (e) { aiFail(e); } } };
+  function aiFail(e) { C.ai = false; syncAI(); aiState('Error'); var c = $('#pa3-counts'); if (c) { c.textContent = ''; c.appendChild(h('span', { style: 'background:color-mix(in srgb,var(--danger) 18%,transparent);color:#ffb3c4', text: (e && e.message) || 'No se pudo cargar la IA' })); } say('No se pudo cargar la detección (¿sin internet?)', true); }
+  function syncAI() { var b = $('#pa3-aibtn'); if (b) b.classList.toggle('on', C.ai); var hud = $('#pa3-aihud'); if (hud) hud.style.display = C.ai ? '' : 'none'; var f = $('#pa3-fps'); if (f) f.style.display = C.ai ? '' : 'none'; if (!C.ai) { clearOv(); aiState('Apagada'); } }
+  C.toggleAI = async function () {
+    C.ai = !C.ai; syncAI();
+    if (!C.ai) { cancelAnimationFrame(C.loop); return; }
+    try { await ensureModel(C.mode); aiState('Activa · ' + C.mode); C.loop = requestAnimationFrame(tick); } catch (e) { aiFail(e); }
+  };
+  function ovRect() { var v = vid(), st = $('#pa3-stage'); var W = st.clientWidth, Hh = st.clientHeight, vw = v.videoWidth || 16, vh = v.videoHeight || 9; var s = Math.min(W / vw, Hh / vh); return { x: (W - vw * s) / 2, y: (Hh - vh * s) / 2, s: s, W: W, H: Hh }; }
+  function clearOv() { var c = $('#pa3-ov'); if (c) { var g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); } }
+  function draw(dets) {
+    var c = $('#pa3-ov'), r = ovRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    if (c.width !== Math.round(r.W * dpr) || c.height !== Math.round(r.H * dpr)) { c.width = Math.round(r.W * dpr); c.height = Math.round(r.H * dpr); }
+    var g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.W, r.H);
+    g.font = '600 12px system-ui, sans-serif'; g.lineWidth = 2.5;
+    dets.forEach(function (d) { var col = COLORS[d.label] || '#00e5ff'; var x = r.x + d.box[0] * r.s, y = r.y + d.box[1] * r.s, w = d.box[2] * r.s, hh = d.box[3] * r.s;
+      g.strokeStyle = col; g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, hh, 8); else g.rect(x, y, w, hh); g.stroke();
+      var t = d.label + (d.score ? ' ' + Math.round(d.score * 100) + '%' : ''); var tw = g.measureText(t).width + 10;
+      var lx = Math.max(0, Math.min(x, g.canvas.width - tw)); g.fillStyle = col; g.fillRect(lx, Math.max(0, y - 20), tw, 20); g.fillStyle = '#04121a'; g.fillText(t, lx + 5, Math.max(14, y - 6)); });
+  }
+  function motion(v) {
+    var w = 96, hh = Math.max(1, Math.round(96 * (v.videoHeight / v.videoWidth))) || 54; C.mc = C.mc || document.createElement('canvas'); C.mc.width = w; C.mc.height = hh;
+    var g = C.mc.getContext('2d', { willReadFrequently: true }); g.drawImage(v, 0, 0, w, hh); var cur = g.getImageData(0, 0, w, hh).data; var out = [];
+    if (C.prev && C.prev.length === cur.length) { var minx = w, miny = hh, maxx = -1, maxy = -1, n = 0;
+      for (var y = 0; y < hh; y++) for (var x = 0; x < w; x++) { var i = (y * w + x) * 4; var dlt = Math.abs(cur[i] - C.prev[i]) + Math.abs(cur[i + 1] - C.prev[i + 1]) + Math.abs(cur[i + 2] - C.prev[i + 2]); if (dlt > 70) { n++; if (x < minx) minx = x; if (y < miny) miny = y; if (x > maxx) maxx = x; if (y > maxy) maxy = y; } }
+      if (n > w * hh * 0.012) { var sx = v.videoWidth / w; out.push({ label: 'movimiento', score: Math.min(1, n / (w * hh * 0.2)), box: [minx * sx, miny * sx, (maxx - minx + 1) * sx, (maxy - miny + 1) * sx] }); } }
+    C.prev = cur; return out;
+  }
+  async function detect(v) {
+    if (C.mode === 'movimiento') return motion(v);
+    if (C.mode === 'caras') { var f = await C.models.face.estimateFaces(v, false); return f.map(function (p) { return { label: 'cara', score: p.probability && p.probability[0] != null ? p.probability[0] : p.probability, box: [p.topLeft[0], p.topLeft[1], p.bottomRight[0] - p.topLeft[0], p.bottomRight[1] - p.topLeft[1]] }; }); }
+    var p = await C.models.coco.detect(v, 20, 0.5); var out = p.map(function (d) { return { label: LBL[d.class] || d.class, score: d.score, box: d.bbox }; });
+    return C.mode === 'personas' ? out.filter(function (d) { return d.label === 'persona'; }) : out;
+  }
+  async function tick(ts) {
+    if (!C.ai) return; C.loop = requestAnimationFrame(tick);
+    var v = vid(); var gap = C.mode === 'movimiento' ? 120 : 220;
+    if (C.busy || document.hidden || !v || v.readyState < 2 || !v.videoWidth || ts - C.last < gap || !isOpen('modal-cam-live')) return;
+    C.busy = true; C.last = ts;
+    try { var d = await detect(v); draw(d); counts(d); C.frames++; if (ts - C.fpsT > 1000) { var f = $('#pa3-fps'); if (f) f.textContent = C.frames + ' análisis/s'; C.frames = 0; C.fpsT = ts; } } catch (e) { /* cuadro saltado */ }
+    C.busy = false;
+  }
+  function counts(dets) {
+    var m = {}; dets.forEach(function (d) { m[d.label] = (m[d.label] || 0) + 1; });
+    var box = $('#pa3-counts'); box.textContent = '';
+    var ks = Object.keys(m); if (!ks.length) box.appendChild(h('span', { style: 'background:none;color:var(--text-muted);font-weight:500;padding-left:0', text: 'Nada detectado ahora.' }));
+    ks.sort(function (a, b) { return m[b] - m[a]; }).forEach(function (k) { box.appendChild(h('span', { text: m[k] + ' × ' + k })); });
+    var now = Date.now();
+    ks.forEach(function (k) { var s = C.seen[k]; if (!s || m[k] > s.n || now - s.t > 15000) { C.log.unshift({ t: now, text: (m[k] > 1 ? m[k] + ' × ' : '') + k }); if (C.log.length > 60) C.log.pop(); renderLog(); } C.seen[k] = { n: m[k], t: now }; });
+  }
+  function renderLog() { var l = $('#pa3-detlog'); l.textContent = ''; if (!C.log.length) { l.appendChild(h('div', { class: 'pa3-empty', style: 'border:none', text: 'Aún no hay detecciones.' })); return; }
+    C.log.slice(0, 40).forEach(function (e) { l.appendChild(h('div', null, h('span', { text: e.text }), h('time', { text: new Date(e.t).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) }))); }); }
+  C.clearLog = function () { C.log = []; C.seen = {}; renderLog(); };
+  function stamp() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '_' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + String(d.getSeconds()).padStart(2, '0'); }
+  function download(blob, name) { var a = h('a', { href: URL.createObjectURL(blob), download: name }); document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 1000); }
+  C.snapshot = function () {
+    var v = vid(); if (!v || !v.videoWidth) return say('La cámara todavía no muestra imagen', true);
+    var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; var g = c.getContext('2d'); g.drawImage(v, 0, 0);
+    if (C.ai) { var ov = $('#pa3-ov'), r = ovRect(); try { g.drawImage(ov, r.x * (ov.width / r.W), r.y * (ov.height / r.H), v.videoWidth * r.s * (ov.width / r.W), v.videoHeight * r.s * (ov.height / r.H), 0, 0, c.width, c.height); } catch (_) {} }
+    c.toBlob(function (b) { if (!b) return; var name = 'papuadmin-foto-' + stamp() + '.png'; download(b, name);
+      var sh = $('#pa3-shots'); if (sh.querySelector('.pa3-empty')) sh.textContent = ''; var u = URL.createObjectURL(b);
+      sh.insertBefore(h('a', { href: u, download: name, title: name }, h('img', { src: u, alt: 'Foto ' + name })), sh.firstChild); while (sh.children.length > 9) sh.lastChild.remove();
+      say('📸 Foto guardada en este dispositivo'); }, 'image/png');
+  };
+  C.toggleClip = function () {
+    var btn = $('#pa3-clipbtn'), dot = $('#pa3-clipdot');
+    if (C.rec) { try { C.rec.stop(); } catch (_) {} return; }
+    var v = vid(); var stream = C.src === 'phone' && C.stream ? C.stream : (v.captureStream ? v.captureStream() : v.mozCaptureStream ? v.mozCaptureStream() : null);
+    if (!stream || !window.MediaRecorder) return say('Este navegador no puede grabar clips', true);
+    var mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find(function (m) { return MediaRecorder.isTypeSupported(m); }) || '';
+    var chunks = []; var r; try { r = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); } catch (e) { return say('No se pudo grabar: ' + e.message, true); }
+    r.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    r.onstop = function () { clearInterval(C.recTimer); C.rec = null; btn.classList.remove('on'); dot.classList.remove('on'); if (chunks.length) { download(new Blob(chunks, { type: r.mimeType || 'video/webm' }), 'papuadmin-clip-' + stamp() + (/mp4/.test(r.mimeType) ? '.mp4' : '.webm')); say('🎬 Clip guardado en este dispositivo'); } };
+    r.start(1000); C.rec = r; C.recT = Date.now(); btn.classList.add('on'); dot.classList.add('on');
+    C.recTimer = setInterval(function () { var s = Math.round((Date.now() - C.recT) / 1000); $('#pa3-cliptime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if (s >= 300) C.toggleClip(); }, 500);
+  };
+  C.fullscreen = function () { var st = $('#pa3-stage'); if (st.requestFullscreen) st.requestFullscreen().catch(function () { say('Pantalla completa no disponible', true); }); else if (vid().webkitEnterFullscreen) vid().webkitEnterFullscreen(); };
+  async function phoneStart() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('Este navegador no da acceso a la cámara', true); return false; }
+    try { if (C.stream) C.stream.getTracks().forEach(function (t) { t.stop(); });
+      C.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: C.facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      var v = vid(); v.removeAttribute('src'); v.srcObject = C.stream; v.muted = true; await v.play().catch(function () {}); setCamStatus('active'); return true;
+    } catch (e) { say(e.name === 'NotAllowedError' ? 'Permiso de cámara denegado' : 'No pude abrir la cámara: ' + e.message, true); return false; }
+  }
+  function phoneStop() { if (C.stream) { C.stream.getTracks().forEach(function (t) { t.stop(); }); C.stream = null; } var v = vid(); if (v && v.srcObject) v.srcObject = null; }
+  C.setSource = async function (s) {
+    if (s === C.src) return; C.prev = null;
+    $('#pa3-src-pc').classList.toggle('on', s === 'pc'); $('#pa3-src-phone').classList.toggle('on', s === 'phone');
+    $('#pa3-pcopts').style.display = s === 'pc' ? '' : 'none'; $('#pa3-phoneopts').style.display = s === 'phone' ? '' : 'none';
+    $('#btn-cam-record').style.display = s === 'pc' ? '' : 'none'; $('#btn-cam-audio').style.display = s === 'pc' ? '' : 'none'; $('#btn-toggle-cam').style.display = s === 'pc' ? '' : 'none';
+    C.src = s;
+    if (s === 'phone') { try { camStreamPaused = true; stopCamStream(true); } catch (_) {} setCamStatus('connecting'); if (!(await phoneStart())) C.setSource('pc'); }
+    else { phoneStop(); try { camStreamPaused = false; updateCamControlsUI(); startCamStream(); } catch (_) {} }
+  };
+  C.flip = function () { C.facing = C.facing === 'environment' ? 'user' : 'environment'; phoneStart(); };
+  C.cleanup = function () { if (C.rec) try { C.rec.stop(); } catch (_) {} C.ai = false; syncAI(); cancelAnimationFrame(C.loop); phoneStop(); if (C.src !== 'pc') { C.src = 'pc'; ['pa3-src-pc', 'pa3-src-phone'].forEach(function (id) { $('#' + id).classList.toggle('on', id === 'pa3-src-pc'); }); $('#pa3-pcopts').style.display = ''; $('#pa3-phoneopts').style.display = 'none'; ['btn-cam-record', 'btn-cam-audio', 'btn-toggle-cam'].forEach(function (id) { $('#' + id).style.display = ''; }); } };
+  window.paCam = C;
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#pa3-modes button'); if (b) C.setMode(b.dataset.m); });
+  if (typeof window.closeLiveCamModal === 'function') { var _close = window.closeLiveCamModal; window.closeLiveCamModal = function () { C.cleanup(); return _close.apply(this, arguments); }; }
+  window.openCamFullscreen = C.fullscreen;
+  // dispositivos de la cámara de la PC: lista sin innerHTML
+  if (typeof window.loadCameraDevices === 'function') {
+    window.loadCameraDevices = async function () {
+      var sel = document.getElementById('cam-device-select');
+      try { var data = await api('/api/admin/power/webcam/devices'); camDevicesCache = data && Array.isArray(data.devices) ? data.devices : []; if (!camDevicesCache.length) throw 0;
+        sel.textContent = ''; camDevicesCache.forEach(function (d) { sel.appendChild(h('option', { value: d.device, text: String(d.name || d.device).split(':')[0] + (d.audio ? ' · con micrófono' : '') })); });
+        var pref = camDevicesCache.find(function (d) { return d.audio; }) || camDevicesCache[0]; selectedCamDevice = pref.device; sel.value = selectedCamDevice;
+      } catch (_) { camDevicesCache = []; selectedCamDevice = '/dev/video2'; sel.textContent = ''; sel.appendChild(h('option', { value: '/dev/video2', text: 'HiCamera (/dev/video2)' })); }
+      try { updateCamQualityOptions(true); updateCamAudioUI(); } catch (_) {}
+    };
+  }
+
+  // ═════ Arreglos de seguridad en listas viejas (sin innerHTML con datos) ═════
+  if (typeof window.renderNotifications === 'function') window.renderNotifications = function () {
+    var box = document.getElementById('notif-list'); if (!box) return; box.textContent = ''; var list = getNotifications();
+    if (!list.length) return box.appendChild(h('div', { style: 'color:var(--text-muted);font-size:12px;padding:10px', text: 'Sin notificaciones' }));
+    list.forEach(function (n) { box.appendChild(h('div', { style: 'padding:8px 10px;border-bottom:1px solid var(--border);background:' + (n.read ? 'transparent' : 'rgba(99,102,241,0.06)') },
+      h('div', { style: 'font-weight:700;font-size:12px;color:#fff', text: String(n.title || '') }), h('div', { style: 'font-size:11px;color:var(--text-muted)', text: String(n.body || '') }), h('div', { style: 'font-size:10px;color:var(--text-muted);margin-top:2px', text: new Date(n.ts).toLocaleString('es-CO') }))); });
+  };
+  if (typeof window.renderPasswords === 'function') window.renderPasswords = function () {
+    var box = document.getElementById('pw-list'); if (!box) return; box.textContent = ''; var list = getPasswords();
+    if (!list.length) return box.appendChild(h('div', { style: 'color:var(--text-muted);font-size:12px;padding:10px', text: 'Sin contraseñas guardadas' }));
+    list.forEach(function (p, i) { box.appendChild(h('div', { style: 'display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)' },
+      h('div', { style: 'flex:1;min-width:0' }, h('div', { style: 'font-weight:700;font-size:12px;color:#fff', text: String(p.label || '') }), h('div', { style: 'font-size:11px;color:var(--text-muted);font-family:monospace', text: '••••••••' })),
+      h('button', { class: 'btn btn-secondary btn-sm', text: 'Copiar', onclick: function () { try { navigator.clipboard.writeText(String(p.value || '')); say('Copiado'); } catch (_) {} } }),
+      h('button', { class: 'btn btn-secondary btn-sm', style: 'color:#f87171', text: 'X', onclick: function () { deletePassword(i); } }))); });
+  };
+
+  // ═════ Arranque ═════
+  function init() {
+    home.renderQA(); home.load(); home.start();
+    // botón de ayuda en la cabecera
+    var ha = $('.app-header .header-actions');
+    if (ha && !$('#pa3-helpbtn')) { var b = h('button', { class: 'btn btn-secondary btn-sm pa3-helpbtn', id: 'pa3-helpbtn', title: 'Ayuda: qué hace cada cosa', onclick: function () { help.open(); } }, icon('help'), h('span', { text: 'Ayuda' })); ha.insertBefore(b, ha.firstChild); }
+    // atajos de teclado: Ctrl+J abre el asistente
+    addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && (e.key === 'j' || e.key === 'J')) { e.preventDefault(); isOpen('modal-voice') ? A.close() : A.open(); } if (e.key === 'Escape' && isOpen('modal-voice')) A.close(); });
+    // primera vez: ofrecer el recorrido una sola vez
+    try { if (!localStorage.getItem('pa3_seen_help')) setTimeout(function () { say('👋 ¿Primera vez con el panel nuevo? Toca "Ayuda" arriba para ver qué hace cada cosa'); localStorage.setItem('pa3_seen_help', '1'); }, 1500); } catch (_) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>

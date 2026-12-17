@@ -252,3 +252,9 @@ No hace falta reiniciar la API: el catálogo se vuelve a leer cuando cambia `cat
 Revisa a mano los títulos raros del informe (por ejemplo cuando el archivo se llama "Título - Artista" al revés).
 
 El script **no descarga nada de YouTube**; solo ordena los archivos que ya están en la carpeta.
+
+## PapuAdmin v2 (remodelación del panel)
+- `admin/admin-app.html`: panel remodelado (Centro rápido, Papu IA, Cámara IA, ayuda y recorrido).
+- `routes/papuadmin_v2.js`: API `/api/admin/system/v2` (solo con Clave de control): resumen, registros, reinicio del API, asistente con lista permitida, confirmación para lo delicado, hora/clima/fútbol.
+- `patch_app_papuadmin_v2.py`: monta la ruta en `src/app.js` (idempotente).
+- Instalar/volver atrás: ver `papuadmin-v2/README-INSTALAR.md`.

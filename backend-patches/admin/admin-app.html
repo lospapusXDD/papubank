@@ -2161,6 +2161,219 @@ table th { color: var(--text-muted) !important; font-size: 11.5px !important; le
 table td { border-color: var(--border) !important; }
 .modal { border-radius: 20px !important; background: var(--surface) !important; }
 </style>
+<style id="pa3-css">
+* { scrollbar-width: thin; scrollbar-color: rgba(148,163,184,.28) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: rgba(148,163,184,.28); border-radius: 8px; } ::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,.45); }
+/* ═══════════ PapuAdmin v3 · Centro rápido, Asistente Papu IA, Cámara IA, Ayuda ═══════════ */
+:root { --pa3-r: 18px; --pa3-line: color-mix(in srgb, var(--border) 85%, transparent); --pa3-glass: color-mix(in srgb, var(--surface) 88%, transparent); }
+.pa3-card { background: linear-gradient(180deg, color-mix(in srgb, var(--surface2) 92%, transparent), var(--pa3-glass)); border: 1px solid var(--pa3-line); border-radius: var(--pa3-r); padding: 16px; margin-bottom: 14px; position: relative; }
+.pa3-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.pa3-title { display: flex; align-items: center; gap: 9px; font: 700 15px var(--font-ui); color: var(--text); margin: 0; }
+.pa3-title .ic { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); flex: none; }
+.pa3-title .ic svg, .pa3-qa svg, .pa3-ibtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pa3-sub { font-size: 12px; color: var(--text-muted); margin: -6px 0 12px; line-height: 1.45; }
+.pa3-ibtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; min-width: 34px; padding: 0 10px; border-radius: 11px; border: 1px solid var(--pa3-line); background: color-mix(in srgb, var(--surface3) 70%, transparent); color: var(--text); font: 600 12px var(--font-ui); cursor: pointer; transition: border-color .2s, background .2s, transform .15s; }
+.pa3-ibtn:hover { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.pa3-ibtn:active { transform: scale(.96); }
+.pa3-ibtn.on { background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); color: var(--accent); }
+.pa3-ibtn[disabled] { opacity: .45; pointer-events: none; }
+/* estado */
+.pa3-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.pa3-tile { border: 1px solid var(--pa3-line); border-radius: 14px; padding: 12px; background: color-mix(in srgb, var(--surface) 70%, transparent); min-width: 0; cursor: pointer; text-align: left; color: var(--text); font: inherit; transition: border-color .2s; }
+.pa3-tile:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.pa3-tile .k { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; }
+.pa3-tile .v { font: 700 16px var(--font-ui); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pa3-tile .d { font-size: 11px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pa3-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); flex: none; }
+.pa3-dot.ok { background: var(--pa-mint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pa-mint) 20%, transparent); }
+.pa3-dot.warn { background: var(--warning); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 20%, transparent); }
+.pa3-dot.bad { background: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 20%, transparent); }
+.pa3-bar { height: 5px; border-radius: 4px; background: color-mix(in srgb, var(--text-muted) 18%, transparent); margin-top: 8px; overflow: hidden; }
+.pa3-bar i { display: block; height: 100%; border-radius: 4px; background: var(--accent); transition: width .6s var(--pa-ease); }
+.pa3-skel { color: transparent !important; background: linear-gradient(90deg, color-mix(in srgb, var(--surface3) 60%, transparent) 25%, color-mix(in srgb, var(--surface3) 100%, transparent) 50%, color-mix(in srgb, var(--surface3) 60%, transparent) 75%); background-size: 300% 100%; animation: pa3sk 1.3s linear infinite; border-radius: 6px; }
+@keyframes pa3sk { to { background-position: -150% 0; } }
+.pa3-qa { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.pa3-qa button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 11px 12px; border-radius: 14px; border: 1px solid var(--pa3-line); background: color-mix(in srgb, var(--surface3) 45%, transparent); color: var(--text); cursor: pointer; font: inherit; min-width: 0; transition: border-color .2s, transform .15s, background .2s; }
+.pa3-qa button:hover { border-color: color-mix(in srgb, var(--c, var(--accent)) 55%, transparent); background: color-mix(in srgb, var(--c, var(--accent)) 8%, transparent); }
+.pa3-qa button:active { transform: scale(.97); }
+.pa3-qa .qi { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none; color: var(--c, var(--accent)); background: color-mix(in srgb, var(--c, var(--accent)) 15%, transparent); }
+.pa3-qa b { display: block; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pa3-qa small { display: block; font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pa3-qa span.t { min-width: 0; }
+.pa3-msg { padding: 10px 12px; border-radius: 12px; font-size: 12px; line-height: 1.45; border: 1px solid; margin-top: 10px; }
+.pa3-msg.warn { color: #ffd58a; background: color-mix(in srgb, var(--warning) 10%, transparent); border-color: color-mix(in srgb, var(--warning) 35%, transparent); }
+.pa3-msg.err { color: #ffb3c4; background: color-mix(in srgb, var(--danger) 10%, transparent); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+@media (max-width: 1100px) { .pa3-qa { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .pa3-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pa3-qa { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pa3-card { padding: 14px; } }
+/* hoja/modal genérica v3 */
+.pa3-modal .modal { max-width: 760px; width: min(760px, 100%); }
+.pa3-pre { background: #050911; border: 1px solid var(--pa3-line); border-radius: 12px; padding: 10px; font: 11px/1.5 'JetBrains Mono', monospace; color: #cfe0ff; white-space: pre-wrap; word-break: break-word; max-height: 55vh; overflow: auto; margin: 0; }
+.pa3-seg { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.pa3-seg button { flex: 1; min-width: 90px; }
+/* botón flotante del asistente */
+#pa3-fab { position: fixed; right: 20px; bottom: 22px; z-index: 120; width: 58px; height: 58px; border-radius: 20px; border: none; cursor: pointer; color: #001018;
+  background: conic-gradient(from 210deg, var(--accent), var(--pa-violet), var(--pa-pink), var(--accent)); box-shadow: 0 12px 30px -8px rgba(0,229,255,.55), 0 0 0 1px rgba(255,255,255,.15) inset; display: grid; place-items: center; transition: transform .2s var(--pa-ease); }
+#pa3-fab:hover { transform: translateY(-2px) scale(1.03); }
+#pa3-fab svg { width: 26px; height: 26px; fill: none; stroke: #001018; stroke-width: 2.2; stroke-linecap: round; }
+@media (max-width: 899px) { #pa3-fab { bottom: calc(var(--nav-h, 64px) + 16px + env(safe-area-inset-bottom, 0px)); right: 14px; width: 54px; height: 54px; border-radius: 18px; } }
+body:has(#page-home.active) #pa3-fab, body.pa-more-open #pa3-fab, body.kiosk-mode #pa3-fab, body.presentation-mode #pa3-fab, body.pa3-modal-open #pa3-fab { display: none; }
+
+/* ═════ Asistente ═════ */
+#modal-voice .modal.pa3-asst { max-width: 820px; width: min(820px, 100%); height: min(860px, 92dvh); max-height: 92dvh; padding: 0; display: flex; flex-direction: column; overflow: hidden;
+  background: radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--pa-violet) 16%, transparent), transparent 60%), var(--surface); }
+.pa3-asst-top { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--pa3-line); }
+.pa3-orb { width: 42px; height: 42px; border-radius: 50%; flex: none; position: relative; background: radial-gradient(circle at 35% 30%, #fff 0, #a5f3fc 12%, var(--accent) 38%, var(--pa-violet) 72%, #1e1b4b 100%); box-shadow: 0 0 22px -2px color-mix(in srgb, var(--accent) 70%, transparent); }
+.pa3-asst[data-state="listening"] .pa3-orb { animation: pa3orb 1.1s ease-in-out infinite; background: radial-gradient(circle at 35% 30%, #fff 0, #fecdd3 12%, var(--pa-pink) 40%, #b91c1c 100%); box-shadow: 0 0 26px 0 color-mix(in srgb, var(--pa-pink) 70%, transparent); }
+.pa3-asst[data-state="thinking"] .pa3-orb { animation: pa3spin 1.2s linear infinite; background: conic-gradient(var(--accent), var(--pa-violet), var(--pa-pink), var(--accent)); }
+.pa3-asst[data-state="speaking"] .pa3-orb { animation: pa3orb .6s ease-in-out infinite; }
+@keyframes pa3orb { 50% { transform: scale(1.09); } } @keyframes pa3spin { to { transform: rotate(360deg); } }
+.pa3-asst-name { font: 800 15px var(--font-ui); color: #fff; } .pa3-asst-state { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+.pa3-asst-top .sp { flex: 1; min-width: 0; }
+.pa3-asst-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.pa3-b { max-width: 86%; padding: 10px 13px; border-radius: 16px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+.pa3-b.u { align-self: flex-end; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 85%, #000), color-mix(in srgb, var(--pa-violet) 80%, #000)); color: #fff; border-bottom-right-radius: 5px; }
+.pa3-b.a { align-self: flex-start; background: color-mix(in srgb, var(--surface3) 85%, transparent); border: 1px solid var(--pa3-line); color: var(--text); border-bottom-left-radius: 5px; }
+.pa3-b.a.err { border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.pa3-b.a.blk { border-color: color-mix(in srgb, var(--warning) 50%, transparent); }
+.pa3-b .via { display: block; font-size: 10px; color: var(--text-muted); margin-top: 5px; }
+.pa3-c { align-self: flex-start; width: min(420px, 92%); border-radius: 16px; border: 1px solid var(--pa3-line); background: color-mix(in srgb, var(--surface2) 92%, transparent); padding: 14px; }
+.pa3-c .h { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .7px; display: flex; justify-content: space-between; gap: 8px; }
+.pa3-c .big { font: 800 34px var(--font-ui); color: #fff; margin: 6px 0 2px; line-height: 1.1; }
+.pa3-c .row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+.pa3-c .row b { color: var(--text); }
+.pa3-c.wx { background: linear-gradient(135deg, color-mix(in srgb, #0ea5e9 22%, var(--surface2)), color-mix(in srgb, var(--pa-violet) 14%, var(--surface2))); }
+.pa3-c.tm { background: linear-gradient(135deg, color-mix(in srgb, var(--pa-mint) 16%, var(--surface2)), var(--surface2)); }
+.pa3-c .wxi { font-size: 36px; float: right; line-height: 1; }
+.pa3-m { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--pa3-line); font-size: 12.5px; }
+.pa3-m:first-of-type { border-top: none; }
+.pa3-m .tm1 { text-align: right; font-weight: 600; } .pa3-m .tm2 { font-weight: 600; }
+.pa3-m .sc { font: 800 14px var(--font-ui); padding: 3px 9px; border-radius: 8px; background: color-mix(in srgb, var(--surface3) 90%, transparent); min-width: 56px; text-align: center; }
+.pa3-m .sc.live { color: #001018; background: var(--pa-mint); }
+.pa3-m .st { grid-column: 1 / -1; text-align: center; font-size: 10.5px; color: var(--text-muted); margin-top: -4px; }
+.pa3-fl { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--pa3-line); font-size: 12px; }
+.pa3-fl:first-of-type { border-top: none; } .pa3-fl .n { flex: 1; min-width: 0; } .pa3-fl .n b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pa3-fl .n small { color: var(--text-muted); }
+.pa3-c img { width: 100%; border-radius: 10px; margin-top: 8px; display: block; }
+.pa3-confirm { align-self: stretch; border-radius: 16px; padding: 14px; border: 1px solid color-mix(in srgb, var(--warning) 50%, transparent); background: color-mix(in srgb, var(--warning) 9%, var(--surface2)); }
+.pa3-confirm .t { font-weight: 800; color: #ffd58a; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+.pa3-confirm p { margin: 6px 0 12px; font-size: 13px; color: var(--text); line-height: 1.45; }
+.pa3-confirm .acts { display: flex; gap: 8px; } .pa3-confirm .acts button { flex: 1; height: 42px; font-size: 13px; }
+.pa3-confirm .yes { background: var(--pa-mint); color: #00170d; border-color: transparent; font-weight: 800; }
+.pa3-confirm.done { opacity: .6; } .pa3-confirm.done .acts { display: none; }
+.pa3-interim { min-height: 22px; padding: 0 16px 6px; font-size: 13px; color: var(--accent); font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pa3-chips { display: flex; gap: 6px; overflow-x: auto; padding: 0 16px 10px; scrollbar-width: none; } .pa3-chips::-webkit-scrollbar { display: none; }
+.pa3-chips button { flex: none; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--pa3-line); background: color-mix(in srgb, var(--surface3) 60%, transparent); color: var(--text); font: 600 12px var(--font-ui); cursor: pointer; white-space: nowrap; }
+.pa3-chips button:hover { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.pa3-chiptabs { display: flex; gap: 4px; padding: 0 16px 8px; }
+.pa3-chiptabs button { border: none; background: none; color: var(--text-muted); font: 700 11px var(--font-ui); text-transform: uppercase; letter-spacing: .6px; padding: 4px 8px; border-radius: 8px; cursor: pointer; }
+.pa3-chiptabs button.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.pa3-dock { display: flex; align-items: center; gap: 10px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--pa3-line); background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.pa3-dock input { flex: 1; min-width: 0; height: 46px; border-radius: 14px; border: 1px solid var(--pa3-line); background: color-mix(in srgb, var(--surface2) 90%, transparent); color: var(--text); padding: 0 14px; font: 14px var(--font-ui); }
+.pa3-dock input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.pa3-mic { width: 58px; height: 58px; border-radius: 50%; border: none; cursor: pointer; flex: none; display: grid; place-items: center; color: #fff; position: relative;
+  background: linear-gradient(135deg, var(--pa-violet), var(--accent)); box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--pa-violet) 80%, transparent); touch-action: none; user-select: none; -webkit-user-select: none; }
+.pa3-mic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.pa3-mic.rec { background: linear-gradient(135deg, var(--pa-pink), #f97316); }
+.pa3-mic.rec::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--pa-pink) 60%, transparent); animation: pa3ring 1.2s ease-out infinite; }
+@keyframes pa3ring { from { transform: scale(.9); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+.pa3-send { width: 46px; height: 46px; border-radius: 14px; flex: none; }
+.pa3-hint { text-align: center; font-size: 11px; color: var(--text-muted); padding: 0 16px 6px; }
+.pa3-set { display: none; padding: 12px 16px; border-bottom: 1px solid var(--pa3-line); background: color-mix(in srgb, var(--surface2) 80%, transparent); gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pa3-set.open { display: grid; }
+.pa3-set label { font-size: 11.5px; color: var(--text-muted); display: flex; flex-direction: column; gap: 5px; }
+.pa3-set select, .pa3-set input[type=range] { width: 100%; }
+.pa3-set select { height: 36px; border-radius: 10px; background: var(--surface3); color: var(--text); border: 1px solid var(--pa3-line); padding: 0 8px; }
+.pa3-sw { flex-direction: row !important; align-items: center; justify-content: space-between; padding: 8px 10px; border: 1px solid var(--pa3-line); border-radius: 10px; color: var(--text) !important; font-size: 12.5px !important; cursor: pointer; }
+.pa3-sw input { width: 36px; height: 20px; accent-color: var(--accent); }
+.pa3-welcome { text-align: center; margin: auto 0; padding: 10px 6px; }
+.pa3-welcome .pa3-orb { width: 74px; height: 74px; margin: 0 auto 12px; }
+.pa3-welcome h4 { margin: 0 0 6px; font: 800 19px var(--font-ui); color: #fff; } .pa3-welcome p { margin: 0 auto; max-width: 440px; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+.pa3-welcome .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 16px auto 0; max-width: 520px; }
+.pa3-welcome .grid button { text-align: left; padding: 10px 12px; border-radius: 13px; border: 1px solid var(--pa3-line); background: color-mix(in srgb, var(--surface3) 55%, transparent); color: var(--text); font: 600 12.5px var(--font-ui); cursor: pointer; }
+.pa3-welcome .grid button small { display: block; color: var(--text-muted); font-weight: 500; font-size: 11px; margin-top: 2px; }
+@media (max-width: 760px) {
+  #modal-voice.open { align-items: stretch; }
+  #modal-voice .modal.pa3-asst { height: 100dvh; max-height: 100dvh; border-radius: 0; border: none; }
+  .pa3-set { grid-template-columns: 1fr; } .pa3-b { max-width: 92%; }
+}
+
+/* ═════ Cámara ═════ */
+#modal-cam-live .modal.pa3-camm { max-width: 1100px; width: min(1100px, 100%); max-height: 94dvh; padding: 14px; overflow-y: auto; }
+.pa3-cam-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.pa3-cam-top h3 { margin: 0; font: 800 16px var(--font-ui); display: flex; align-items: center; gap: 8px; color: #fff; }
+.pa3-cam-top .sp { flex: 1; }
+.pa3-live { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--surface3) 80%, transparent); border: 1px solid var(--pa3-line); font: 800 10.5px var(--font-ui); letter-spacing: .8px; }
+.pa3-cam-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; }
+.pa3-stage { position: relative; background: #000; border-radius: 16px; overflow: hidden; border: 1px solid var(--pa3-line); aspect-ratio: 16 / 9; display: grid; place-items: center; }
+.pa3-stage video, .pa3-stage canvas.ov { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 0 !important; }
+.pa3-stage canvas.ov { pointer-events: none; }
+.pa3-stage #cam-spinner { z-index: 3; }
+.pa3-hud { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; z-index: 4; flex-wrap: wrap; }
+.pa3-hud span { background: rgba(0,0,0,.62); color: #fff; font: 700 11px var(--font-ui); padding: 4px 9px; border-radius: 8px; }
+.pa3-hud span.ai { background: color-mix(in srgb, var(--pa-violet) 75%, #000); }
+.pa3-recdot { display: none; } .pa3-recdot.on { display: inline-flex !important; align-items: center; gap: 5px; background: rgba(220,38,38,.85) !important; }
+.pa3-tool { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.pa3-tool .pa3-ibtn { height: 40px; flex: 1 1 auto; min-width: 44px; }
+.pa3-tool .pa3-ibtn.danger { color: #ffb3c4; border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.pa3-tool .pa3-ibtn.danger.on { background: var(--danger); color: #fff; }
+.pa3-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pa3-panel { border: 1px solid var(--pa3-line); border-radius: 14px; padding: 12px; background: color-mix(in srgb, var(--surface2) 70%, transparent); }
+.pa3-panel h5 { margin: 0 0 8px; font: 700 11px var(--font-ui); color: var(--text-muted); text-transform: uppercase; letter-spacing: .7px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.pa3-panel select { width: 100%; height: 36px; border-radius: 10px; background: var(--surface3); color: var(--text); border: 1px solid var(--pa3-line); padding: 0 8px; margin-bottom: 8px; font-size: 12px; }
+.pa3-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pa3-modes button { height: 34px; font-size: 11.5px; }
+.pa3-counts { display: flex; gap: 6px; flex-wrap: wrap; min-height: 26px; }
+.pa3-counts span { font-size: 11.5px; padding: 4px 9px; border-radius: 8px; background: color-mix(in srgb, var(--pa-violet) 18%, transparent); color: #e9d5ff; font-weight: 700; }
+.pa3-log { max-height: 170px; overflow-y: auto; font-size: 11.5px; }
+.pa3-log div { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--pa3-line); color: var(--text); }
+.pa3-log div:first-child { border-top: none; } .pa3-log time { color: var(--text-muted); flex: none; font-variant-numeric: tabular-nums; }
+.pa3-shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pa3-shots a { display: block; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; border: 1px solid var(--pa3-line); }
+.pa3-shots img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pa3-empty { font-size: 11.5px; color: var(--text-muted); padding: 4px 0; }
+#cam-recordings-list { max-height: 120px; overflow-y: auto; font-size: 11px; color: var(--text-muted); }
+@media (max-width: 860px) {
+  .pa3-cam-grid { grid-template-columns: 1fr; }
+  #modal-cam-live .modal.pa3-camm { max-height: 96dvh; padding: 12px; }
+  .pa3-tool .pa3-ibtn span.l { display: none; }
+}
+
+/* ═════ Ayuda y recorrido ═════ */
+.pa3-help-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pa3-help-item { border: 1px solid var(--pa3-line); border-radius: 14px; padding: 12px; background: color-mix(in srgb, var(--surface2) 70%, transparent); }
+.pa3-help-item b { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #fff; } .pa3-help-item p { margin: 6px 0 0; font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+.pa3-help-item .go { margin-top: 8px; }
+@media (max-width: 760px) { .pa3-help-list { grid-template-columns: 1fr; } }
+#pa3-tour { position: fixed; inset: 0; z-index: 400; display: none; }
+#pa3-tour.on { display: block; }
+#pa3-tour .hole { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(2,6,16,.72), 0 0 0 2px var(--accent); transition: all .35s var(--pa-ease); pointer-events: none; }
+#pa3-tour .tip { position: fixed; width: min(330px, calc(100vw - 24px)); background: var(--surface2); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 16px; padding: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.6); transition: top .35s var(--pa-ease), left .35s var(--pa-ease); }
+#pa3-tour .tip b { font-size: 14px; color: #fff; display: block; } #pa3-tour .tip p { font-size: 12.5px; color: var(--text-muted); margin: 6px 0 12px; line-height: 1.5; }
+#pa3-tour .tip .acts { display: flex; gap: 8px; justify-content: space-between; align-items: center; } #pa3-tour .tip .n { font-size: 11px; color: var(--text-muted); }
+.pa3-helpbtn { padding: 6px 10px !important; display: flex !important; align-items: center; gap: 6px; }
+.pa3-helpbtn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+@media (max-width: 899px) { .pa3-helpbtn span { display: none; } }
+
+.pa3-asst-top .sp div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#modal-voice.open { padding: 0 !important; }
+@media (max-width: 760px) {
+  #modal-voice .modal.pa3-asst { margin: 0 !important; width: 100% !important; max-width: 100% !important; transform: none !important; }
+  .pa3-asst-top { gap: 6px; padding: 10px 10px 10px 12px; }
+  .pa3-asst-top .pa3-ibtn { height: 34px; min-width: 34px; padding: 0 8px; }
+  .pa3-asst-top .pa3-ibtn span { display: none; }
+  .pa3-orb { width: 36px; height: 36px; }
+  .pa3-dock { gap: 8px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .pa3-mic { width: 54px; height: 54px; }
+  .pa3-cam-top { gap: 8px; }
+  .pa3-cam-top .sp { display: none; }
+  .pa3-cam-top > .pa3-ibtn:last-child { margin-left: auto; }
+  .pa3-cam-top .pa3-seg { order: 5; width: 100%; }
+  .pa3-tool { flex-wrap: nowrap; gap: 6px; }
+  .pa3-tool .pa3-ibtn { flex: 1 1 0; min-width: 0; padding: 0 4px; }
+  .pa3-tool #btn-cam-record { flex: 1.8 1 0; }
+  .page-container { padding-bottom: 150px !important; }
+}
+@media (prefers-reduced-motion: reduce) { .pa3-orb, .pa3-mic.rec::after, .pa3-skel { animation: none !important; } }
+</style>
 </head>
 <body>
   <div id="pa-bg" aria-hidden="true"><div class="pa-grid"></div><div class="pa-orb o1"></div><div class="pa-orb o2"></div><div class="pa-orb o3"></div></div>
@@ -2230,6 +2443,23 @@ table td { border-color: var(--border) !important; }
 
     <!-- TAB: INICIO -->
     <div class="page active" id="page-home">
+
+      <!-- v3: Centro rápido -->
+      <section class="pa3-card" id="pa3-center" aria-label="Centro rápido">
+        <div class="pa3-head">
+          <h3 class="pa3-title"><span class="ic"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>Centro rápido</h3>
+          <span style="display:flex;gap:6px;align-items:center"><span class="pa3-empty" id="pa3-upd"></span><button class="pa3-ibtn" id="pa3-refresh" title="Actualizar ahora" onclick="paHome.load(true)"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></svg></button></span>
+        </div>
+        <div class="pa3-tiles" id="pa3-tiles">
+          <button class="pa3-tile" data-k="api" title="El servidor de PapusBank (API) que corre en tu PC"><div class="k"><i class="pa3-dot"></i>Servidor</div><div class="v pa3-skel">-------</div><div class="d">&nbsp;</div></button>
+          <button class="pa3-tile" data-k="tunnel" title="Los túneles publican tu servidor en internet"><div class="k"><i class="pa3-dot"></i>Túnel</div><div class="v pa3-skel">-------</div><div class="d">&nbsp;</div></button>
+          <button class="pa3-tile" data-k="music" title="El catálogo de canciones que sirve tu PC"><div class="k"><i class="pa3-dot"></i>Música</div><div class="v pa3-skel">-------</div><div class="d">&nbsp;</div></button>
+          <button class="pa3-tile" data-k="disk" title="Espacio libre en el disco de la PC"><div class="k"><i class="pa3-dot"></i>Disco</div><div class="v pa3-skel">-------</div><div class="d">&nbsp;</div><div class="pa3-bar"><i style="width:0"></i></div></button>
+        </div>
+        <div class="pa3-msg warn" id="pa3-center-msg" style="display:none"></div>
+        <div class="pa3-qa" id="pa3-qa"></div>
+      </section>
+
       <div class="stats-row">
         <div class="stat-box">
           <div class="num" id="s-users">-</div>
@@ -2367,12 +2597,6 @@ table td { border-color: var(--border) !important; }
 
         <div class="actions-grid">
           <!-- FINANZAS & USUARIOS -->
-          <button class="action-btn" data-cat="finance" data-keywords="usuarios miembros cuentas lista perfiles" onclick="showPage('page-users')">
-            <div class="icon-wrap" style="background:rgba(99,102,241,0.15);color:#6366f1">
-              <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-            <div class="action-label">Usuarios</div>
-          </button>
           <button class="action-btn" data-cat="finance" data-keywords="baneo ban razon suspender desbloquear kick castigo" onclick="openModal('modal-ban')">
             <div class="icon-wrap" style="background:rgba(239,68,68,0.15);color:#ef4444">
               <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
@@ -2402,12 +2626,6 @@ table td { border-color: var(--border) !important; }
               <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </div>
             <div class="action-label">Contraseña</div>
-          </button>
-          <button class="action-btn" data-cat="finance" data-keywords="muro foro publicaciones post canciones destacados" onclick="showPage('page-board')">
-            <div class="icon-wrap" style="background:rgba(167,139,250,0.15);color:#a78bfa">
-              <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-            </div>
-            <div class="action-label">Muro / Foro</div>
           </button>
           <button class="action-btn" data-cat="finance" data-keywords="permisos roles staff admin owner coowner accesos delegar" onclick="openPermissionsModal()">
             <div class="icon-wrap" style="background:rgba(245,158,11,0.15);color:#f59e0b">
@@ -2465,20 +2683,8 @@ table td { border-color: var(--border) !important; }
             </div>
             <div class="action-label">Modo Kiosco</div>
           </button>
-          <button class="action-btn" data-cat="pc" data-keywords="presentacion display diapositivas show exposicion" onclick="enterPresentation()">
-            <div class="icon-wrap" style="background:rgba(245,158,11,0.15);color:#f59e0b">
-              <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            </div>
-            <div class="action-label">Presentación</div>
-          </button>
 
           <!-- SISTEMA & HERRAMIENTAS -->
-          <button class="action-btn" data-cat="tools" data-keywords="terminal consola bash shell comando ssh linux cmd" onclick="showPage('page-terminal')">
-            <div class="icon-wrap" style="background:rgba(56,189,248,0.15);color:#38bdf8">
-              <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-            </div>
-            <div class="action-label">Terminal PC</div>
-          </button>
           <button class="action-btn" data-cat="tools" data-keywords="archivos pc files explorador carpetas descargas subidas manager" onclick="openFileManagerModal()">
             <div class="icon-wrap" style="background:rgba(14,165,233,0.15);color:#0ea5e9">
               <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
@@ -2491,11 +2697,11 @@ table td { border-color: var(--border) !important; }
             </div>
             <div class="action-label">Portapapeles</div>
           </button>
-          <button class="action-btn" data-cat="tools" data-keywords="asistente voz ai ia comando microfono hablar gemini" onclick="openModal('modal-voice')">
+          <button class="action-btn" data-cat="tools" data-keywords="asistente voz ai ia comando microfono hablar gemini" onclick="paAsst.open()">
             <div class="icon-wrap" style="background:rgba(168,85,247,0.2);color:#c084fc;box-shadow:0 0 14px rgba(192,132,252,0.3)">
               <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
             </div>
-            <div class="action-label" style="color:#c084fc;font-weight:700">Asistente Voz</div>
+            <div class="action-label" style="color:#c084fc;font-weight:700">Papu IA</div>
           </button>
           <button class="action-btn" data-cat="tools" data-keywords="brave youtube navegador web browser links abrir pagina" onclick="openModal('modal-browser')">
             <div class="icon-wrap" style="background:rgba(249,115,22,0.15);color:#f97316">
@@ -2547,18 +2753,6 @@ table td { border-color: var(--border) !important; }
           </button>
 
           <!-- APPS & DESCARGAS -->
-          <button class="action-btn" data-cat="apps" data-keywords="apps programas flatpak linux aplicaciones instaladas store" onclick="showPage('page-apps')">
-            <div class="icon-wrap" style="background:rgba(59,130,246,0.15);color:#3b82f6">
-              <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-            </div>
-            <div class="action-label">APPS & Flatpak</div>
-          </button>
-          <button class="action-btn" data-cat="apps" data-keywords="tiktok videos cortos reproducir forzar player media" onclick="showPage('page-tiktok')">
-            <div class="icon-wrap" style="background:rgba(236,72,153,0.15);color:#ec4899">
-              <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            </div>
-            <div class="action-label">Forzar Videos</div>
-          </button>
           <button class="action-btn" data-cat="apps" data-keywords="webs apis servidores enlaces endpoints sitios" onclick="window.location.href='/webs/?serveo-skip-browser-warning=true'">
             <div class="icon-wrap" style="background:rgba(167,139,250,0.15);color:#a78bfa">
               <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -2570,36 +2764,6 @@ table td { border-color: var(--border) !important; }
               <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
             </div>
             <div class="action-label" style="color:#10b981;font-weight:700">Compartir App</div>
-          </button>
-          <button class="action-btn" data-cat="apps" data-keywords="actualizacion update git pull recargar version parche" onclick="openModal('modal-update')">
-            <div class="icon-wrap" style="background:rgba(16,185,129,0.15);color:#10b981">
-              <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
-            </div>
-            <div class="action-label">Actualización</div>
-          </button>
-          <button class="action-btn" data-cat="apps" data-keywords="apk owner android descargar app paquete celular instalador" onclick="window.location.href='/PapuAdmin-owner.apk?serveo-skip-browser-warning=true'">
-            <div class="icon-wrap" style="background:rgba(34,197,94,0.15);color:#22c55e">
-              <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            </div>
-            <div class="action-label">APK Owner</div>
-          </button>
-          <button class="action-btn" data-cat="apps" data-keywords="apk coowner android descargar app paquete celular instalador" onclick="window.location.href='/PapuAdmin-coowner.apk?serveo-skip-browser-warning=true'">
-            <div class="icon-wrap" style="background:rgba(245,158,11,0.15);color:#f59e0b">
-              <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            </div>
-            <div class="action-label">APK Co-Owner</div>
-          </button>
-          <button class="action-btn" data-cat="apps" data-keywords="apk admin android descargar app paquete celular instalador" onclick="window.location.href='/PapuAdmin-admin.apk?serveo-skip-browser-warning=true'">
-            <div class="icon-wrap" style="background:rgba(99,102,241,0.15);color:#6366f1">
-              <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            </div>
-            <div class="action-label">APK Admin</div>
-          </button>
-          <button class="action-btn" data-cat="apps" data-keywords="pairing vincular 6-digit codigo enlace celular conectar" onclick="openModal('modal-pairing')">
-            <div class="icon-wrap" style="background:rgba(245,158,11,0.15);color:#f59e0b">
-              <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-            </div>
-            <div class="action-label">Pairing 6-digit</div>
           </button>
         </div>
 
@@ -2914,6 +3078,10 @@ table td { border-color: var(--border) !important; }
       <div><div class="pa-name">PAPUADMIN</div><div class="pa-ver">PANEL · V2</div></div>
     </div>
     <div class="pa-nav-scroll">
+      <div class="pa-group">Principal</div>
+      <button class="pa-act" onclick="paToggleMore(false);paAsst.open()"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg><span>Papu IA</span><i class="pa-dot" style="background:var(--pa-violet)"></i></button>
+      <button class="pa-act" onclick="paToggleMore(false);openLiveCamModal()"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Cámara IA</span><i class="pa-dot" style="background:var(--pa-pink)"></i></button>
+      <button class="pa-act" onclick="paToggleMore(false);paHelp.open()"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Ayuda</span><i class="pa-dot" style="background:#a3e635"></i></button>
       <div class="pa-group">Banco</div>
       <button class="nav-item pa-primary active" data-page="page-home" data-ic="home">
         <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
@@ -4123,18 +4291,7 @@ table td { border-color: var(--border) !important; }
   </div>
 
   <!-- MODAL: PAIRING 6 DIGITOS (idea 91) -->
-  <div class="modal-bg" id="modal-pairing" onclick="if(event.target===this)closeModal(this.id)">
-    <div class="modal" style="max-height:92vh">
-      <div class="modal-handle"></div>
-      <h3>Pairing por Código</h3>
-      <div style="text-align:center;font-size:32px;font-weight:800;letter-spacing:8px;color:#fff;margin:20px 0" id="pair-code">------</div>
-      <p style="color:var(--text-muted);font-size:12px;text-align:center">Comparte este código con el otro dispositivo. Expira en 5 min.</p>
-      <button class="btn btn-accent btn-full" onclick="generatePairCode()">Generar código</button>
-      <input id="pair-input" class="conv-select" style="margin-top:10px;padding:8px 12px;font-size:14px;background:rgba(255,255,255,0.05);text-align:center;letter-spacing:4px" placeholder="Ingresa código de 6 digitos">
-      <button class="btn btn-secondary btn-full" style="margin-top:6px" onclick="verifyPairCode()">Verificar</button>
-      <button class="btn btn-secondary btn-full" style="margin-top:6px" onclick="closeModal('modal-pairing')">Cerrar</button>
-    </div>
-  </div>
+  
 
   <!-- MODAL: 2FA / TOTP (idea 145) -->
   <div class="modal-bg" id="modal-2fa" onclick="if(event.target===this)closeModal(this.id)">
@@ -4238,45 +4395,7 @@ table td { border-color: var(--border) !important; }
   </div>
 
   <!-- MODAL: ACTUALIZACIÓN (Kotlin v1.7) -->
-  <div class="modal-bg" id="modal-update" onclick="if(event.target===this)closeModal(this.id)">
-    <div class="modal" style="max-height:92vh;overflow-y:auto">
-      <div class="modal-handle"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <h3 style="margin:0">Actualización de la App</h3>
-        <span class="role-badge role-badge-owner" style="font-size:10px">v1.7 Kotlin</span>
-      </div>
-      <p style="font-size:12px;color:var(--text-muted);margin:0 0 12px;line-height:1.5">
-        Nueva versión compilada en <strong>Kotlin</strong> con soporte nativo de permisos en tiempo de ejecución: notificaciones del sistema (Android 13+), cámara, micrófono, vibración háptica y selector de archivos.
-      </p>
-
-      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px">
-        <div style="font-weight:700;font-size:12px;color:var(--text);margin-bottom:6px">Descargar APK Compilado (Kotlin)</div>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <button class="btn btn-accent btn-full" onclick="window.location.href='/PapuAdmin-actualizacion.apk?serveo-skip-browser-warning=true'">
-            Descargar Actualización (APK Principal)
-          </button>
-          <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px">
-            <button class="btn btn-secondary btn-sm" onclick="window.location.href='/PapuAdmin-owner.apk?serveo-skip-browser-warning=true'">Owner</button>
-            <button class="btn btn-secondary btn-sm" onclick="window.location.href='/PapuAdmin-coowner.apk?serveo-skip-browser-warning=true'">Co-Owner</button>
-            <button class="btn btn-secondary btn-sm" onclick="window.location.href='/PapuAdmin-admin.apk?serveo-skip-browser-warning=true'">Admin</button>
-          </div>
-        </div>
-      </div>
-
-      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:11px;color:var(--text-muted)">
-        <div style="font-weight:700;color:var(--text);margin-bottom:4px">Novedades en v1.7 Kotlin:</div>
-        <ul style="margin:0;padding-left:16px;line-height:1.6">
-          <li>Código base migrado a Kotlin (MainActivity.kt).</li>
-          <li>Gestión reactiva de permisos POST_NOTIFICATIONS (Android 13+).</li>
-          <li>Canal de notificaciones nativo "papusbank_alerts".</li>
-          <li>Permisos web automáticos para cámara y micrófono (MSE + getUserMedia).</li>
-          <li>Integración con AndroidBridge nativo para vibración y alertas.</li>
-        </ul>
-      </div>
-
-      <button class="btn btn-secondary btn-full" style="margin-top:12px" onclick="closeModal('modal-update')">Cerrar</button>
-    </div>
-  </div>
+  
 
   <!-- MODAL: PREVISUALIZADOR DE IMAGEN -->
   <div class="modal-bg" id="modal-image" onclick="if(event.target===this)closeModal(this.id)">
@@ -4437,69 +4556,68 @@ table td { border-color: var(--border) !important; }
 
   <!-- MODAL: CÁMARA WEB EN VIVO DEL PC -->
   <div class="modal-bg" id="modal-cam-live" onclick="if(event.target===this)closeLiveCamModal()">
-    <div class="modal" style="max-height:92vh">
-      <div class="modal-handle"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <h3 style="margin:0;display:flex;align-items:center;gap:8px">
-          <svg class="icon-svg" style="color:#ec4899" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          Cámara Web PC (En Vivo)
-        </h3>
-        <div style="display:flex;align-items:center;gap:6px">
-          <div class="status-dot" id="cam-live-dot" style="background:#ec4899"></div>
-          <span style="font-size:11px;font-weight:700;color:#ec4899" id="cam-live-status-text">ACTIVO</span>
+    <div class="modal pa3-camm" role="dialog" aria-label="Cámara">
+      <div class="pa3-cam-top">
+        <h3><svg class="icon-svg" style="color:var(--pa-pink)" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Cámara</h3>
+        <span class="pa3-live"><span class="status-dot" id="cam-live-dot" style="background:#f59e0b"></span><span id="cam-live-status-text">CONECTANDO</span></span>
+        <span class="sp"></span>
+        <div class="pa3-seg" style="margin:0" role="tablist" aria-label="Fuente">
+          <button class="pa3-ibtn on" id="pa3-src-pc" onclick="paCam.setSource('pc')" title="Cámara conectada a la PC">PC</button>
+          <button class="pa3-ibtn" id="pa3-src-phone" onclick="paCam.setSource('phone')" title="Cámara de este celular o computador">Mi cámara</button>
+        </div>
+        <button class="pa3-ibtn" title="Cerrar" onclick="closeLiveCamModal()"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="pa3-cam-grid">
+        <div>
+          <div class="pa3-stage" id="pa3-stage">
+            <video id="cam-stream-video" autoplay playsinline muted aria-label="Cámara en vivo"></video>
+            <canvas class="ov" id="pa3-ov"></canvas>
+            <div class="pa3-hud"><span class="pa3-recdot" id="pa3-clipdot">● CLIP <b id="pa3-cliptime">0:00</b></span><span class="ai" id="pa3-aihud" style="display:none">IA</span><span id="pa3-fps" style="display:none"></span></div>
+            <div id="cam-spinner" style="display:block;position:absolute;color:#fff;font-size:12px;font-weight:600;background:rgba(0,0,0,0.7);padding:8px 14px;border-radius:20px">Conectando cámara...</div>
+          </div>
+          <div class="pa3-tool">
+            <button class="pa3-ibtn" id="btn-toggle-cam" onclick="toggleCamStream()" title="Pausar o reanudar"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span class="l" id="txt-toggle-cam">Pausar</span></button>
+            <button class="pa3-ibtn" id="btn-cam-audio" onclick="toggleCamAudio()" title="Audio de la cámara"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span class="l" id="txt-cam-audio">Con audio</span></button>
+            <button class="pa3-ibtn" onclick="paCam.snapshot()" title="Foto (se descarga en este dispositivo)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span class="l">Foto</span></button>
+            <button class="pa3-ibtn" id="pa3-clipbtn" onclick="paCam.toggleClip()" title="Clip guardado en este dispositivo"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8z"/></svg><span class="l">Clip</span></button>
+            <button class="pa3-ibtn danger" id="btn-cam-record" onclick="toggleCamRecord()" title="Grabar en la PC (video y audio)"><span id="txt-cam-record">⏺ Grabar en PC</span></button>
+            <button class="pa3-ibtn" id="pa3-aibtn" onclick="paCam.toggleAI()" title="Detección con IA en el navegador"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4z"/></svg><span class="l">Detección IA</span></button>
+            <button class="pa3-ibtn" onclick="paCam.fullscreen()" title="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+          </div>
+        </div>
+        <div class="pa3-side">
+          <div class="pa3-panel" id="pa3-pcopts">
+            <h5>Cámara de la PC</h5>
+            <select id="cam-device-select" onchange="onCameraDeviceChange(this.value)" aria-label="Cámara"><option value="/dev/video2">Cargando cámaras...</option></select>
+            <select id="cam-quality-select" onchange="onCameraQualityChange(this.value)" aria-label="Calidad"><option value="1280x720" selected>720p (fluido)</option><option value="1920x1080">1080p</option><option value="640x360">360p (ahorra datos)</option></select>
+            <div class="pa3-empty" id="cam-stream-info">30 FPS · H.264 + AAC</div>
+          </div>
+          <div class="pa3-panel" id="pa3-phoneopts" style="display:none">
+            <h5>Este dispositivo</h5>
+            <button class="pa3-ibtn" style="width:100%" onclick="paCam.flip()"><svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Cambiar cámara (frontal / trasera)</span></button>
+          </div>
+          <div class="pa3-panel">
+            <h5>Detección IA <span id="pa3-aistate" style="text-transform:none;letter-spacing:0;font-weight:600">Apagada</span></h5>
+            <div class="pa3-modes" id="pa3-modes">
+              <button class="pa3-ibtn on" data-m="objetos">Objetos</button><button class="pa3-ibtn" data-m="personas">Solo personas</button>
+              <button class="pa3-ibtn" data-m="caras">Caras</button><button class="pa3-ibtn" data-m="movimiento">Movimiento</button>
+            </div>
+            <div class="pa3-counts" id="pa3-counts" style="margin-top:8px"><span style="background:none;color:var(--text-muted);font-weight:500;padding-left:0">Corre en tu navegador: el video no se envía a ningún lado.</span></div>
+          </div>
+          <div class="pa3-panel">
+            <h5>Historial de detección <button class="pa3-ibtn" style="height:24px;font-size:10.5px" onclick="paCam.clearLog()">Borrar</button></h5>
+            <div class="pa3-log" id="pa3-detlog"><div class="pa3-empty" style="border:none">Aún no hay detecciones.</div></div>
+          </div>
+          <div class="pa3-panel">
+            <h5>Fotos de esta sesión</h5>
+            <div class="pa3-shots" id="pa3-shots"><div class="pa3-empty" style="grid-column:1/-1">Toca “Foto” para guardar una.</div></div>
+          </div>
+          <div class="pa3-panel">
+            <h5>Grabaciones en la PC <button class="pa3-ibtn" style="height:24px;font-size:10.5px" onclick="refreshCamRecordings()">Actualizar</button></h5>
+            <div id="cam-recordings-list">Cargando...</div>
+          </div>
         </div>
       </div>
-
-      <!-- Selector de Cámara y Calidad -->
-      <div style="display:flex;gap:8px;margin-bottom:10px">
-        <select id="cam-device-select" class="conv-select" style="margin-bottom:0;padding:8px 12px;font-size:12px;background:rgba(255,255,255,0.05);flex:1;min-width:0" onchange="onCameraDeviceChange(this.value)">
-          <option value="/dev/video2">Cargando cámaras...</option>
-        </select>
-        <select id="cam-quality-select" class="conv-select" style="margin-bottom:0;padding:8px 12px;font-size:12px;background:rgba(255,255,255,0.05);width:118px;flex:none" onchange="onCameraQualityChange(this.value)">
-          <option value="1280x720" selected>720p (Fluido)</option>
-          <option value="1920x1080">1080p</option>
-          <option value="640x360">360p</option>
-        </select>
-      </div>
-
-      <div style="position:relative;background:#050505;border-radius:14px;border:1px solid var(--border);overflow:hidden;min-height:220px;display:flex;justify-content:center;align-items:center">
-        <video id="cam-stream-video" autoplay playsinline muted style="width:100%;height:auto;display:block;border-radius:12px;background:#000" aria-label="Cámara PC en vivo"></video>
-        <div id="cam-spinner" style="display:block;position:absolute;color:#ec4899;font-size:12px;font-weight:600;background:rgba(0,0,0,0.78);padding:8px 14px;border-radius:20px">
-          Conectando cámara...
-        </div>
-      </div>
-
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-        <button class="btn btn-secondary" style="flex:1" id="btn-toggle-cam" onclick="toggleCamStream()">
-          <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-          <span id="txt-toggle-cam">Pausar</span>
-        </button>
-        <button class="btn btn-secondary" style="flex:1" id="btn-cam-audio" onclick="toggleCamAudio()" title="Activar o silenciar el audio de la cámara">
-          <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-          <span id="txt-cam-audio">Con audio</span>
-        </button>
-        <button class="btn btn-danger" style="flex:1" id="btn-cam-record" onclick="toggleCamRecord()" title="Grabar video y audio de la cámara">
-          <span id="txt-cam-record">⏺ Grabar</span>
-        </button>
-        <button class="btn btn-secondary btn-icon" onclick="openCamFullscreen()" title="Pantalla completa">
-          <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-        </button>
-      </div>
-
-      <div style="margin-top:12px;padding:10px 12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <span style="font-size:11px;font-weight:700;color:var(--text)">📁 Grabaciones de Cámara</span>
-          <button class="btn btn-secondary btn-sm" style="padding:3px 8px;font-size:10px" onclick="refreshCamRecordings()">🔄 Actualizar</button>
-        </div>
-        <div id="cam-recordings-list" style="max-height:130px;overflow-y:auto;font-size:11px;color:var(--text-muted)">Cargando...</div>
-      </div>
-
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;font-size:11px;color:var(--text-muted)">
-        <span>Transmisión continua</span>
-        <span id="cam-stream-info" style="color:#ec4899;font-weight:700">30 FPS · H.264 + AAC</span>
-      </div>
-
-      <button class="btn btn-secondary btn-full" style="margin-top:12px" onclick="closeLiveCamModal()">Cerrar Cámara</button>
     </div>
   </div>
 
@@ -4765,120 +4883,36 @@ table td { border-color: var(--border) !important; }
     </div>
   </div>
 
-  <!-- MODAL: ASISTENTE DE VOZ (PAPU AI + GEMINI) -->
-  <div class="modal-bg" id="modal-voice" onclick="if(event.target===this)closeModal(this.id)">
-    <div class="modal" style="max-width:480px">
-      <div class="modal-handle"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <h3 style="margin:0;display:flex;align-items:center;gap:8px">
-          <span style="display:inline-flex;padding:6px;background:linear-gradient(135deg,rgba(168,85,247,0.2),rgba(99,102,241,0.2));border-radius:10px;border:1px solid rgba(168,85,247,0.4)">
-            <svg class="icon-svg" style="color:#c084fc;width:20px;height:20px" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-          </span>
-          <span>Papu AI Voice</span>
-          <span style="font-size:10px;padding:2px 7px;background:rgba(236,72,153,0.18);color:#f472b6;border:1px solid rgba(236,72,153,0.35);border-radius:20px;font-weight:700">🥖 Kasane Teto (UTAU)</span>
-          <span style="font-size:10px;padding:2px 7px;background:rgba(56,189,248,0.15);color:#38bdf8;border:1px solid rgba(56,189,248,0.3);border-radius:20px;font-weight:600">Groq 120B</span>
-        </h3>
-        <button class="btn btn-secondary btn-sm" onclick="clearVoiceHistory()" style="padding:4px 8px;font-size:11px;color:var(--text-muted)">Limpiar</button>
+  <!-- MODAL: PAPU IA (asistente v3) -->
+  <div class="modal-bg" id="modal-voice" onclick="if(event.target===this)paAsst.close()">
+    <div class="modal pa3-asst" data-state="idle" role="dialog" aria-label="Asistente Papu IA">
+      <div class="pa3-asst-top">
+        <div class="pa3-orb" aria-hidden="true"></div>
+        <div class="sp"><div class="pa3-asst-name">Papu IA</div><div class="pa3-asst-state" id="pa3-state" aria-live="polite">Listo · toca el micrófono o escribe</div></div>
+        <button class="pa3-ibtn" id="pa3-stop-tts" title="Callar la voz" style="display:none" onclick="paAsst.stopSpeaking()"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Callar</span></button>
+        <button class="pa3-ibtn" id="pa3-hands" title="Manos libres: escucha sin tocar nada" onclick="paAsst.toggleHands()"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0"/><path d="M7 12a5 5 0 0 1 10 0"/><circle cx="12" cy="12" r="1.5"/></svg><span class="l">Manos libres</span></button>
+        <button class="pa3-ibtn" title="Historial de acciones en la PC" onclick="paAsst.showLog()"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+        <button class="pa3-ibtn" title="Ajustes de voz" onclick="paAsst.toggleSettings()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+        <button class="pa3-ibtn" title="Borrar la conversación" onclick="paAsst.clear()"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
+        <button class="pa3-ibtn" title="Cerrar" onclick="paAsst.close()"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
-
-      <!-- Tarjeta Principal de Voz Estilo Asistente -->
-      <div class="card" style="text-align:center;background:radial-gradient(circle at center, rgba(168,85,247,0.12) 0%, rgba(15,23,42,0.6) 75%);border:1px solid rgba(168,85,247,0.35);margin-bottom:14px;padding:22px 16px;border-radius:18px;position:relative;overflow:hidden">
-        
-        <!-- Contenedor del Micrófono con Ondas de Pulso -->
-        <div style="position:relative;display:inline-flex;justify-content:center;align-items:center;margin-bottom:16px">
-          <div id="voice-ripple-1" style="position:absolute;width:95px;height:95px;border-radius:50%;border:2px solid rgba(168,85,247,0.4);opacity:0;pointer-events:none;transition:all 0.3s"></div>
-          <div id="voice-ripple-2" style="position:absolute;width:120px;height:120px;border-radius:50%;border:1px solid rgba(99,102,241,0.25);opacity:0;pointer-events:none;transition:all 0.3s"></div>
-          
-          <button id="btn-mic-toggle" onclick="toggleVoiceRecording()" style="position:relative;z-index:2;width:82px;height:82px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#6366f1);border:none;color:#fff;display:inline-flex;justify-content:center;align-items:center;box-shadow:0 0 25px rgba(168,85,247,0.5);cursor:pointer;transition:transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease">
-            <svg class="icon-svg" style="width:38px;height:38px" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-          </button>
-        </div>
-
-        <!-- Estado y Vista Previa -->
-        <div id="voice-status-badge" style="font-size:13px;font-weight:700;color:#c084fc;margin-bottom:6px;letter-spacing:0.3px">
-          Toca el micrófono y habla con la IA
-        </div>
-        <div id="voice-heard-preview" style="font-size:12px;color:var(--text-muted);min-height:28px;font-style:italic;line-height:1.4;padding:0 8px">
-          "Baja el volumen al 30", "Pon canciones de rock", "¿Qué hora es?", "Siguiente canción"...
-        </div>
-
-        <!-- Burbuja de Respuesta IA -->
-        <div id="voice-ai-bubble" style="display:none;margin-top:12px;padding:12px 14px;background:rgba(30,41,59,0.85);border:1px solid rgba(168,85,247,0.35);border-radius:14px;text-align:left;animation:fadeIn 0.25s ease">
-          <div style="font-size:10px;font-weight:700;color:#c084fc;text-transform:uppercase;margin-bottom:4px;display:flex;align-items:center;gap:6px">
-            <span style="width:6px;height:6px;border-radius:50%;background:#c084fc;display:inline-block"></span>
-            <span id="voice-ai-label">Papu AI</span>
-          </div>
-          <div id="voice-ai-text" style="font-size:13px;color:#f8fafc;line-height:1.45;white-space:pre-wrap;word-break:break-word"></div>
-        </div>
-
-        <!-- DJ Recomendaciones de Música -->
-        <div id="voice-dj-recs" style="display:none;margin-top:12px;padding:12px 14px;background:linear-gradient(135deg,rgba(30,41,59,0.9),rgba(49,10,71,0.5));border:1px solid rgba(168,85,247,0.35);border-radius:14px;text-align:left;animation:fadeIn 0.25s ease">
-          <div style="font-size:10px;font-weight:700;color:#e879f9;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px">
-            <span style="font-size:14px">🎧</span>
-            <span>DJ Papu — ¿Qué pongo ahora?</span>
-          </div>
-          <div id="voice-dj-buttons" style="display:flex;flex-direction:column;gap:6px"></div>
-        </div>
-
-        <!-- Salida de Terminal / Resultado Técnico -->
-        <div id="voice-output-box" style="display:none;margin-top:10px;padding:10px 12px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.3);border-radius:10px;text-align:left">
-          <div style="font-size:10px;font-weight:700;color:#38bdf8;text-transform:uppercase;margin-bottom:4px;display:flex;justify-content:space-between">
-            <span>Terminal / Salida:</span>
-            <span onclick="document.getElementById('voice-output-box').style.display='none'" style="cursor:pointer;color:var(--text-muted)">✕</span>
-          </div>
-          <pre id="voice-output-content" style="font-family:monospace;font-size:11px;color:#e2e8f0;white-space:pre-wrap;word-break:break-all;max-height:120px;overflow-y:auto;margin:0"></pre>
-        </div>
-
-        <!-- Caja de Confirmación para comandos que requieren SUDO o revisión -->
-        <div id="voice-confirm-box" style="display:none;margin-top:14px;padding:12px;background:rgba(20,10,30,0.85);border:1px solid rgba(239,68,68,0.5);border-radius:12px;text-align:left;animation:fadeIn 0.25s ease">
-          <div style="font-size:12px;font-weight:700;color:#f87171;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">
-            <span id="voice-confirm-title">🛡️ ¿Le das permiso de sudo?</span>
-            <span style="font-size:9px;background:#ef4444;color:#fff;padding:2px 6px;border-radius:4px;font-weight:800">SUDO</span>
-          </div>
-          <p id="voice-confirm-desc" style="font-size:11px;color:#cbd5e1;margin:0 0 8px 0;line-height:1.4">El asistente va a ejecutar un comando con privilegios elevados:</p>
-          <input type="text" id="voice-detected-input" style="width:100%;box-sizing:border-box;background:rgba(0,0,0,0.4);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:8px 10px;color:#38bdf8;font-family:monospace;font-size:11px;font-weight:600;margin-bottom:10px;outline:none" onkeydown="if(event.key==='Enter')confirmVoiceAction()">
-          <div style="display:flex;gap:8px">
-            <button class="btn btn-success btn-sm" onclick="confirmVoiceAction()" style="flex:1;padding:8px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:4px">
-              <svg class="icon-svg" style="width:13px;height:13px" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-              Sí, Dar Permiso
-            </button>
-            <button class="btn btn-secondary btn-sm" onclick="cancelVoiceAction()" style="flex:1;padding:8px;font-size:11px;color:#fca5a5">
-              ✕ Denegar
-            </button>
-          </div>
-        </div>
+      <div class="pa3-set" id="pa3-set">
+        <label>Idioma del micrófono<select id="pa3-lang"><option value="es-CO">Español (Colombia)</option><option value="es-419">Español (Latinoamérica)</option><option value="es-MX">Español (México)</option><option value="es-US">Español (EE. UU.)</option><option value="es-ES">Español (España)</option></select></label>
+        <label>Voz que te responde<select id="pa3-voice"><option value="">Automática</option></select></label>
+        <label>Velocidad de la voz <input type="range" id="pa3-rate" min="0.7" max="1.5" step="0.05" value="1.05"></label>
+        <label class="pa3-sw">Responder en voz alta <input type="checkbox" id="pa3-speak" checked></label>
+        <label class="pa3-sw">Decir "Papu" antes de cada orden (manos libres) <input type="checkbox" id="pa3-wake"></label>
+        <label class="pa3-sw">Modo clásico (asistente anterior) <input type="checkbox" id="pa3-classic"></label>
       </div>
-
-      <!-- O escribir comando a mano -->
-      <div style="display:flex;gap:6px;margin-bottom:12px">
-        <input type="text" id="voice-text-manual" placeholder="Pregunta algo o escribe un comando..." style="flex:1;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:#fff;font-size:12px;outline:none" onkeydown="if(event.key==='Enter')sendManualVoiceCmd()">
-        <button class="btn btn-accent btn-sm" onclick="sendManualVoiceCmd()" style="padding:9px 16px;font-size:12px;background:linear-gradient(135deg,#a855f7,#6366f1);border:none;border-radius:10px;font-weight:600">
-          Enviar
-        </button>
+      <div class="pa3-asst-body" id="pa3-body" aria-live="polite"></div>
+      <div class="pa3-interim" id="pa3-interim"></div>
+      <div class="pa3-chiptabs" id="pa3-chiptabs"></div>
+      <div class="pa3-chips" id="pa3-chips"></div>
+      <div class="pa3-dock">
+        <button class="pa3-mic" id="pa3-mic" aria-label="Hablar (toca o mantén presionado)" title="Toca para hablar · mantén presionado para hablar y suelta para enviar"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg></button>
+        <input id="pa3-input" type="text" autocomplete="off" placeholder="Escribe una orden: “clima en Medellín”, “abre Firefox”…" enterkeyhint="send">
+        <button class="pa3-ibtn pa3-send" aria-label="Enviar" onclick="paAsst.sendInput()"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button>
       </div>
-
-      <!-- Historial Reciente de la Conversación -->
-      <div id="voice-history-wrap" style="display:none;margin-bottom:12px">
-        <div style="font-size:11px;color:var(--text-muted);font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">Conversación reciente:</div>
-        <div id="voice-history-list" style="display:flex;flex-direction:column;gap:6px;max-height:140px;overflow-y:auto;padding-right:4px"></div>
-      </div>
-
-      <!-- Atajos Rápidos -->
-      <div style="margin-bottom:10px">
-        <div style="font-size:10px;color:var(--text-muted);font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">Atajos Rápidos:</div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap">
-          <button class="btn btn-secondary btn-sm" style="font-size:10px;padding:4px 8px;background:rgba(168,85,247,0.12);border-color:rgba(168,85,247,0.3)" onclick="dispatchVoiceString('pausa la musica')">⏯ Pausa/Play</button>
-          <button class="btn btn-secondary btn-sm" style="font-size:10px;padding:4px 8px;background:rgba(168,85,247,0.12);border-color:rgba(168,85,247,0.3)" onclick="dispatchVoiceString('skipea la cancion')">⏭ Skip</button>
-          <button class="btn btn-secondary btn-sm" style="font-size:10px;padding:4px 8px" onclick="dispatchVoiceString('volumen al 50')">🔊 Vol 50%</button>
-          <button class="btn btn-secondary btn-sm" style="font-size:10px;padding:4px 8px" onclick="dispatchVoiceString('silencio')">🔇 Mute</button>
-          <button class="btn btn-secondary btn-sm" style="font-size:10px;padding:4px 8px" onclick="dispatchVoiceString('cierra la ventana')">✕ Cerrar App</button>
-          <button class="btn btn-secondary btn-sm" style="font-size:10px;padding:4px 8px" onclick="dispatchVoiceString('suspende la pc')">🌙 Suspender</button>
-          <button class="btn btn-secondary btn-sm" style="font-size:10px;padding:4px 8px;background:rgba(232,121,249,0.15);border-color:rgba(232,121,249,0.4);color:#e879f9" onclick="dispatchVoiceString('que suena ahorita')">🎵 ¿Qué suena?</button>
-          <button class="btn btn-secondary btn-sm" style="font-size:10px;padding:4px 8px;background:rgba(56,189,248,0.12);border-color:rgba(56,189,248,0.3);color:#38bdf8" onclick="toggleAudioStream()">🎧 Escuchar en Cel</button>
-        </div>
-      </div>
-
-      <button class="btn btn-secondary btn-full" onclick="closeModal('modal-voice')">Cerrar</button>
     </div>
   </div>
 
@@ -11381,6 +11415,587 @@ document.querySelector('[data-page="page-tiktok"]')?.addEventListener('click', (
   btn.addEventListener('click', submit);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
   if (otpInput) otpInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+})();
+</script>
+
+  <!-- v3: ayuda, registros, recorrido y botón del asistente -->
+  <div class="modal-bg pa3-modal" id="modal-pa3-help" onclick="if(event.target===this)closeModal(this.id)">
+    <div class="modal" role="dialog" aria-label="Ayuda">
+      <div class="modal-handle"></div>
+      <div class="pa3-head"><h3 class="pa3-title"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>Ayuda de PapuAdmin</h3><button class="pa3-ibtn" onclick="closeModal('modal-pa3-help')"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <p class="pa3-sub" style="margin-top:-4px">Qué hace cada parte, explicado fácil. Toca “Ir” para abrirla.</p>
+      <div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn btn-primary" style="flex:1" onclick="closeModal('modal-pa3-help');paHelp.tour()">Hacer el recorrido guiado</button></div>
+      <div class="pa3-help-list" id="pa3-help-list"></div>
+    </div>
+  </div>
+  <div class="modal-bg pa3-modal" id="modal-pa3-logs" onclick="if(event.target===this)closeModal(this.id)">
+    <div class="modal" role="dialog" aria-label="Registros">
+      <div class="modal-handle"></div>
+      <div class="pa3-head"><h3 class="pa3-title"><span class="ic"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span>Registros del servidor</h3><button class="pa3-ibtn" onclick="closeModal('modal-pa3-logs')"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <div class="pa3-seg" id="pa3-logsrc">
+        <button class="pa3-ibtn on" data-src="api">Servidor (API)</button><button class="pa3-ibtn" data-src="assistant">Acciones del asistente</button><button class="pa3-ibtn" data-src="audit">Accesos al panel</button>
+      </div>
+      <div class="pa3-empty" id="pa3-logfrom" style="margin-bottom:6px"></div>
+      <pre class="pa3-pre" id="pa3-logpre">Cargando…</pre>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="pa3-ibtn" style="flex:1" onclick="paHome.loadLogs()"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></svg><span>Actualizar</span></button><button class="pa3-ibtn" style="flex:1" onclick="paHome.copyLogs()"><span>Copiar</span></button></div>
+    </div>
+  </div>
+  <div id="pa3-tour" aria-live="polite"><div class="hole"></div><div class="tip"><b id="pa3-tt"></b><p id="pa3-tp"></p><div class="acts"><span class="n" id="pa3-tn"></span><span style="display:flex;gap:6px"><button class="pa3-ibtn" onclick="paHelp.end()">Salir</button><button class="pa3-ibtn on" id="pa3-tnext" onclick="paHelp.next()">Siguiente</button></span></div></div></div>
+  <button id="pa3-fab" aria-label="Abrir el asistente Papu IA" title="Papu IA (asistente de voz)" onclick="paAsst.open()"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg></button>
+<script>window.__PA3_ICONS={"mic": "<svg viewBox=\"0 0 24 24\"><rect x=\"9\" y=\"2\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M5 10v1a7 7 0 0 0 14 0v-1\"/><line x1=\"12\" y1=\"18\" x2=\"12\" y2=\"22\"/></svg>", "send": "<svg viewBox=\"0 0 24 24\"><path d=\"M22 2 11 13\"/><path d=\"M22 2 15 22l-4-9-9-4 20-7z\"/></svg>", "gear": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/></svg>", "x": "<svg viewBox=\"0 0 24 24\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg>", "trash": "<svg viewBox=\"0 0 24 24\"><polyline points=\"3 6 5 6 21 6\"/><path d=\"M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6\"/><path d=\"M10 11v6M14 11v6\"/></svg>", "list": "<svg viewBox=\"0 0 24 24\"><line x1=\"8\" y1=\"6\" x2=\"21\" y2=\"6\"/><line x1=\"8\" y1=\"12\" x2=\"21\" y2=\"12\"/><line x1=\"8\" y1=\"18\" x2=\"21\" y2=\"18\"/><line x1=\"3\" y1=\"6\" x2=\"3.01\" y2=\"6\"/><line x1=\"3\" y1=\"12\" x2=\"3.01\" y2=\"12\"/><line x1=\"3\" y1=\"18\" x2=\"3.01\" y2=\"18\"/></svg>", "stop": "<svg viewBox=\"0 0 24 24\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/></svg>", "hands": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 12a9 9 0 0 1 18 0\"/><path d=\"M7 12a5 5 0 0 1 10 0\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\"/></svg>", "cam": "<svg viewBox=\"0 0 24 24\"><path d=\"M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z\"/><circle cx=\"12\" cy=\"13\" r=\"4\"/></svg>", "pause": "<svg viewBox=\"0 0 24 24\"><rect x=\"6\" y=\"4\" width=\"4\" height=\"16\"/><rect x=\"14\" y=\"4\" width=\"4\" height=\"16\"/></svg>", "vol": "<svg viewBox=\"0 0 24 24\"><polygon points=\"11 5 6 9 2 9 2 15 6 15 11 19 11 5\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7\"/></svg>", "rec": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"7\"/></svg>", "snap": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"15\" rx=\"2\"/><circle cx=\"12\" cy=\"12.5\" r=\"3.5\"/><path d=\"M8 5l1.5-2h5L16 5\"/></svg>", "clip": "<svg viewBox=\"0 0 24 24\"><rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\"/><path d=\"m22 8-6 4 6 4V8z\"/></svg>", "full": "<svg viewBox=\"0 0 24 24\"><path d=\"M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3\"/></svg>", "ai": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4z\"/></svg>", "swap": "<svg viewBox=\"0 0 24 24\"><path d=\"M17 1l4 4-4 4\"/><path d=\"M3 11V9a4 4 0 0 1 4-4h14\"/><path d=\"M7 23l-4-4 4-4\"/><path d=\"M21 13v2a4 4 0 0 1-4 4H3\"/></svg>", "help": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3\"/><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"/></svg>", "bolt": "<svg viewBox=\"0 0 24 24\"><polygon points=\"13 2 3 14 12 14 11 22 21 10 12 10 13 2\"/></svg>", "refresh": "<svg viewBox=\"0 0 24 24\"><polyline points=\"23 4 23 10 17 10\"/><path d=\"M20.5 15a9 9 0 1 1-2.1-9.4L23 10\"/></svg>"};</script>
+<script id="pa3-js">
+/* ═══════════ PapuAdmin v3 · lógica (sin innerHTML con datos: todo con textContent/DOM) ═══════════ */
+(function () {
+  'use strict';
+  var V2 = '/api/admin/system/v2';
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function h(tag, props) {
+    var e = document.createElement(tag); props = props || {};
+    Object.keys(props).forEach(function (k) {
+      var v = props[k]; if (v == null || v === false) return;
+      if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k === 'style') e.style.cssText = v;
+      else if (k.slice(0, 2) === 'on' && typeof v === 'function') e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
+    });
+    for (var i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c == null || c === false) continue; (Array.isArray(c) ? c : [c]).forEach(function (x) { if (x != null && x !== false) e.appendChild(typeof x === 'string' || typeof x === 'number' ? document.createTextNode(String(x)) : x); }); }
+    return e;
+  }
+  var SVG = window.__PA3_ICONS || {};
+  function icon(name) { var t = document.createElement('template'); t.innerHTML = SVG[name] || ''; return t.content.firstChild || document.createTextNode(''); } // íconos fijos del propio archivo
+  function hdrs(extra) { var o = {}; try { Object.assign(o, typeof H === 'object' ? H : {}); } catch (_) {} return Object.assign(o, { 'Content-Type': 'application/json' }, extra || {}); }
+  function base() { try { return typeof API === 'string' ? API : ''; } catch (_) { return ''; } }
+  async function call(path, opts) {
+    opts = opts || {};
+    var ctrl = new AbortController(); var t = setTimeout(function () { ctrl.abort(); }, opts.timeout || 25000);
+    try {
+      var r = await fetch(base() + path, { method: opts.method || (opts.body ? 'POST' : 'GET'), headers: hdrs(), body: opts.body ? JSON.stringify(opts.body) : undefined, signal: ctrl.signal, cache: 'no-store' });
+      var j = null; try { j = await r.json(); } catch (_) {}
+      return { status: r.status, ok: r.ok, data: j };
+    } catch (e) { return { status: 0, ok: false, data: null, error: e.name === 'AbortError' ? 'Tiempo de espera agotado' : 'Sin conexión con el servidor' }; }
+    finally { clearTimeout(t); }
+  }
+  function say(msg, err) { try { (window.toast || window.showToast)(msg, err); } catch (_) {} }
+  function fmtDur(s) { s = Math.max(0, s | 0); var d = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + ' d ' + hh + ' h' : hh ? hh + ' h ' + m + ' min' : m + ' min'; }
+  function isOpen(id) { var m = document.getElementById(id); return !!(m && m.classList.contains('open')); }
+  window.__pa3 = { call: call, h: h };
+
+  // ── diálogo de confirmación propio (claro y grande, sirve en celular) ──
+  function confirmBox(title, text, yes) {
+    return new Promise(function (resolve) {
+      var bg = h('div', { class: 'modal-bg open pa3-modal', style: 'z-index:300' });
+      var done = function (v) { bg.remove(); resolve(v); };
+      bg.addEventListener('click', function (e) { if (e.target === bg) done(false); });
+      bg.appendChild(h('div', { class: 'modal', role: 'alertdialog', style: 'max-width:440px' },
+        h('div', { class: 'pa3-confirm', style: 'border:none;background:none;padding:4px' },
+          h('div', { class: 't', text: '⚠️ ' + title }), h('p', { text: text }),
+          h('div', { class: 'acts' }, h('button', { class: 'pa3-ibtn', text: 'Cancelar', onclick: function () { done(false); } }), h('button', { class: 'pa3-ibtn yes', text: yes || 'Sí, hazlo', onclick: function () { done(true); } })))));
+      document.body.appendChild(bg);
+    });
+  }
+  window.paConfirm = confirmBox;
+
+  // ═════ Centro rápido ═════
+  var home = { timer: null, last: null, v2: null };
+  var QA = [
+    { ic: 'mic', c: 'var(--pa-violet)', t: 'Papu IA', s: 'Habla o escribe', fn: function () { paAsst.open(); } },
+    { ic: 'cam', c: 'var(--pa-pink)', t: 'Cámara IA', s: 'En vivo + detección', fn: function () { openLiveCamModal(); } },
+    { ic: 'list', c: 'var(--accent)', t: 'Ver registros', s: 'Errores y actividad', fn: function () { home.openLogs(); } },
+    { ic: 'refresh', c: 'var(--warning)', t: 'Reiniciar API', s: 'Si algo se trabó', fn: function () { home.restart(); } },
+    { ic: 'bolt', c: 'var(--pa-mint)', t: 'Respaldo BD', s: 'Descargar copia', fn: function () { home.backup(); } },
+    { ic: 'gear', c: '#60a5fa', t: 'Herramientas', s: 'Red, servicios, git', fn: function () { openModal('modal-tools'); } },
+    { ic: 'snap', c: '#f472b6', t: 'Ver PC en vivo', s: 'Pantalla y control', fn: function () { if (typeof openLiveScreenModal === 'function') openLiveScreenModal(); } },
+    { ic: 'help', c: '#a3e635', t: 'Ayuda', s: 'Qué hace cada cosa', fn: function () { paHelp.open(); } }
+  ];
+  home.renderQA = function () {
+    var box = $('#pa3-qa'); if (!box) return; box.textContent = '';
+    QA.forEach(function (q) { box.appendChild(h('button', { type: 'button', style: '--c:' + q.c, onclick: q.fn, title: q.s }, h('span', { class: 'qi' }, icon(q.ic)), h('span', { class: 't' }, h('b', { text: q.t }), h('small', { text: q.s })))); });
+  };
+  function tile(k, state, v, d, pct) {
+    var t = $('#pa3-tiles .pa3-tile[data-k="' + k + '"]'); if (!t) return;
+    t.querySelector('.pa3-dot').className = 'pa3-dot ' + (state || '');
+    var vv = t.querySelector('.v'); vv.classList.remove('pa3-skel'); vv.textContent = v;
+    t.querySelector('.d').textContent = d || ' ';
+    var bar = t.querySelector('.pa3-bar i'); if (bar && pct != null) { bar.style.width = Math.max(2, Math.min(100, pct)) + '%'; bar.style.background = pct > 90 ? 'var(--danger)' : pct > 75 ? 'var(--warning)' : 'var(--accent)'; }
+  }
+  home.load = async function (manual) {
+    if (manual) { var b = $('#pa3-refresh'); if (b) b.disabled = true; }
+    var r = await call(V2 + '/overview', { timeout: 12000 });
+    if (manual) { var b2 = $('#pa3-refresh'); if (b2) b2.disabled = false; }
+    var msg = $('#pa3-center-msg');
+    if (r.ok && r.data && r.data.sys) {
+      home.v2 = true; home.last = r.data; if (msg) msg.style.display = 'none';
+      var o = r.data;
+      tile('api', 'ok', 'En línea', 'Encendido hace ' + fmtDur(o.api.procUptimeSec) + ' · ' + o.api.rssMB + ' MB');
+      var tn = [o.tunnel.serveo && 'Serveo', o.tunnel.ngrok && 'ngrok', o.tunnel.cloudflared && 'Cloudflare', o.tunnel.tailscale && 'Tailscale'].filter(Boolean);
+      tile('tunnel', tn.length ? 'ok' : 'bad', tn.length ? tn[0] + (tn.length > 1 ? ' +' + (tn.length - 1) : '') : 'Sin túnel', tn.length > 1 ? 'Activos: ' + tn.join(', ') : tn.length ? 'Tu servidor está publicado' : 'Nadie de afuera puede entrar');
+      tile('music', o.music.ok ? 'ok' : 'warn', o.music.ok ? (o.music.tracks ? o.music.tracks + ' canciones' : 'Funcionando') : 'Sin respuesta', o.music.ok ? 'Catálogo disponible' : 'Revisa el módulo de música');
+      var dk = o.disk && o.disk[0];
+      if (dk) tile('disk', dk.pct > 90 ? 'bad' : dk.pct > 75 ? 'warn' : 'ok', dk.freeGB + ' GB libres', dk.pct + '% usado de ' + dk.sizeGB + ' GB', dk.pct); else tile('disk', 'warn', 'Sin dato', '');
+    } else {
+      // Sin el módulo v2 (o sin sesión): usa los endpoints de siempre
+      home.v2 = r.status === 404 ? false : home.v2;
+      var s = await call('/api/admin/system/stats', { timeout: 10000 });
+      if (s.ok && s.data && !s.data.error) {
+        var d = s.data; tile('api', 'ok', 'En línea', 'PC encendida ' + (d.uptime || ''));
+        var sv = d.services || {}; tile('tunnel', sv.ngrok === 'active' || sv.serveo === 'active' ? 'ok' : 'warn', sv.ngrok === 'active' ? 'ngrok' : (sv.serveo === 'active' ? 'Serveo' : 'Desconocido'), 'Según servicios del sistema');
+        var m = await call('/api/v4/music/health', { timeout: 6000 }); tile('music', m.ok ? 'ok' : 'warn', m.ok ? 'Funcionando' : 'Sin respuesta', m.ok && m.data && m.data.tracks ? m.data.tracks + ' canciones' : '');
+        if (d.disk) tile('disk', d.disk.percent > 90 ? 'bad' : d.disk.percent > 75 ? 'warn' : 'ok', (d.disk.used || '?') + ' de ' + (d.disk.total || '?'), (d.disk.percent || 0) + '% usado', d.disk.percent);
+        if (msg && r.status === 404) { msg.className = 'pa3-msg warn'; msg.textContent = 'Falta instalar el módulo PapuAdmin v2 en el servidor: algunas funciones (registros, reiniciar, asistente nuevo) usarán el modo clásico.'; msg.style.display = 'block'; }
+      } else {
+        ['api', 'tunnel', 'music', 'disk'].forEach(function (k) { tile(k, 'bad', k === 'api' ? 'Sin respuesta' : '—', k === 'api' ? (s.error || r.error || 'Error ' + (s.status || r.status)) : ''); });
+        if (msg) { msg.className = 'pa3-msg err'; msg.textContent = (r.status === 401 || s.status === 401) ? 'Tu sesión venció. Vuelve a entrar con la clave de control.' : 'No pude hablar con el servidor. Revisa que la PC y el túnel estén encendidos.'; msg.style.display = 'block'; }
+      }
+    }
+    var u = $('#pa3-upd'); if (u) u.textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+  };
+  function homeVisible() { var p = document.getElementById('page-home'); return !document.hidden && p && p.classList.contains('active'); }
+  home.start = function () { clearInterval(home.timer); home.timer = setInterval(function () { if (homeVisible()) home.load(); }, 30000); };
+  document.addEventListener('visibilitychange', function () { if (homeVisible() && home.last && Date.now() - new Date(home.last.time).getTime() > 25000) home.load(); });
+  home.restart = async function () {
+    if (!(await confirmBox('Reiniciar el servidor', 'El API de PapusBank se apaga y se vuelve a prender (unos 5–10 segundos sin servicio). Úsalo si algo se quedó trabado.', 'Sí, reiniciar'))) return;
+    var r = await call(V2 + '/restart-api', { body: { confirm: true } });
+    if (r.ok) { say('🔄 ' + (r.data.message || 'Reiniciando...')); setTimeout(function () { home.load(); }, 12000); }
+    else say(r.status === 404 ? 'Falta el módulo v2 en el servidor para reiniciar desde aquí' : 'No se pudo reiniciar: ' + ((r.data && r.data.error) || r.error || r.status), true);
+  };
+  home.backup = function () {
+    if (typeof toolDbBackup === 'function') return toolDbBackup();
+    say('Abre Herramientas → Respaldo BD');
+  };
+  var logSrc = 'api', logText = '';
+  home.openLogs = function (src) { openModal('modal-pa3-logs'); if (src) logSrc = src; $$('#pa3-logsrc button').forEach(function (b) { b.classList.toggle('on', b.dataset.src === logSrc); }); home.loadLogs(); };
+  home.loadLogs = async function () {
+    var pre = $('#pa3-logpre'), from = $('#pa3-logfrom'); pre.textContent = 'Cargando…'; from.textContent = '';
+    var r = await call(V2 + '/logs?src=' + encodeURIComponent(logSrc) + '&n=200');
+    if (r.ok && r.data) {
+      logText = (r.data.lines || []).join('\n');
+      if (logSrc === 'assistant') logText = (r.data.lines || []).map(function (l) { try { var j = JSON.parse(l); return (j.t || '').replace('T', ' ').slice(0, 19) + '  ' + (j.blocked ? '⛔ ' : j.cancelled ? '✖ ' : j.pendingConfirm ? '⏳ ' : j.ok ? '✅ ' : '⚠️ ') + (j.action || '(conversación)') + (j.text ? '  «' + j.text + '»' : '') + (j.say ? '  → ' + j.say : ''); } catch (_) { return l; } }).join('\n');
+      pre.textContent = logText || 'No hay registros todavía.'; from.textContent = r.data.from ? 'Fuente: ' + r.data.from : '';
+      pre.scrollTop = pre.scrollHeight;
+    } else if (r.status === 404) {
+      pre.textContent = 'El módulo v2 no está instalado. Mientras tanto puedes ver logs en Herramientas → Logs Servicios.';
+    } else pre.textContent = 'No se pudieron cargar: ' + ((r.data && r.data.error) || r.error || 'error ' + r.status);
+  };
+  home.copyLogs = function () { try { navigator.clipboard.writeText(logText); say('Copiado'); } catch (_) { say('No se pudo copiar', true); } };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#pa3-logsrc button'); if (b) { logSrc = b.dataset.src; $$('#pa3-logsrc button').forEach(function (x) { x.classList.toggle('on', x === b); }); home.loadLogs(); }
+    var t = e.target.closest && e.target.closest('#pa3-tiles .pa3-tile');
+    if (t) { var k = t.dataset.k; if (k === 'api') home.openLogs('api'); else if (k === 'disk' || k === 'tunnel') { paAsst.open(); paAsst.send(k === 'disk' ? 'cómo está la pc' : 'estado del servidor'); } else if (k === 'music') { paAsst.open(); paAsst.send('estado del servidor'); } }
+  });
+  window.paHome = home;
+
+  // ═════ Ayuda y recorrido ═════
+  var HELP = [
+    { ic: 'bolt', t: 'Inicio', p: 'Resumen del banco y de tu PC: usuarios, PPC en circulación, estado del servidor, túnel, música y disco. El Centro rápido tiene los botones que más se usan.', go: function () { showPage('page-home'); } },
+    { ic: 'mic', t: 'Papu IA (asistente)', p: 'Háblale o escríbele: "clima en Tokio", "partido de Millonarios", "abre Firefox", "sube el volumen", "escribe hola". Lo peligroso (apagar, cerrar programas, borrar, instalar) siempre te pide confirmación, y lo muy peligroso está bloqueado.', go: function () { paAsst.open(); } },
+    { ic: 'cam', t: 'Cámara IA', p: 'Ves la cámara de la PC (o la de tu celular), sacas fotos, grabas clips y activas la detección de personas, objetos, caras o movimiento. La IA corre en tu navegador: el video no se sube a ningún lado.', go: function () { openLiveCamModal(); } },
+    { ic: 'list', t: 'Usuarios y Movimientos', p: 'Lista de integrantes con su saldo y estado (baneado, congelado, admin). En Movimientos ves cada transferencia, premio o préstamo y puedes borrar los erróneos.', go: function () { showPage('page-users'); } },
+    { ic: 'send', t: 'Comunidad', p: 'Chat, Muro y PapuWhats: lees lo que se escribe en la app y puedes editar o borrar mensajes que rompan las reglas.', go: function () { showPage('page-chat'); } },
+    { ic: 'gear', t: 'Terminal y Apps', p: 'Terminal: escribe comandos de la PC (solo si sabes lo que haces). Apps: abre programas o instala desde Flathub. Procesos: cierra lo que se trabe.', go: function () { showPage('page-terminal'); } },
+    { ic: 'list', t: 'SQL', p: 'Consulta directa a la base de datos. Úsalo para mirar (SELECT). Cambiar datos aquí no tiene "deshacer".', go: function () { showPage('page-sql'); } },
+    { ic: 'refresh', t: 'Registros y reinicio', p: '"Ver registros" muestra los últimos mensajes del servidor, las acciones del asistente y los accesos al panel. "Reiniciar API" lo apaga y prende en segundos si algo se traba.', go: function () { home.openLogs('api'); } },
+    { ic: 'help', t: 'Seguridad', p: 'El panel pide la Clave de control. Nunca compartas el enlace con la clave. Si ves accesos raros en "Accesos al panel", cambia la clave.', go: function () { home.openLogs('audit'); } }
+  ];
+  var help = { i: 0, steps: [] };
+  help.open = function () {
+    var l = $('#pa3-help-list'); l.textContent = '';
+    HELP.forEach(function (x) { l.appendChild(h('div', { class: 'pa3-help-item' }, h('b', null, h('span', { class: 'pa3-title' }, h('span', { class: 'ic', style: 'width:26px;height:26px' }, icon(x.ic))), x.t), h('p', { text: x.p }),
+      h('button', { class: 'pa3-ibtn go', text: 'Ir', onclick: function () { closeModal('modal-pa3-help'); x.go(); } }))); });
+    openModal('modal-pa3-help');
+  };
+  var TOUR = [
+    { s: '#pa3-center', t: 'Centro rápido', p: 'Aquí ves de un vistazo si el servidor, el túnel, la música y el disco están bien (verde = bien, amarillo = ojo, rojo = problema). Toca cualquiera para más detalle.' },
+    { s: '#pa3-qa', t: 'Botones rápidos', p: 'Lo que más se usa: asistente, cámara, registros, reiniciar el API, respaldo de la base de datos y herramientas.' },
+    { s: '#pa-nav', t: 'Secciones', p: 'Navega entre Banco, Comunidad, PC y servidor. En el celular, "Más" abre el resto.' },
+    { s: '#header-search', t: 'Buscador', p: 'Escribe lo que quieres hacer ("saldo", "reiniciar", "cámara") y te lleva directo.' },
+    { s: '#pa3-fab', t: 'Papu IA', p: 'Tu asistente de voz. Mantén presionado el micrófono para hablar o activa "Manos libres".' },
+    { s: '#pa3-helpbtn', t: 'Ayuda', p: 'Cuando no sepas qué hace algo, toca aquí.' }
+  ];
+  function place() {
+    var st = help.steps[help.i]; var el = $(st.s); var tour = $('#pa3-tour');
+    if (!el || !el.getBoundingClientRect().width) { help.i++; if (help.i >= help.steps.length) return help.end(); return place(); }
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    var r = el.getBoundingClientRect(), hole = $('.hole', tour), tip = $('.tip', tour), pad = 6;
+    hole.style.cssText = 'left:' + (r.left - pad) + 'px;top:' + (r.top - pad) + 'px;width:' + (r.width + pad * 2) + 'px;height:' + (r.height + pad * 2) + 'px';
+    $('#pa3-tt').textContent = st.t; $('#pa3-tp').textContent = st.p; $('#pa3-tn').textContent = (help.i + 1) + ' de ' + help.steps.length;
+    $('#pa3-tnext').textContent = help.i === help.steps.length - 1 ? 'Listo' : 'Siguiente';
+    var tw = Math.min(330, innerWidth - 24), th = tip.offsetHeight || 160;
+    var top = r.bottom + 14; if (top + th > innerHeight - 10) top = Math.max(10, r.top - th - 14);
+    var left = Math.min(Math.max(12, r.left), innerWidth - tw - 12);
+    tip.style.top = top + 'px'; tip.style.left = left + 'px';
+  }
+  help.tour = function () { if (typeof showPage === 'function') showPage('page-home'); help.steps = TOUR; help.i = 0; $('#pa3-tour').classList.add('on'); setTimeout(place, 60); };
+  help.next = function () { help.i++; if (help.i >= help.steps.length) return help.end(); place(); };
+  help.end = function () { $('#pa3-tour').classList.remove('on'); try { localStorage.setItem('pa3_seen_help', '1'); } catch (_) {} };
+  addEventListener('resize', function () { if ($('#pa3-tour').classList.contains('on')) place(); });
+  window.paHelp = help;
+
+  // ═════ Asistente Papu IA ═════
+  var A = { rec: null, listening: false, hands: false, ptt: false, pressT: 0, holdTimer: null, pending: null, hist: [], speaking: false, voices: [], finalText: '', busy: false };
+  var LS = function (k, d) { try { var v = localStorage.getItem('pa3_' + k); return v == null ? d : v; } catch (_) { return d; } };
+  var SS = function (k, v) { try { localStorage.setItem('pa3_' + k, v); } catch (_) {} };
+  var CHIPS = {
+    'Info': ['¿Qué hora es en Tokio?', 'Clima en Medellín', 'Partido de Millonarios', 'Resultados de la Premier', '¿Va a llover en Bogotá?'],
+    'PC': ['¿Cómo está la PC?', 'Toma una captura', 'Muestra el escritorio', 'Cambia de ventana', 'Bloquea la pantalla'],
+    'Apps y web': ['Abre Firefox', 'Abre YouTube', 'Abre WhatsApp', 'Busca el archivo factura', 'Pon en YouTube lofi'],
+    'Música': ['Pausa', 'Siguiente canción', 'Sube el volumen', 'Volumen al 30', 'Silencio'],
+    'Servidor': ['Estado del servidor', 'Reinicia el servidor', 'Ver mis notificaciones', 'Ayuda']
+  };
+  var WELCOME = [['¿Qué hora es en Madrid?', 'Hora en cualquier ciudad'], ['Clima en Medellín', 'Temperatura y lluvia'], ['Partido de Millonarios', 'Marcador y próximo partido'],
+    ['Abre YouTube', 'Abrir apps y páginas'], ['Escribe hola papus', 'Dictar texto a la PC'], ['¿Cómo está la PC?', 'CPU, RAM y disco']];
+  function body() { return $('#pa3-body'); }
+  function setState(s, text) { var m = $('#modal-voice .pa3-asst'); if (m) m.dataset.state = s; var st = $('#pa3-state'); if (st) st.textContent = text; }
+  function idleText() { return A.hands ? 'Manos libres activo · ' + (LS('wake', '0') === '1' ? 'di "Papu…" y tu orden' : 'habla cuando quieras') : 'Listo · toca el micrófono o escribe'; }
+  function scroll() { var b = body(); if (!b) return; b.scrollTop = b.scrollHeight; requestAnimationFrame(function () { b.scrollTop = b.scrollHeight; setTimeout(function () { b.scrollTop = b.scrollHeight; }, 120); }); }
+  function welcome() {
+    var b = body(); if (!b || b.children.length) return;
+    b.appendChild(h('div', { class: 'pa3-welcome', id: 'pa3-welcome' }, h('div', { class: 'pa3-orb' }), h('h4', { text: '¿Qué hacemos, papu?' }),
+      h('p', { text: 'Pregúntame la hora o el clima de cualquier lugar, cómo va un partido, o pídeme que maneje tu PC. Lo riesgoso siempre te lo confirmo antes.' }),
+      h('div', { class: 'grid' }, WELCOME.map(function (w) { return h('button', { type: 'button', onclick: function () { A.send(w[0]); } }, w[0], h('small', { text: w[1] })); }))));
+  }
+  function clearWelcome() { var w = $('#pa3-welcome'); if (w) w.remove(); }
+  function bubble(role, text, extra) {
+    clearWelcome();
+    var b = h('div', { class: 'pa3-b ' + role + (extra && extra.cls ? ' ' + extra.cls : '') }, text);
+    if (extra && extra.via) b.appendChild(h('span', { class: 'via', text: extra.via }));
+    body().appendChild(b); scroll(); return b;
+  }
+  var WX = function (c, day) { if (c == null) return '🌡️'; if (c === 0) return day === 0 ? '🌙' : '☀️'; if (c <= 2) return '⛅'; if (c === 3) return '☁️'; if (c <= 48) return '🌫️'; if (c <= 67 || (c >= 80 && c <= 82)) return '🌧️'; if (c <= 77 || c >= 85 && c <= 86) return '❄️'; return '⛈️'; };
+  function card(c) {
+    if (!c) return null; var el;
+    if (c.type === 'time') el = h('div', { class: 'pa3-c tm' }, h('div', { class: 'h' }, h('span', { text: '🕒 Hora' }), h('span', { text: c.tz })), h('div', { class: 'big', text: c.time }), h('div', { style: 'font-weight:700' , text: c.place }), h('div', { class: 'row', text: c.day }));
+    else if (c.type === 'weather') el = h('div', { class: 'pa3-c wx' }, h('span', { class: 'wxi', text: WX(c.code, c.isDay) }), h('div', { class: 'h' }, h('span', { text: 'Clima' })), h('div', { class: 'big', text: Math.round(c.temp) + '°' }),
+      h('div', { style: 'font-weight:700', text: c.place }), h('div', { style: 'font-size:12.5px;color:var(--text-muted);text-transform:capitalize', text: (c.desc || '').replace(/^con /, '') }),
+      h('div', { class: 'row' }, h('span', null, 'Sensación ', h('b', { text: Math.round(c.feels) + '°' })), h('span', null, 'Mín/Máx ', h('b', { text: Math.round(c.min) + '° / ' + Math.round(c.max) + '°' })), h('span', null, 'Lluvia ', h('b', { text: (c.rain != null ? c.rain : '–') + '%' })), h('span', null, 'Viento ', h('b', { text: Math.round(c.wind) + ' km/h' })), h('span', null, 'Humedad ', h('b', { text: c.humidity + '%' }))),
+      c.tomorrow ? h('div', { class: 'row', style: 'margin-top:8px;border-top:1px solid var(--pa3-line);padding-top:8px' }, h('span', null, 'Mañana: ', h('b', { text: Math.round(c.tomorrow.min) + '° – ' + Math.round(c.tomorrow.max) + '°' }), ' ' + (c.tomorrow.desc || ''))) : null);
+    else if (c.type === 'football') { el = h('div', { class: 'pa3-c' }, h('div', { class: 'h' }, h('span', { text: '⚽ ' + (c.title || 'Fútbol') })));
+      if (!c.matches || !c.matches.length) el.appendChild(h('div', { class: 'pa3-empty', text: 'Sin partidos.' }));
+      (c.matches || []).forEach(function (m) { var d = new Date(m.date); var live = m.state === 'in';
+        el.appendChild(h('div', { class: 'pa3-m' }, h('span', { class: 'tm1', text: m.home }), h('span', { class: 'sc' + (live ? ' live' : ''), text: m.state === 'pre' ? 'vs' : (m.hs != null ? m.hs : '-') + ' - ' + (m.as != null ? m.as : '-') }), h('span', { class: 'tm2', text: m.away }),
+          h('span', { class: 'st', text: live ? 'EN VIVO · ' + (m.detail || '') : m.state === 'post' ? 'Final · ' + d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) : d.toLocaleString('es-CO', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) }))); }); }
+    else if (c.type === 'files') { el = h('div', { class: 'pa3-c' }, h('div', { class: 'h' }, h('span', { text: '📁 Archivos' }), h('span', { text: (c.files || []).length + '' })));
+      if (!(c.files || []).length) el.appendChild(h('div', { class: 'pa3-empty', text: 'No hay resultados.' }));
+      (c.files || []).forEach(function (f) { el.appendChild(h('div', { class: 'pa3-fl' }, h('div', { class: 'n' }, h('b', { text: f.name }), h('small', { text: f.dir })),
+        h('button', { class: 'pa3-ibtn', text: 'Abrir', onclick: function () { A.send('Abrir ' + f.name, { action: 'abrir_archivo', args: { ruta: f.path } }); } }),
+        h('button', { class: 'pa3-ibtn', title: 'Mover a la papelera (pide confirmación)', onclick: function () { A.send('Mandar a la papelera ' + f.name, { action: 'papelera', args: { ruta: f.path } }); } }, icon('trash')))); }); }
+    else if (c.type === 'system') { var s = c.sys, d0 = (c.disk || [])[0]; el = h('div', { class: 'pa3-c' }, h('div', { class: 'h' }, h('span', { text: '🖥️ ' + (s.host || 'PC') })));
+      [['CPU', s.cpuPct, s.cpus + ' núcleos'], ['RAM', s.mem.pct, s.mem.usedGB + ' / ' + s.mem.totalGB + ' GB'], d0 ? ['Disco', d0.pct, d0.freeGB + ' GB libres'] : null].filter(Boolean).forEach(function (x) {
+        el.appendChild(h('div', { style: 'margin-top:8px' }, h('div', { class: 'row', style: 'margin:0;justify-content:space-between' }, h('b', { text: x[0] }), h('span', { text: x[1] + '% · ' + x[2] })), h('div', { class: 'pa3-bar' }, h('i', { style: 'width:' + x[1] + '%;background:' + (x[1] > 85 ? 'var(--danger)' : x[1] > 70 ? 'var(--warning)' : 'var(--accent)') })))); });
+      el.appendChild(h('div', { class: 'row' }, s.tempC ? h('span', null, 'Temp ', h('b', { text: s.tempC + '°C' })) : null, s.battery != null ? h('span', null, 'Batería ', h('b', { text: s.battery + '%' })) : null, h('span', null, 'Encendida ', h('b', { text: fmtDur(s.uptimeSec) })))); }
+    else if (c.type === 'overview') { var o = c.o; el = h('div', { class: 'pa3-c' }, h('div', { class: 'h' }, h('span', { text: '🛰️ Servidor' })),
+      h('div', { class: 'row' }, h('span', null, 'API ', h('b', { text: 'en línea · ' + fmtDur(o.api.procUptimeSec) })), h('span', null, 'Memoria ', h('b', { text: o.api.rssMB + ' MB' })), h('span', null, 'Modo ', h('b', { text: o.api.run.mode }))),
+      h('div', { class: 'row' }, ['serveo', 'ngrok', 'cloudflared', 'tailscale'].map(function (k) { return h('span', null, h('i', { class: 'pa3-dot ' + (o.tunnel[k] ? 'ok' : ''), style: 'display:inline-block;margin-right:5px' }), k); })),
+      h('div', { class: 'row' }, h('span', null, 'Música ', h('b', { text: o.music.ok ? (o.music.tracks || '') + ' canciones' : 'sin respuesta' })))); }
+    else if (c.type === 'image') { el = h('div', { class: 'pa3-c' }, h('div', { class: 'h' }, h('span', { text: '🖼️ Captura' }), h('span', { text: c.name || '' })));
+      var img = h('img', { alt: 'Captura de pantalla de la PC' }); el.appendChild(img);
+      fetch(base() + V2 + '/' + c.src, { headers: hdrs() }).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) img.src = URL.createObjectURL(b); else img.replaceWith(h('div', { class: 'pa3-empty', text: 'Guardada en la PC (vista previa no disponible).' })); }).catch(function () {}); }
+    else if (c.type === 'log') { el = h('div', { class: 'pa3-c', style: 'width:min(560px,96%)' }, h('div', { class: 'h' }, h('span', { text: '🧾 Últimas acciones en la PC' })));
+      if (!c.items.length) el.appendChild(h('div', { class: 'pa3-empty', text: 'Todavía no hay acciones.' }));
+      c.items.slice(0, 25).forEach(function (j) { el.appendChild(h('div', { class: 'pa3-fl' }, h('span', { text: j.blocked ? '⛔' : j.cancelled ? '✖️' : j.pendingConfirm ? '⏳' : j.ok ? '✅' : '⚠️' }), h('div', { class: 'n' }, h('b', { text: (j.action || 'conversación') + (j.text ? ' · «' + j.text + '»' : '') }), h('small', { text: new Date(j.t).toLocaleString('es-CO') + (j.via ? ' · ' + j.via : '') + (j.say ? ' · ' + j.say : '') })))); }); }
+    if (el) { clearWelcome(); body().appendChild(el); scroll(); }
+    return el;
+  }
+  function confirmCard(res) {
+    var box = h('div', { class: 'pa3-confirm' }, h('div', { class: 't', text: '⚠️ Necesito tu permiso' }), h('p', { text: res.summary }),
+      h('div', { class: 'acts' }, h('button', { class: 'pa3-ibtn', text: 'Cancelar', onclick: function () { A.answer(false); } }), h('button', { class: 'pa3-ibtn yes', text: 'Sí, confirmo', onclick: function () { A.answer(true); } })));
+    body().appendChild(box); scroll(); A.pending = { id: res.confirmId, el: box, exp: Date.now() + 115000 };
+  }
+  A.answer = async function (yes) {
+    var p = A.pending; if (!p) return; A.pending = null; p.el.classList.add('done');
+    bubble('u', yes ? 'Sí, confirmo' : 'Cancelar');
+    if (Date.now() > p.exp) { bubble('a', 'Esa confirmación ya venció. Vuelve a pedirlo.', { cls: 'err' }); return; }
+    setState('thinking', 'Ejecutando…');
+    var r = await call(V2 + '/assist/confirm', { body: { confirmId: p.id, ok: !!yes } });
+    var d = r.data || {}; var txt = d.reply || (r.ok ? 'Listo.' : 'No se pudo: ' + (r.error || r.status));
+    bubble('a', txt, { cls: d.blocked ? 'blk' : (r.ok && d.ok !== false ? '' : 'err') }); card(d.card); speak(txt); remember('assistant', txt);
+    setState('idle', idleText());
+  };
+  function remember(role, content) { A.hist.push({ role: role, content: String(content || '').slice(0, 600) }); if (A.hist.length > 24) A.hist = A.hist.slice(-24); try { sessionStorage.setItem('pa3_hist', JSON.stringify(A.hist)); } catch (_) {} }
+  var YES = /^(si|sí|claro|dale|hazlo)?[ ,.]*(confirmo|confirmado|s[ií] confirmo)\b|^s[ií],? (hazlo|dale|confirmo)$/i, NO = /^(no|cancela|cancelar|negativo|mejor no|no gracias)\b/i;
+  A.send = async function (text, opts) {
+    text = String(text || '').trim(); opts = opts || {};
+    if (!text && !opts.action) return;
+    var low = text.toLowerCase().replace(/[¡!¿?.]/g, '').trim();
+    if (A.pending && !opts.action) { if (YES.test(low)) return A.answer(true); if (NO.test(low)) return A.answer(false); }
+    if (A.busy) return; A.busy = true;
+    bubble('u', text); remember('user', text);
+    setState('thinking', 'Pensando…');
+    var classic = LS('classic', '0') === '1';
+    var r = classic ? { status: 404 } : await call(V2 + '/assist', { body: { text: text, history: A.hist.slice(0, -1), action: opts.action, args: opts.args }, timeout: 30000 });
+    A.busy = false;
+    if (r.status === 404 || classic) return classicSend(text);
+    var d = r.data || {};
+    if (!r.ok) { var e = r.status === 401 ? 'Tu sesión del panel venció; vuelve a entrar con la clave.' : r.status === 429 ? (d.error || 'Espera un momento.') : (d.error || r.error || 'Error ' + r.status); bubble('a', e, { cls: 'err' }); setState('idle', idleText()); speak(e); return; }
+    if (d.clientAction === 'notifs') { var n = (typeof getNotifications === 'function' ? getNotifications() : []).filter(function (x) { return !x.read; });
+      d.reply = n.length ? 'Tienes ' + n.length + ' notificaciones sin leer. ' + n.slice(0, 3).map(function (x) { return x.title + (x.body ? ': ' + x.body : ''); }).join('. ') : 'No tienes notificaciones nuevas.'; }
+    var reply = d.reply || (d.ok ? 'Listo.' : 'No pude hacerlo.');
+    bubble('a', reply, { cls: d.blocked ? 'blk' : d.ok === false ? 'err' : '', via: d.via && d.via.indexOf('ia:') === 0 ? 'IA' : null });
+    card(d.card); remember('assistant', reply);
+    if (d.needsConfirm) { confirmCard(d); setState('idle', 'Esperando tu confirmación · di "sí, confirmo" o toca el botón'); speak('Necesito tu confirmación. ' + d.summary + ' Di sí, confirmo, o toca el botón.'); return; }
+    speak(reply); setState('idle', idleText());
+  };
+  async function classicSend(text) {
+    // Asistente anterior (/api/admin/system/voice-command), para cuando el módulo v2 no está instalado o lo eliges en ajustes
+    setState('thinking', 'Pensando (modo clásico)…'); A.busy = true;
+    var r = await call('/api/admin/system/voice-command', { body: { text: text, sudoConfirmed: false }, timeout: 30000 }); A.busy = false;
+    var d = r.data || {};
+    if (d.requiresSudo && d.pendingCommand) { bubble('a', 'El modo clásico quiere ejecutar un comando con permisos de administrador. Por seguridad no lo hago desde aquí; usa la Terminal si lo necesitas.', { cls: 'blk' }); setState('idle', idleText()); return; }
+    var reply = d.reply || d.action || (r.ok ? 'Listo.' : 'Error: ' + (d.error || r.error || r.status));
+    bubble('a', reply, { cls: r.ok ? '' : 'err', via: 'modo clásico' }); remember('assistant', reply); speak(reply);
+    if (Array.isArray(d.recommendations) && d.recommendations.length) { var c = h('div', { class: 'pa3-c' }, h('div', { class: 'h' }, h('span', { text: '🎵 Recomendaciones' })));
+      d.recommendations.slice(0, 6).forEach(function (rc) { c.appendChild(h('div', { class: 'pa3-fl' }, h('div', { class: 'n' }, h('b', { text: rc.title || '' }), h('small', { text: rc.artist || 'YouTube' })), h('button', { class: 'pa3-ibtn', text: '▶ Poner', onclick: function () { call('/api/admin/system/voice-command', { body: { action: 'play_youtube_direct', videoId: rc.id, title: rc.title } }).then(function () { say('Reproduciendo: ' + rc.title); }); } }))); });
+      body().appendChild(c); scroll(); }
+    setState('idle', idleText());
+  }
+  A.sendInput = function () { var i = $('#pa3-input'); var v = i.value; i.value = ''; A.send(v); };
+  // —— voz de respuesta (interrumpible) ——
+  function pickVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    A.voices = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); });
+    var want = LS('voice', '');
+    if (want) { var w = A.voices.find(function (v) { return v.voiceURI === want; }); if (w) return w; }
+    var pref = ['es-CO', 'es-419', 'es-US', 'es-MX', 'es-AR', 'es-ES', 'es'];
+    for (var i = 0; i < pref.length; i++) { var f = A.voices.find(function (v) { return v.lang.replace('_', '-').toLowerCase().indexOf(pref[i].toLowerCase()) === 0; }); if (f) return f; }
+    return A.voices[0] || null;
+  }
+  function fillVoices() {
+    var sel = $('#pa3-voice'); if (!sel) return; var cur = LS('voice', ''); pickVoice(); sel.textContent = '';
+    sel.appendChild(h('option', { value: '', text: 'Automática (mejor voz en español)' }));
+    A.voices.forEach(function (v) { sel.appendChild(h('option', { value: v.voiceURI, text: v.name + ' · ' + v.lang })); }); sel.value = cur;
+  }
+  if ('speechSynthesis' in window) { try { speechSynthesis.addEventListener('voiceschanged', fillVoices); } catch (_) {} }
+  function speak(text) {
+    if (LS('speak', '1') !== '1' || !('speechSynthesis' in window) || !text || !isOpen('modal-voice')) return;
+    try { speechSynthesis.cancel(); } catch (_) {}
+    var parts = String(text).replace(/https?:\/\/\S+/g, 'el enlace').match(/[^.!?]+[.!?]*/g) || [text];
+    var v = pickVoice(), rate = parseFloat(LS('rate', '1.05')) || 1.05, left = parts.length;
+    A.speaking = true; stopRec(true); $('#pa3-stop-tts').style.display = ''; setState('speaking', 'Hablando… (toca el micrófono para interrumpir)');
+    parts.forEach(function (p) { var u = new SpeechSynthesisUtterance(p.trim()); u.lang = v ? v.lang : 'es-419'; if (v) u.voice = v; u.rate = rate;
+      u.onend = u.onerror = function () { if (--left <= 0) doneSpeaking(); }; speechSynthesis.speak(u); });
+  }
+  function doneSpeaking() { if (!A.speaking) return; A.speaking = false; var b = $('#pa3-stop-tts'); if (b) b.style.display = 'none'; setState('idle', idleText()); if (A.hands && isOpen('modal-voice')) setTimeout(function () { startRec(); }, 350); }
+  A.stopSpeaking = function () { try { speechSynthesis.cancel(); } catch (_) {} doneSpeaking(); };
+  // —— micrófono ——
+  function recSupported() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+  function startRec() {
+    if (A.listening || A.busy) return;
+    if (!recSupported()) { bubble('a', 'Este navegador no reconoce voz. En Android usa Google Chrome; mientras tanto puedes escribir.', { cls: 'err' }); return; }
+    if (!window.isSecureContext) { bubble('a', 'El micrófono solo funciona con https. Abre el panel por el enlace seguro (https://…).', { cls: 'err' }); return; }
+    if (A.speaking) A.stopSpeaking();
+    var R = window.SpeechRecognition || window.webkitSpeechRecognition; var rec = new R();
+    rec.lang = LS('lang', 'es-CO'); rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    A.finalText = ''; A.rec = rec;
+    rec.onstart = function () { A.listening = true; $('#pa3-mic').classList.add('rec'); setState('listening', A.ptt ? 'Te escucho… suelta para enviar' : 'Te escucho…'); };
+    rec.onresult = function (e) { var interim = '', fin = ''; for (var i = e.resultIndex; i < e.results.length; i++) { var t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t; else interim += t; }
+      if (fin) A.finalText += fin; $('#pa3-interim').textContent = (A.finalText + ' ' + interim).trim(); };
+    rec.onerror = function (e) { var m = { 'not-allowed': 'Permiso de micrófono bloqueado. En Chrome: toca el candado junto a la dirección → Permisos → Micrófono → Permitir.', 'service-not-allowed': 'El navegador no deja usar el reconocimiento de voz aquí.', 'audio-capture': 'No encontré un micrófono.', 'network': 'Sin internet para reconocer la voz (Chrome usa los servidores de Google).', 'language-not-supported': 'Ese idioma no está disponible; cambia el idioma en ajustes.' }[e.error];
+      if (m) { bubble('a', m, { cls: 'err' }); if (e.error === 'not-allowed' || e.error === 'audio-capture') { A.hands = false; syncHands(); } } };
+    rec.onend = function () {
+      A.listening = false; A.rec = null; $('#pa3-mic').classList.remove('rec');
+      var t = (A.finalText || '').trim(); $('#pa3-interim').textContent = ''; A.finalText = '';
+      if (t) {
+        if (A.hands && LS('wake', '0') === '1') { var m = t.match(/^(?:oye\s+)?papu[\s,]+(.+)$/i); if (m) A.send(m[1]); else if (!A.pending) { setState('idle', idleText()); } }
+        else A.send(t);
+      } else setState('idle', idleText());
+      if (A.hands && !A.speaking && isOpen('modal-voice')) setTimeout(function () { if (!A.speaking && !A.busy) startRec(); else if (A.busy) waitIdle(); }, 300);
+    };
+    try { rec.start(); } catch (_) { A.listening = false; }
+  }
+  function waitIdle() { var n = 0; var t = setInterval(function () { if (!A.busy && !A.speaking) { clearInterval(t); if (A.hands && isOpen('modal-voice')) startRec(); } if (++n > 120) clearInterval(t); }, 250); }
+  function stopRec(abort) { if (A.rec) { try { abort ? A.rec.abort() : A.rec.stop(); } catch (_) {} } }
+  function syncHands() { var b = $('#pa3-hands'); if (b) b.classList.toggle('on', A.hands); setState('idle', idleText()); }
+  A.toggleHands = function () { A.hands = !A.hands; syncHands(); if (A.hands) { say('Manos libres activado'); startRec(); } else stopRec(true); };
+  function bindMic() {
+    var mic = $('#pa3-mic'); if (!mic || mic.dataset.b) return; mic.dataset.b = '1';
+    mic.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    mic.addEventListener('pointerdown', function (e) { e.preventDefault(); A.pressT = Date.now(); A.ptt = false;
+      if (A.speaking) { A.stopSpeaking(); }
+      if (A.listening) { stopRec(false); A.pressT = 0; return; }
+      clearTimeout(A.holdTimer); A.holdTimer = setTimeout(function () { A.ptt = true; }, 350); startRec(); });
+    var up = function () { clearTimeout(A.holdTimer); if (A.ptt && A.listening) stopRec(false); A.ptt = false; };
+    mic.addEventListener('pointerup', up); mic.addEventListener('pointercancel', up); mic.addEventListener('pointerleave', function () { if (A.ptt) up(); });
+    $('#pa3-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); A.sendInput(); } });
+    ['lang', 'voice', 'rate'].forEach(function (k) { var el = $('#pa3-' + k); el.value = LS(k, el.value); el.addEventListener('change', function () { SS(k, el.value); }); });
+    ['speak', 'wake', 'classic'].forEach(function (k) { var el = $('#pa3-' + k); el.checked = LS(k, k === 'speak' ? '1' : '0') === '1'; el.addEventListener('change', function () { SS(k, el.checked ? '1' : '0'); if (k === 'speak' && !el.checked) A.stopSpeaking(); }); });
+    var tabs = $('#pa3-chiptabs'), chips = $('#pa3-chips'); var keys = Object.keys(CHIPS);
+    function showTab(k) { $$('button', tabs).forEach(function (b) { b.classList.toggle('on', b.textContent === k); }); chips.textContent = ''; CHIPS[k].forEach(function (c) { chips.appendChild(h('button', { type: 'button', text: c, onclick: function () { if (c === 'Ver mis notificaciones') A.send('leer mis notificaciones'); else A.send(c); } })); }); }
+    keys.forEach(function (k) { tabs.appendChild(h('button', { type: 'button', text: k, onclick: function () { showTab(k); } })); }); showTab(keys[0]);
+  }
+  A.open = function () {
+    bindMic(); fillVoices();
+    if (!body().children.length) { try { var s = JSON.parse(sessionStorage.getItem('pa3_hist') || '[]'); if (Array.isArray(s) && s.length) { A.hist = s; s.slice(-12).forEach(function (m) { bubble(m.role === 'user' ? 'u' : 'a', m.content); }); } } catch (_) {} welcome(); }
+    openModal('modal-voice'); document.body.classList.add('pa3-modal-open'); setState('idle', idleText());
+    setTimeout(function () { if (matchMedia('(pointer:fine)').matches) $('#pa3-input').focus(); }, 80);
+  };
+  A.close = function () { A.hands = false; syncHands(); stopRec(true); A.stopSpeaking(); closeModal('modal-voice'); document.body.classList.remove('pa3-modal-open'); };
+  A.clear = function () { A.hist = []; A.pending = null; try { sessionStorage.removeItem('pa3_hist'); } catch (_) {} body().textContent = ''; welcome(); };
+  A.toggleSettings = function () { $('#pa3-set').classList.toggle('open'); };
+  A.showLog = async function () { var r = await call(V2 + '/assist/log'); if (r.ok) card({ type: 'log', items: r.data.items || [] }); else bubble('a', r.status === 404 ? 'El historial necesita el módulo v2 en el servidor.' : 'No pude cargar el historial.', { cls: 'err' }); };
+  window.paAsst = A;
+  // compatibilidad con botones y búsquedas viejas
+  window.toggleVoiceRecording = function () { A.open(); setTimeout(startRec, 150); };
+  window.dispatchVoiceString = function (t) { A.open(); A.send(t); };
+  window.sendManualVoiceCmd = function () { A.open(); };
+  window.renderVoiceHistory = function () {}; window.clearVoiceHistory = function () { A.clear(); };
+  window.confirmVoiceAction = function () { A.answer(true); }; window.cancelVoiceAction = function () { A.answer(false); };
+  window.renderDjMixButtons = function () {};
+
+  // ═════ Cámara: fuente, fotos, clips y detección IA en el navegador ═════
+  var C = { src: 'pc', facing: 'environment', stream: null, ai: false, mode: 'objetos', models: {}, loop: 0, last: 0, busy: false, prev: null, seen: {}, log: [], rec: null, recT: 0, recTimer: null, frames: 0, fpsT: 0 };
+  var CDN = { tf: 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js', coco: 'https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js', face: 'https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.1.0/dist/blazeface.min.umd.js' };
+  var LBL = { person: 'persona', bicycle: 'bicicleta', car: 'carro', motorcycle: 'moto', bus: 'bus', truck: 'camión', cat: 'gato', dog: 'perro', bird: 'pájaro', backpack: 'morral', umbrella: 'sombrilla', handbag: 'bolso', bottle: 'botella', cup: 'taza', chair: 'silla', couch: 'sofá', bed: 'cama', tv: 'televisor', laptop: 'portátil', mouse: 'mouse', keyboard: 'teclado', 'cell phone': 'celular', remote: 'control', book: 'libro', clock: 'reloj', 'potted plant': 'planta', 'dining table': 'mesa', knife: 'cuchillo', scissors: 'tijeras', 'teddy bear': 'peluche', toothbrush: 'cepillo', refrigerator: 'nevera', sink: 'lavaplatos', microwave: 'microondas', oven: 'horno', banana: 'banano', apple: 'manzana', orange: 'naranja', pizza: 'pizza', cake: 'torta', 'sports ball': 'balón', 'wine glass': 'copa', bowl: 'tazón', vase: 'florero', cara: 'cara', movimiento: 'movimiento' };
+  var COLORS = { persona: '#22d38a', cara: '#ffd23c', movimiento: '#ff4f8b' };
+  function vid() { return document.getElementById('cam-stream-video'); }
+  function loadScript(u) { return new Promise(function (res, rej) { if ($('script[src="' + u + '"]')) return res(); var s = document.createElement('script'); s.src = u; s.async = true; s.crossOrigin = 'anonymous'; s.onload = res; s.onerror = function () { rej(new Error('No se pudo descargar ' + u.split('/npm/')[1])); }; document.head.appendChild(s); }); }
+  function aiState(t) { var e = $('#pa3-aistate'); if (e) e.textContent = t; }
+  async function ensureModel(mode) {
+    if (mode === 'movimiento') return true;
+    var key = mode === 'caras' ? 'face' : 'coco'; if (C.models[key]) return C.models[key];
+    aiState('Descargando modelo…');
+    await loadScript(CDN.tf); await loadScript(key === 'face' ? CDN.face : CDN.coco);
+    try { if (window.tf && tf.getBackend && tf.getBackend() !== 'webgl') await tf.setBackend('webgl').catch(function () {}); } catch (_) {}
+    C.models[key] = key === 'face' ? await blazeface.load() : await cocoSsd.load({ base: 'lite_mobilenet_v2' });
+    return C.models[key];
+  }
+  C.setMode = async function (m) { C.mode = m; $$('#pa3-modes button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); }); C.prev = null; clearOv(); if (C.ai) { try { await ensureModel(m); aiState('Activa · ' + m); } catch (e) { aiFail(e); } } };
+  function aiFail(e) { C.ai = false; syncAI(); aiState('Error'); var c = $('#pa3-counts'); if (c) { c.textContent = ''; c.appendChild(h('span', { style: 'background:color-mix(in srgb,var(--danger) 18%,transparent);color:#ffb3c4', text: (e && e.message) || 'No se pudo cargar la IA' })); } say('No se pudo cargar la detección (¿sin internet?)', true); }
+  function syncAI() { var b = $('#pa3-aibtn'); if (b) b.classList.toggle('on', C.ai); var hud = $('#pa3-aihud'); if (hud) hud.style.display = C.ai ? '' : 'none'; var f = $('#pa3-fps'); if (f) f.style.display = C.ai ? '' : 'none'; if (!C.ai) { clearOv(); aiState('Apagada'); } }
+  C.toggleAI = async function () {
+    C.ai = !C.ai; syncAI();
+    if (!C.ai) { cancelAnimationFrame(C.loop); return; }
+    try { await ensureModel(C.mode); aiState('Activa · ' + C.mode); C.loop = requestAnimationFrame(tick); } catch (e) { aiFail(e); }
+  };
+  function ovRect() { var v = vid(), st = $('#pa3-stage'); var W = st.clientWidth, Hh = st.clientHeight, vw = v.videoWidth || 16, vh = v.videoHeight || 9; var s = Math.min(W / vw, Hh / vh); return { x: (W - vw * s) / 2, y: (Hh - vh * s) / 2, s: s, W: W, H: Hh }; }
+  function clearOv() { var c = $('#pa3-ov'); if (c) { var g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); } }
+  function draw(dets) {
+    var c = $('#pa3-ov'), r = ovRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    if (c.width !== Math.round(r.W * dpr) || c.height !== Math.round(r.H * dpr)) { c.width = Math.round(r.W * dpr); c.height = Math.round(r.H * dpr); }
+    var g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.W, r.H);
+    g.font = '600 12px system-ui, sans-serif'; g.lineWidth = 2.5;
+    dets.forEach(function (d) { var col = COLORS[d.label] || '#00e5ff'; var x = r.x + d.box[0] * r.s, y = r.y + d.box[1] * r.s, w = d.box[2] * r.s, hh = d.box[3] * r.s;
+      g.strokeStyle = col; g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, hh, 8); else g.rect(x, y, w, hh); g.stroke();
+      var t = d.label + (d.score ? ' ' + Math.round(d.score * 100) + '%' : ''); var tw = g.measureText(t).width + 10;
+      var lx = Math.max(0, Math.min(x, g.canvas.width - tw)); g.fillStyle = col; g.fillRect(lx, Math.max(0, y - 20), tw, 20); g.fillStyle = '#04121a'; g.fillText(t, lx + 5, Math.max(14, y - 6)); });
+  }
+  function motion(v) {
+    var w = 96, hh = Math.max(1, Math.round(96 * (v.videoHeight / v.videoWidth))) || 54; C.mc = C.mc || document.createElement('canvas'); C.mc.width = w; C.mc.height = hh;
+    var g = C.mc.getContext('2d', { willReadFrequently: true }); g.drawImage(v, 0, 0, w, hh); var cur = g.getImageData(0, 0, w, hh).data; var out = [];
+    if (C.prev && C.prev.length === cur.length) { var minx = w, miny = hh, maxx = -1, maxy = -1, n = 0;
+      for (var y = 0; y < hh; y++) for (var x = 0; x < w; x++) { var i = (y * w + x) * 4; var dlt = Math.abs(cur[i] - C.prev[i]) + Math.abs(cur[i + 1] - C.prev[i + 1]) + Math.abs(cur[i + 2] - C.prev[i + 2]); if (dlt > 70) { n++; if (x < minx) minx = x; if (y < miny) miny = y; if (x > maxx) maxx = x; if (y > maxy) maxy = y; } }
+      if (n > w * hh * 0.012) { var sx = v.videoWidth / w; out.push({ label: 'movimiento', score: Math.min(1, n / (w * hh * 0.2)), box: [minx * sx, miny * sx, (maxx - minx + 1) * sx, (maxy - miny + 1) * sx] }); } }
+    C.prev = cur; return out;
+  }
+  async function detect(v) {
+    if (C.mode === 'movimiento') return motion(v);
+    if (C.mode === 'caras') { var f = await C.models.face.estimateFaces(v, false); return f.map(function (p) { return { label: 'cara', score: p.probability && p.probability[0] != null ? p.probability[0] : p.probability, box: [p.topLeft[0], p.topLeft[1], p.bottomRight[0] - p.topLeft[0], p.bottomRight[1] - p.topLeft[1]] }; }); }
+    var p = await C.models.coco.detect(v, 20, 0.5); var out = p.map(function (d) { return { label: LBL[d.class] || d.class, score: d.score, box: d.bbox }; });
+    return C.mode === 'personas' ? out.filter(function (d) { return d.label === 'persona'; }) : out;
+  }
+  async function tick(ts) {
+    if (!C.ai) return; C.loop = requestAnimationFrame(tick);
+    var v = vid(); var gap = C.mode === 'movimiento' ? 120 : 220;
+    if (C.busy || document.hidden || !v || v.readyState < 2 || !v.videoWidth || ts - C.last < gap || !isOpen('modal-cam-live')) return;
+    C.busy = true; C.last = ts;
+    try { var d = await detect(v); draw(d); counts(d); C.frames++; if (ts - C.fpsT > 1000) { var f = $('#pa3-fps'); if (f) f.textContent = C.frames + ' análisis/s'; C.frames = 0; C.fpsT = ts; } } catch (e) { /* cuadro saltado */ }
+    C.busy = false;
+  }
+  function counts(dets) {
+    var m = {}; dets.forEach(function (d) { m[d.label] = (m[d.label] || 0) + 1; });
+    var box = $('#pa3-counts'); box.textContent = '';
+    var ks = Object.keys(m); if (!ks.length) box.appendChild(h('span', { style: 'background:none;color:var(--text-muted);font-weight:500;padding-left:0', text: 'Nada detectado ahora.' }));
+    ks.sort(function (a, b) { return m[b] - m[a]; }).forEach(function (k) { box.appendChild(h('span', { text: m[k] + ' × ' + k })); });
+    var now = Date.now();
+    ks.forEach(function (k) { var s = C.seen[k]; if (!s || m[k] > s.n || now - s.t > 15000) { C.log.unshift({ t: now, text: (m[k] > 1 ? m[k] + ' × ' : '') + k }); if (C.log.length > 60) C.log.pop(); renderLog(); } C.seen[k] = { n: m[k], t: now }; });
+  }
+  function renderLog() { var l = $('#pa3-detlog'); l.textContent = ''; if (!C.log.length) { l.appendChild(h('div', { class: 'pa3-empty', style: 'border:none', text: 'Aún no hay detecciones.' })); return; }
+    C.log.slice(0, 40).forEach(function (e) { l.appendChild(h('div', null, h('span', { text: e.text }), h('time', { text: new Date(e.t).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) }))); }); }
+  C.clearLog = function () { C.log = []; C.seen = {}; renderLog(); };
+  function stamp() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '_' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + String(d.getSeconds()).padStart(2, '0'); }
+  function download(blob, name) { var a = h('a', { href: URL.createObjectURL(blob), download: name }); document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 1000); }
+  C.snapshot = function () {
+    var v = vid(); if (!v || !v.videoWidth) return say('La cámara todavía no muestra imagen', true);
+    var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; var g = c.getContext('2d'); g.drawImage(v, 0, 0);
+    if (C.ai) { var ov = $('#pa3-ov'), r = ovRect(); try { g.drawImage(ov, r.x * (ov.width / r.W), r.y * (ov.height / r.H), v.videoWidth * r.s * (ov.width / r.W), v.videoHeight * r.s * (ov.height / r.H), 0, 0, c.width, c.height); } catch (_) {} }
+    c.toBlob(function (b) { if (!b) return; var name = 'papuadmin-foto-' + stamp() + '.png'; download(b, name);
+      var sh = $('#pa3-shots'); if (sh.querySelector('.pa3-empty')) sh.textContent = ''; var u = URL.createObjectURL(b);
+      sh.insertBefore(h('a', { href: u, download: name, title: name }, h('img', { src: u, alt: 'Foto ' + name })), sh.firstChild); while (sh.children.length > 9) sh.lastChild.remove();
+      say('📸 Foto guardada en este dispositivo'); }, 'image/png');
+  };
+  C.toggleClip = function () {
+    var btn = $('#pa3-clipbtn'), dot = $('#pa3-clipdot');
+    if (C.rec) { try { C.rec.stop(); } catch (_) {} return; }
+    var v = vid(); var stream = C.src === 'phone' && C.stream ? C.stream : (v.captureStream ? v.captureStream() : v.mozCaptureStream ? v.mozCaptureStream() : null);
+    if (!stream || !window.MediaRecorder) return say('Este navegador no puede grabar clips', true);
+    var mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find(function (m) { return MediaRecorder.isTypeSupported(m); }) || '';
+    var chunks = []; var r; try { r = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); } catch (e) { return say('No se pudo grabar: ' + e.message, true); }
+    r.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    r.onstop = function () { clearInterval(C.recTimer); C.rec = null; btn.classList.remove('on'); dot.classList.remove('on'); if (chunks.length) { download(new Blob(chunks, { type: r.mimeType || 'video/webm' }), 'papuadmin-clip-' + stamp() + (/mp4/.test(r.mimeType) ? '.mp4' : '.webm')); say('🎬 Clip guardado en este dispositivo'); } };
+    r.start(1000); C.rec = r; C.recT = Date.now(); btn.classList.add('on'); dot.classList.add('on');
+    C.recTimer = setInterval(function () { var s = Math.round((Date.now() - C.recT) / 1000); $('#pa3-cliptime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if (s >= 300) C.toggleClip(); }, 500);
+  };
+  C.fullscreen = function () { var st = $('#pa3-stage'); if (st.requestFullscreen) st.requestFullscreen().catch(function () { say('Pantalla completa no disponible', true); }); else if (vid().webkitEnterFullscreen) vid().webkitEnterFullscreen(); };
+  async function phoneStart() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('Este navegador no da acceso a la cámara', true); return false; }
+    try { if (C.stream) C.stream.getTracks().forEach(function (t) { t.stop(); });
+      C.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: C.facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      var v = vid(); v.removeAttribute('src'); v.srcObject = C.stream; v.muted = true; await v.play().catch(function () {}); setCamStatus('active'); return true;
+    } catch (e) { say(e.name === 'NotAllowedError' ? 'Permiso de cámara denegado' : 'No pude abrir la cámara: ' + e.message, true); return false; }
+  }
+  function phoneStop() { if (C.stream) { C.stream.getTracks().forEach(function (t) { t.stop(); }); C.stream = null; } var v = vid(); if (v && v.srcObject) v.srcObject = null; }
+  C.setSource = async function (s) {
+    if (s === C.src) return; C.prev = null;
+    $('#pa3-src-pc').classList.toggle('on', s === 'pc'); $('#pa3-src-phone').classList.toggle('on', s === 'phone');
+    $('#pa3-pcopts').style.display = s === 'pc' ? '' : 'none'; $('#pa3-phoneopts').style.display = s === 'phone' ? '' : 'none';
+    $('#btn-cam-record').style.display = s === 'pc' ? '' : 'none'; $('#btn-cam-audio').style.display = s === 'pc' ? '' : 'none'; $('#btn-toggle-cam').style.display = s === 'pc' ? '' : 'none';
+    C.src = s;
+    if (s === 'phone') { try { camStreamPaused = true; stopCamStream(true); } catch (_) {} setCamStatus('connecting'); if (!(await phoneStart())) C.setSource('pc'); }
+    else { phoneStop(); try { camStreamPaused = false; updateCamControlsUI(); startCamStream(); } catch (_) {} }
+  };
+  C.flip = function () { C.facing = C.facing === 'environment' ? 'user' : 'environment'; phoneStart(); };
+  C.cleanup = function () { if (C.rec) try { C.rec.stop(); } catch (_) {} C.ai = false; syncAI(); cancelAnimationFrame(C.loop); phoneStop(); if (C.src !== 'pc') { C.src = 'pc'; ['pa3-src-pc', 'pa3-src-phone'].forEach(function (id) { $('#' + id).classList.toggle('on', id === 'pa3-src-pc'); }); $('#pa3-pcopts').style.display = ''; $('#pa3-phoneopts').style.display = 'none'; ['btn-cam-record', 'btn-cam-audio', 'btn-toggle-cam'].forEach(function (id) { $('#' + id).style.display = ''; }); } };
+  window.paCam = C;
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#pa3-modes button'); if (b) C.setMode(b.dataset.m); });
+  if (typeof window.closeLiveCamModal === 'function') { var _close = window.closeLiveCamModal; window.closeLiveCamModal = function () { C.cleanup(); return _close.apply(this, arguments); }; }
+  window.openCamFullscreen = C.fullscreen;
+  // dispositivos de la cámara de la PC: lista sin innerHTML
+  if (typeof window.loadCameraDevices === 'function') {
+    window.loadCameraDevices = async function () {
+      var sel = document.getElementById('cam-device-select');
+      try { var data = await api('/api/admin/power/webcam/devices'); camDevicesCache = data && Array.isArray(data.devices) ? data.devices : []; if (!camDevicesCache.length) throw 0;
+        sel.textContent = ''; camDevicesCache.forEach(function (d) { sel.appendChild(h('option', { value: d.device, text: String(d.name || d.device).split(':')[0] + (d.audio ? ' · con micrófono' : '') })); });
+        var pref = camDevicesCache.find(function (d) { return d.audio; }) || camDevicesCache[0]; selectedCamDevice = pref.device; sel.value = selectedCamDevice;
+      } catch (_) { camDevicesCache = []; selectedCamDevice = '/dev/video2'; sel.textContent = ''; sel.appendChild(h('option', { value: '/dev/video2', text: 'HiCamera (/dev/video2)' })); }
+      try { updateCamQualityOptions(true); updateCamAudioUI(); } catch (_) {}
+    };
+  }
+
+  // ═════ Arreglos de seguridad en listas viejas (sin innerHTML con datos) ═════
+  if (typeof window.renderNotifications === 'function') window.renderNotifications = function () {
+    var box = document.getElementById('notif-list'); if (!box) return; box.textContent = ''; var list = getNotifications();
+    if (!list.length) return box.appendChild(h('div', { style: 'color:var(--text-muted);font-size:12px;padding:10px', text: 'Sin notificaciones' }));
+    list.forEach(function (n) { box.appendChild(h('div', { style: 'padding:8px 10px;border-bottom:1px solid var(--border);background:' + (n.read ? 'transparent' : 'rgba(99,102,241,0.06)') },
+      h('div', { style: 'font-weight:700;font-size:12px;color:#fff', text: String(n.title || '') }), h('div', { style: 'font-size:11px;color:var(--text-muted)', text: String(n.body || '') }), h('div', { style: 'font-size:10px;color:var(--text-muted);margin-top:2px', text: new Date(n.ts).toLocaleString('es-CO') }))); });
+  };
+  if (typeof window.renderPasswords === 'function') window.renderPasswords = function () {
+    var box = document.getElementById('pw-list'); if (!box) return; box.textContent = ''; var list = getPasswords();
+    if (!list.length) return box.appendChild(h('div', { style: 'color:var(--text-muted);font-size:12px;padding:10px', text: 'Sin contraseñas guardadas' }));
+    list.forEach(function (p, i) { box.appendChild(h('div', { style: 'display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)' },
+      h('div', { style: 'flex:1;min-width:0' }, h('div', { style: 'font-weight:700;font-size:12px;color:#fff', text: String(p.label || '') }), h('div', { style: 'font-size:11px;color:var(--text-muted);font-family:monospace', text: '••••••••' })),
+      h('button', { class: 'btn btn-secondary btn-sm', text: 'Copiar', onclick: function () { try { navigator.clipboard.writeText(String(p.value || '')); say('Copiado'); } catch (_) {} } }),
+      h('button', { class: 'btn btn-secondary btn-sm', style: 'color:#f87171', text: 'X', onclick: function () { deletePassword(i); } }))); });
+  };
+
+  // ═════ Arranque ═════
+  function init() {
+    home.renderQA(); home.load(); home.start();
+    // botón de ayuda en la cabecera
+    var ha = $('.app-header .header-actions');
+    if (ha && !$('#pa3-helpbtn')) { var b = h('button', { class: 'btn btn-secondary btn-sm pa3-helpbtn', id: 'pa3-helpbtn', title: 'Ayuda: qué hace cada cosa', onclick: function () { help.open(); } }, icon('help'), h('span', { text: 'Ayuda' })); ha.insertBefore(b, ha.firstChild); }
+    // atajos de teclado: Ctrl+J abre el asistente
+    addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && (e.key === 'j' || e.key === 'J')) { e.preventDefault(); isOpen('modal-voice') ? A.close() : A.open(); } if (e.key === 'Escape' && isOpen('modal-voice')) A.close(); });
+    // primera vez: ofrecer el recorrido una sola vez
+    try { if (!localStorage.getItem('pa3_seen_help')) setTimeout(function () { say('👋 ¿Primera vez con el panel nuevo? Toca "Ayuda" arriba para ver qué hace cada cosa'); localStorage.setItem('pa3_seen_help', '1'); }, 1500); } catch (_) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
 </body>

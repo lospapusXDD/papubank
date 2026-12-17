@@ -1,0 +1,210 @@
+
+  // ═════ Asistente Papu IA ═════
+  var A = { rec: null, listening: false, hands: false, ptt: false, pressT: 0, holdTimer: null, pending: null, hist: [], speaking: false, voices: [], finalText: '', busy: false };
+  var LS = function (k, d) { try { var v = localStorage.getItem('pa3_' + k); return v == null ? d : v; } catch (_) { return d; } };
+  var SS = function (k, v) { try { localStorage.setItem('pa3_' + k, v); } catch (_) {} };
+  var CHIPS = {
+    'Info': ['¿Qué hora es en Tokio?', 'Clima en Medellín', 'Partido de Millonarios', 'Resultados de la Premier', '¿Va a llover en Bogotá?'],
+    'PC': ['¿Cómo está la PC?', 'Toma una captura', 'Muestra el escritorio', 'Cambia de ventana', 'Bloquea la pantalla'],
+    'Apps y web': ['Abre Firefox', 'Abre YouTube', 'Abre WhatsApp', 'Busca el archivo factura', 'Pon en YouTube lofi'],
+    'Música': ['Pausa', 'Siguiente canción', 'Sube el volumen', 'Volumen al 30', 'Silencio'],
+    'Servidor': ['Estado del servidor', 'Reinicia el servidor', 'Ver mis notificaciones', 'Ayuda']
+  };
+  var WELCOME = [['¿Qué hora es en Madrid?', 'Hora en cualquier ciudad'], ['Clima en Medellín', 'Temperatura y lluvia'], ['Partido de Millonarios', 'Marcador y próximo partido'],
+    ['Abre YouTube', 'Abrir apps y páginas'], ['Escribe hola papus', 'Dictar texto a la PC'], ['¿Cómo está la PC?', 'CPU, RAM y disco']];
+  function body() { return $('#pa3-body'); }
+  function setState(s, text) { var m = $('#modal-voice .pa3-asst'); if (m) m.dataset.state = s; var st = $('#pa3-state'); if (st) st.textContent = text; }
+  function idleText() { return A.hands ? 'Manos libres activo · ' + (LS('wake', '0') === '1' ? 'di "Papu…" y tu orden' : 'habla cuando quieras') : 'Listo · toca el micrófono o escribe'; }
+  function scroll() { var b = body(); if (!b) return; b.scrollTop = b.scrollHeight; requestAnimationFrame(function () { b.scrollTop = b.scrollHeight; setTimeout(function () { b.scrollTop = b.scrollHeight; }, 120); }); }
+  function welcome() {
+    var b = body(); if (!b || b.children.length) return;
+    b.appendChild(h('div', { class: 'pa3-welcome', id: 'pa3-welcome' }, h('div', { class: 'pa3-orb' }), h('h4', { text: '¿Qué hacemos, papu?' }),
+      h('p', { text: 'Pregúntame la hora o el clima de cualquier lugar, cómo va un partido, o pídeme que maneje tu PC. Lo riesgoso siempre te lo confirmo antes.' }),
+      h('div', { class: 'grid' }, WELCOME.map(function (w) { return h('button', { type: 'button', onclick: function () { A.send(w[0]); } }, w[0], h('small', { text: w[1] })); }))));
+  }
+  function clearWelcome() { var w = $('#pa3-welcome'); if (w) w.remove(); }
+  function bubble(role, text, extra) {
+    clearWelcome();
+    var b = h('div', { class: 'pa3-b ' + role + (extra && extra.cls ? ' ' + extra.cls : '') }, text);
+    if (extra && extra.via) b.appendChild(h('span', { class: 'via', text: extra.via }));
+    body().appendChild(b); scroll(); return b;
+  }
+  var WX = function (c, day) { if (c == null) return '🌡️'; if (c === 0) return day === 0 ? '🌙' : '☀️'; if (c <= 2) return '⛅'; if (c === 3) return '☁️'; if (c <= 48) return '🌫️'; if (c <= 67 || (c >= 80 && c <= 82)) return '🌧️'; if (c <= 77 || c >= 85 && c <= 86) return '❄️'; return '⛈️'; };
+  function card(c) {
+    if (!c) return null; var el;
+    if (c.type === 'time') el = h('div', { class: 'pa3-c tm' }, h('div', { class: 'h' }, h('span', { text: '🕒 Hora' }), h('span', { text: c.tz })), h('div', { class: 'big', text: c.time }), h('div', { style: 'font-weight:700' , text: c.place }), h('div', { class: 'row', text: c.day }));
+    else if (c.type === 'weather') el = h('div', { class: 'pa3-c wx' }, h('span', { class: 'wxi', text: WX(c.code, c.isDay) }), h('div', { class: 'h' }, h('span', { text: 'Clima' })), h('div', { class: 'big', text: Math.round(c.temp) + '°' }),
+      h('div', { style: 'font-weight:700', text: c.place }), h('div', { style: 'font-size:12.5px;color:var(--text-muted);text-transform:capitalize', text: (c.desc || '').replace(/^con /, '') }),
+      h('div', { class: 'row' }, h('span', null, 'Sensación ', h('b', { text: Math.round(c.feels) + '°' })), h('span', null, 'Mín/Máx ', h('b', { text: Math.round(c.min) + '° / ' + Math.round(c.max) + '°' })), h('span', null, 'Lluvia ', h('b', { text: (c.rain != null ? c.rain : '–') + '%' })), h('span', null, 'Viento ', h('b', { text: Math.round(c.wind) + ' km/h' })), h('span', null, 'Humedad ', h('b', { text: c.humidity + '%' }))),
+      c.tomorrow ? h('div', { class: 'row', style: 'margin-top:8px;border-top:1px solid var(--pa3-line);padding-top:8px' }, h('span', null, 'Mañana: ', h('b', { text: Math.round(c.tomorrow.min) + '° – ' + Math.round(c.tomorrow.max) + '°' }), ' ' + (c.tomorrow.desc || ''))) : null);
+    else if (c.type === 'football') { el = h('div', { class: 'pa3-c' }, h('div', { class: 'h' }, h('span', { text: '⚽ ' + (c.title || 'Fútbol') })));
+      if (!c.matches || !c.matches.length) el.appendChild(h('div', { class: 'pa3-empty', text: 'Sin partidos.' }));
+      (c.matches || []).forEach(function (m) { var d = new Date(m.date); var live = m.state === 'in';
+        el.appendChild(h('div', { class: 'pa3-m' }, h('span', { class: 'tm1', text: m.home }), h('span', { class: 'sc' + (live ? ' live' : ''), text: m.state === 'pre' ? 'vs' : (m.hs != null ? m.hs : '-') + ' - ' + (m.as != null ? m.as : '-') }), h('span', { class: 'tm2', text: m.away }),
+          h('span', { class: 'st', text: live ? 'EN VIVO · ' + (m.detail || '') : m.state === 'post' ? 'Final · ' + d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) : d.toLocaleString('es-CO', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) }))); }); }
+    else if (c.type === 'files') { el = h('div', { class: 'pa3-c' }, h('div', { class: 'h' }, h('span', { text: '📁 Archivos' }), h('span', { text: (c.files || []).length + '' })));
+      if (!(c.files || []).length) el.appendChild(h('div', { class: 'pa3-empty', text: 'No hay resultados.' }));
+      (c.files || []).forEach(function (f) { el.appendChild(h('div', { class: 'pa3-fl' }, h('div', { class: 'n' }, h('b', { text: f.name }), h('small', { text: f.dir })),
+        h('button', { class: 'pa3-ibtn', text: 'Abrir', onclick: function () { A.send('Abrir ' + f.name, { action: 'abrir_archivo', args: { ruta: f.path } }); } }),
+        h('button', { class: 'pa3-ibtn', title: 'Mover a la papelera (pide confirmación)', onclick: function () { A.send('Mandar a la papelera ' + f.name, { action: 'papelera', args: { ruta: f.path } }); } }, icon('trash')))); }); }
+    else if (c.type === 'system') { var s = c.sys, d0 = (c.disk || [])[0]; el = h('div', { class: 'pa3-c' }, h('div', { class: 'h' }, h('span', { text: '🖥️ ' + (s.host || 'PC') })));
+      [['CPU', s.cpuPct, s.cpus + ' núcleos'], ['RAM', s.mem.pct, s.mem.usedGB + ' / ' + s.mem.totalGB + ' GB'], d0 ? ['Disco', d0.pct, d0.freeGB + ' GB libres'] : null].filter(Boolean).forEach(function (x) {
+        el.appendChild(h('div', { style: 'margin-top:8px' }, h('div', { class: 'row', style: 'margin:0;justify-content:space-between' }, h('b', { text: x[0] }), h('span', { text: x[1] + '% · ' + x[2] })), h('div', { class: 'pa3-bar' }, h('i', { style: 'width:' + x[1] + '%;background:' + (x[1] > 85 ? 'var(--danger)' : x[1] > 70 ? 'var(--warning)' : 'var(--accent)') })))); });
+      el.appendChild(h('div', { class: 'row' }, s.tempC ? h('span', null, 'Temp ', h('b', { text: s.tempC + '°C' })) : null, s.battery != null ? h('span', null, 'Batería ', h('b', { text: s.battery + '%' })) : null, h('span', null, 'Encendida ', h('b', { text: fmtDur(s.uptimeSec) })))); }
+    else if (c.type === 'overview') { var o = c.o; el = h('div', { class: 'pa3-c' }, h('div', { class: 'h' }, h('span', { text: '🛰️ Servidor' })),
+      h('div', { class: 'row' }, h('span', null, 'API ', h('b', { text: 'en línea · ' + fmtDur(o.api.procUptimeSec) })), h('span', null, 'Memoria ', h('b', { text: o.api.rssMB + ' MB' })), h('span', null, 'Modo ', h('b', { text: o.api.run.mode }))),
+      h('div', { class: 'row' }, ['serveo', 'ngrok', 'cloudflared', 'tailscale'].map(function (k) { return h('span', null, h('i', { class: 'pa3-dot ' + (o.tunnel[k] ? 'ok' : ''), style: 'display:inline-block;margin-right:5px' }), k); })),
+      h('div', { class: 'row' }, h('span', null, 'Música ', h('b', { text: o.music.ok ? (o.music.tracks || '') + ' canciones' : 'sin respuesta' })))); }
+    else if (c.type === 'image') { el = h('div', { class: 'pa3-c' }, h('div', { class: 'h' }, h('span', { text: '🖼️ Captura' }), h('span', { text: c.name || '' })));
+      var img = h('img', { alt: 'Captura de pantalla de la PC' }); el.appendChild(img);
+      fetch(base() + V2 + '/' + c.src, { headers: hdrs() }).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) img.src = URL.createObjectURL(b); else img.replaceWith(h('div', { class: 'pa3-empty', text: 'Guardada en la PC (vista previa no disponible).' })); }).catch(function () {}); }
+    else if (c.type === 'log') { el = h('div', { class: 'pa3-c', style: 'width:min(560px,96%)' }, h('div', { class: 'h' }, h('span', { text: '🧾 Últimas acciones en la PC' })));
+      if (!c.items.length) el.appendChild(h('div', { class: 'pa3-empty', text: 'Todavía no hay acciones.' }));
+      c.items.slice(0, 25).forEach(function (j) { el.appendChild(h('div', { class: 'pa3-fl' }, h('span', { text: j.blocked ? '⛔' : j.cancelled ? '✖️' : j.pendingConfirm ? '⏳' : j.ok ? '✅' : '⚠️' }), h('div', { class: 'n' }, h('b', { text: (j.action || 'conversación') + (j.text ? ' · «' + j.text + '»' : '') }), h('small', { text: new Date(j.t).toLocaleString('es-CO') + (j.via ? ' · ' + j.via : '') + (j.say ? ' · ' + j.say : '') })))); }); }
+    if (el) { clearWelcome(); body().appendChild(el); scroll(); }
+    return el;
+  }
+  function confirmCard(res) {
+    var box = h('div', { class: 'pa3-confirm' }, h('div', { class: 't', text: '⚠️ Necesito tu permiso' }), h('p', { text: res.summary }),
+      h('div', { class: 'acts' }, h('button', { class: 'pa3-ibtn', text: 'Cancelar', onclick: function () { A.answer(false); } }), h('button', { class: 'pa3-ibtn yes', text: 'Sí, confirmo', onclick: function () { A.answer(true); } })));
+    body().appendChild(box); scroll(); A.pending = { id: res.confirmId, el: box, exp: Date.now() + 115000 };
+  }
+  A.answer = async function (yes) {
+    var p = A.pending; if (!p) return; A.pending = null; p.el.classList.add('done');
+    bubble('u', yes ? 'Sí, confirmo' : 'Cancelar');
+    if (Date.now() > p.exp) { bubble('a', 'Esa confirmación ya venció. Vuelve a pedirlo.', { cls: 'err' }); return; }
+    setState('thinking', 'Ejecutando…');
+    var r = await call(V2 + '/assist/confirm', { body: { confirmId: p.id, ok: !!yes } });
+    var d = r.data || {}; var txt = d.reply || (r.ok ? 'Listo.' : 'No se pudo: ' + (r.error || r.status));
+    bubble('a', txt, { cls: d.blocked ? 'blk' : (r.ok && d.ok !== false ? '' : 'err') }); card(d.card); speak(txt); remember('assistant', txt);
+    setState('idle', idleText());
+  };
+  function remember(role, content) { A.hist.push({ role: role, content: String(content || '').slice(0, 600) }); if (A.hist.length > 24) A.hist = A.hist.slice(-24); try { sessionStorage.setItem('pa3_hist', JSON.stringify(A.hist)); } catch (_) {} }
+  var YES = /^(si|sí|claro|dale|hazlo)?[ ,.]*(confirmo|confirmado|s[ií] confirmo)\b|^s[ií],? (hazlo|dale|confirmo)$/i, NO = /^(no|cancela|cancelar|negativo|mejor no|no gracias)\b/i;
+  A.send = async function (text, opts) {
+    text = String(text || '').trim(); opts = opts || {};
+    if (!text && !opts.action) return;
+    var low = text.toLowerCase().replace(/[¡!¿?.]/g, '').trim();
+    if (A.pending && !opts.action) { if (YES.test(low)) return A.answer(true); if (NO.test(low)) return A.answer(false); }
+    if (A.busy) return; A.busy = true;
+    bubble('u', text); remember('user', text);
+    setState('thinking', 'Pensando…');
+    var classic = LS('classic', '0') === '1';
+    var r = classic ? { status: 404 } : await call(V2 + '/assist', { body: { text: text, history: A.hist.slice(0, -1), action: opts.action, args: opts.args }, timeout: 30000 });
+    A.busy = false;
+    if (r.status === 404 || classic) return classicSend(text);
+    var d = r.data || {};
+    if (!r.ok) { var e = r.status === 401 ? 'Tu sesión del panel venció; vuelve a entrar con la clave.' : r.status === 429 ? (d.error || 'Espera un momento.') : (d.error || r.error || 'Error ' + r.status); bubble('a', e, { cls: 'err' }); setState('idle', idleText()); speak(e); return; }
+    if (d.clientAction === 'notifs') { var n = (typeof getNotifications === 'function' ? getNotifications() : []).filter(function (x) { return !x.read; });
+      d.reply = n.length ? 'Tienes ' + n.length + ' notificaciones sin leer. ' + n.slice(0, 3).map(function (x) { return x.title + (x.body ? ': ' + x.body : ''); }).join('. ') : 'No tienes notificaciones nuevas.'; }
+    var reply = d.reply || (d.ok ? 'Listo.' : 'No pude hacerlo.');
+    bubble('a', reply, { cls: d.blocked ? 'blk' : d.ok === false ? 'err' : '', via: d.via && d.via.indexOf('ia:') === 0 ? 'IA' : null });
+    card(d.card); remember('assistant', reply);
+    if (d.needsConfirm) { confirmCard(d); setState('idle', 'Esperando tu confirmación · di "sí, confirmo" o toca el botón'); speak('Necesito tu confirmación. ' + d.summary + ' Di sí, confirmo, o toca el botón.'); return; }
+    speak(reply); setState('idle', idleText());
+  };
+  async function classicSend(text) {
+    // Asistente anterior (/api/admin/system/voice-command), para cuando el módulo v2 no está instalado o lo eliges en ajustes
+    setState('thinking', 'Pensando (modo clásico)…'); A.busy = true;
+    var r = await call('/api/admin/system/voice-command', { body: { text: text, sudoConfirmed: false }, timeout: 30000 }); A.busy = false;
+    var d = r.data || {};
+    if (d.requiresSudo && d.pendingCommand) { bubble('a', 'El modo clásico quiere ejecutar un comando con permisos de administrador. Por seguridad no lo hago desde aquí; usa la Terminal si lo necesitas.', { cls: 'blk' }); setState('idle', idleText()); return; }
+    var reply = d.reply || d.action || (r.ok ? 'Listo.' : 'Error: ' + (d.error || r.error || r.status));
+    bubble('a', reply, { cls: r.ok ? '' : 'err', via: 'modo clásico' }); remember('assistant', reply); speak(reply);
+    if (Array.isArray(d.recommendations) && d.recommendations.length) { var c = h('div', { class: 'pa3-c' }, h('div', { class: 'h' }, h('span', { text: '🎵 Recomendaciones' })));
+      d.recommendations.slice(0, 6).forEach(function (rc) { c.appendChild(h('div', { class: 'pa3-fl' }, h('div', { class: 'n' }, h('b', { text: rc.title || '' }), h('small', { text: rc.artist || 'YouTube' })), h('button', { class: 'pa3-ibtn', text: '▶ Poner', onclick: function () { call('/api/admin/system/voice-command', { body: { action: 'play_youtube_direct', videoId: rc.id, title: rc.title } }).then(function () { say('Reproduciendo: ' + rc.title); }); } }))); });
+      body().appendChild(c); scroll(); }
+    setState('idle', idleText());
+  }
+  A.sendInput = function () { var i = $('#pa3-input'); var v = i.value; i.value = ''; A.send(v); };
+  // —— voz de respuesta (interrumpible) ——
+  function pickVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    A.voices = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); });
+    var want = LS('voice', '');
+    if (want) { var w = A.voices.find(function (v) { return v.voiceURI === want; }); if (w) return w; }
+    var pref = ['es-CO', 'es-419', 'es-US', 'es-MX', 'es-AR', 'es-ES', 'es'];
+    for (var i = 0; i < pref.length; i++) { var f = A.voices.find(function (v) { return v.lang.replace('_', '-').toLowerCase().indexOf(pref[i].toLowerCase()) === 0; }); if (f) return f; }
+    return A.voices[0] || null;
+  }
+  function fillVoices() {
+    var sel = $('#pa3-voice'); if (!sel) return; var cur = LS('voice', ''); pickVoice(); sel.textContent = '';
+    sel.appendChild(h('option', { value: '', text: 'Automática (mejor voz en español)' }));
+    A.voices.forEach(function (v) { sel.appendChild(h('option', { value: v.voiceURI, text: v.name + ' · ' + v.lang })); }); sel.value = cur;
+  }
+  if ('speechSynthesis' in window) { try { speechSynthesis.addEventListener('voiceschanged', fillVoices); } catch (_) {} }
+  function speak(text) {
+    if (LS('speak', '1') !== '1' || !('speechSynthesis' in window) || !text || !isOpen('modal-voice')) return;
+    try { speechSynthesis.cancel(); } catch (_) {}
+    var parts = String(text).replace(/https?:\/\/\S+/g, 'el enlace').match(/[^.!?]+[.!?]*/g) || [text];
+    var v = pickVoice(), rate = parseFloat(LS('rate', '1.05')) || 1.05, left = parts.length;
+    A.speaking = true; stopRec(true); $('#pa3-stop-tts').style.display = ''; setState('speaking', 'Hablando… (toca el micrófono para interrumpir)');
+    parts.forEach(function (p) { var u = new SpeechSynthesisUtterance(p.trim()); u.lang = v ? v.lang : 'es-419'; if (v) u.voice = v; u.rate = rate;
+      u.onend = u.onerror = function () { if (--left <= 0) doneSpeaking(); }; speechSynthesis.speak(u); });
+  }
+  function doneSpeaking() { if (!A.speaking) return; A.speaking = false; var b = $('#pa3-stop-tts'); if (b) b.style.display = 'none'; setState('idle', idleText()); if (A.hands && isOpen('modal-voice')) setTimeout(function () { startRec(); }, 350); }
+  A.stopSpeaking = function () { try { speechSynthesis.cancel(); } catch (_) {} doneSpeaking(); };
+  // —— micrófono ——
+  function recSupported() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+  function startRec() {
+    if (A.listening || A.busy) return;
+    if (!recSupported()) { bubble('a', 'Este navegador no reconoce voz. En Android usa Google Chrome; mientras tanto puedes escribir.', { cls: 'err' }); return; }
+    if (!window.isSecureContext) { bubble('a', 'El micrófono solo funciona con https. Abre el panel por el enlace seguro (https://…).', { cls: 'err' }); return; }
+    if (A.speaking) A.stopSpeaking();
+    var R = window.SpeechRecognition || window.webkitSpeechRecognition; var rec = new R();
+    rec.lang = LS('lang', 'es-CO'); rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    A.finalText = ''; A.rec = rec;
+    rec.onstart = function () { A.listening = true; $('#pa3-mic').classList.add('rec'); setState('listening', A.ptt ? 'Te escucho… suelta para enviar' : 'Te escucho…'); };
+    rec.onresult = function (e) { var interim = '', fin = ''; for (var i = e.resultIndex; i < e.results.length; i++) { var t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t; else interim += t; }
+      if (fin) A.finalText += fin; $('#pa3-interim').textContent = (A.finalText + ' ' + interim).trim(); };
+    rec.onerror = function (e) { var m = { 'not-allowed': 'Permiso de micrófono bloqueado. En Chrome: toca el candado junto a la dirección → Permisos → Micrófono → Permitir.', 'service-not-allowed': 'El navegador no deja usar el reconocimiento de voz aquí.', 'audio-capture': 'No encontré un micrófono.', 'network': 'Sin internet para reconocer la voz (Chrome usa los servidores de Google).', 'language-not-supported': 'Ese idioma no está disponible; cambia el idioma en ajustes.' }[e.error];
+      if (m) { bubble('a', m, { cls: 'err' }); if (e.error === 'not-allowed' || e.error === 'audio-capture') { A.hands = false; syncHands(); } } };
+    rec.onend = function () {
+      A.listening = false; A.rec = null; $('#pa3-mic').classList.remove('rec');
+      var t = (A.finalText || '').trim(); $('#pa3-interim').textContent = ''; A.finalText = '';
+      if (t) {
+        if (A.hands && LS('wake', '0') === '1') { var m = t.match(/^(?:oye\s+)?papu[\s,]+(.+)$/i); if (m) A.send(m[1]); else if (!A.pending) { setState('idle', idleText()); } }
+        else A.send(t);
+      } else setState('idle', idleText());
+      if (A.hands && !A.speaking && isOpen('modal-voice')) setTimeout(function () { if (!A.speaking && !A.busy) startRec(); else if (A.busy) waitIdle(); }, 300);
+    };
+    try { rec.start(); } catch (_) { A.listening = false; }
+  }
+  function waitIdle() { var n = 0; var t = setInterval(function () { if (!A.busy && !A.speaking) { clearInterval(t); if (A.hands && isOpen('modal-voice')) startRec(); } if (++n > 120) clearInterval(t); }, 250); }
+  function stopRec(abort) { if (A.rec) { try { abort ? A.rec.abort() : A.rec.stop(); } catch (_) {} } }
+  function syncHands() { var b = $('#pa3-hands'); if (b) b.classList.toggle('on', A.hands); setState('idle', idleText()); }
+  A.toggleHands = function () { A.hands = !A.hands; syncHands(); if (A.hands) { say('Manos libres activado'); startRec(); } else stopRec(true); };
+  function bindMic() {
+    var mic = $('#pa3-mic'); if (!mic || mic.dataset.b) return; mic.dataset.b = '1';
+    mic.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    mic.addEventListener('pointerdown', function (e) { e.preventDefault(); A.pressT = Date.now(); A.ptt = false;
+      if (A.speaking) { A.stopSpeaking(); }
+      if (A.listening) { stopRec(false); A.pressT = 0; return; }
+      clearTimeout(A.holdTimer); A.holdTimer = setTimeout(function () { A.ptt = true; }, 350); startRec(); });
+    var up = function () { clearTimeout(A.holdTimer); if (A.ptt && A.listening) stopRec(false); A.ptt = false; };
+    mic.addEventListener('pointerup', up); mic.addEventListener('pointercancel', up); mic.addEventListener('pointerleave', function () { if (A.ptt) up(); });
+    $('#pa3-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); A.sendInput(); } });
+    ['lang', 'voice', 'rate'].forEach(function (k) { var el = $('#pa3-' + k); el.value = LS(k, el.value); el.addEventListener('change', function () { SS(k, el.value); }); });
+    ['speak', 'wake', 'classic'].forEach(function (k) { var el = $('#pa3-' + k); el.checked = LS(k, k === 'speak' ? '1' : '0') === '1'; el.addEventListener('change', function () { SS(k, el.checked ? '1' : '0'); if (k === 'speak' && !el.checked) A.stopSpeaking(); }); });
+    var tabs = $('#pa3-chiptabs'), chips = $('#pa3-chips'); var keys = Object.keys(CHIPS);
+    function showTab(k) { $$('button', tabs).forEach(function (b) { b.classList.toggle('on', b.textContent === k); }); chips.textContent = ''; CHIPS[k].forEach(function (c) { chips.appendChild(h('button', { type: 'button', text: c, onclick: function () { if (c === 'Ver mis notificaciones') A.send('leer mis notificaciones'); else A.send(c); } })); }); }
+    keys.forEach(function (k) { tabs.appendChild(h('button', { type: 'button', text: k, onclick: function () { showTab(k); } })); }); showTab(keys[0]);
+  }
+  A.open = function () {
+    bindMic(); fillVoices();
+    if (!body().children.length) { try { var s = JSON.parse(sessionStorage.getItem('pa3_hist') || '[]'); if (Array.isArray(s) && s.length) { A.hist = s; s.slice(-12).forEach(function (m) { bubble(m.role === 'user' ? 'u' : 'a', m.content); }); } } catch (_) {} welcome(); }
+    openModal('modal-voice'); document.body.classList.add('pa3-modal-open'); setState('idle', idleText());
+    setTimeout(function () { if (matchMedia('(pointer:fine)').matches) $('#pa3-input').focus(); }, 80);
+  };
+  A.close = function () { A.hands = false; syncHands(); stopRec(true); A.stopSpeaking(); closeModal('modal-voice'); document.body.classList.remove('pa3-modal-open'); };
+  A.clear = function () { A.hist = []; A.pending = null; try { sessionStorage.removeItem('pa3_hist'); } catch (_) {} body().textContent = ''; welcome(); };
+  A.toggleSettings = function () { $('#pa3-set').classList.toggle('open'); };
+  A.showLog = async function () { var r = await call(V2 + '/assist/log'); if (r.ok) card({ type: 'log', items: r.data.items || [] }); else bubble('a', r.status === 404 ? 'El historial necesita el módulo v2 en el servidor.' : 'No pude cargar el historial.', { cls: 'err' }); };
+  window.paAsst = A;
+  // compatibilidad con botones y búsquedas viejas
+  window.toggleVoiceRecording = function () { A.open(); setTimeout(startRec, 150); };
+  window.dispatchVoiceString = function (t) { A.open(); A.send(t); };
+  window.sendManualVoiceCmd = function () { A.open(); };
+  window.renderVoiceHistory = function () {}; window.clearVoiceHistory = function () { A.clear(); };
+  window.confirmVoiceAction = function () { A.answer(true); }; window.cancelVoiceAction = function () { A.answer(false); };
+  window.renderDjMixButtons = function () {};

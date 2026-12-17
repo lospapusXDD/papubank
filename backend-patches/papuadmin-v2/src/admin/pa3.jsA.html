@@ -1,0 +1,185 @@
+<script id="pa3-js">
+/* ═══════════ PapuAdmin v3 · lógica (sin innerHTML con datos: todo con textContent/DOM) ═══════════ */
+(function () {
+  'use strict';
+  var V2 = '/api/admin/system/v2';
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function h(tag, props) {
+    var e = document.createElement(tag); props = props || {};
+    Object.keys(props).forEach(function (k) {
+      var v = props[k]; if (v == null || v === false) return;
+      if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k === 'style') e.style.cssText = v;
+      else if (k.slice(0, 2) === 'on' && typeof v === 'function') e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
+    });
+    for (var i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c == null || c === false) continue; (Array.isArray(c) ? c : [c]).forEach(function (x) { if (x != null && x !== false) e.appendChild(typeof x === 'string' || typeof x === 'number' ? document.createTextNode(String(x)) : x); }); }
+    return e;
+  }
+  var SVG = window.__PA3_ICONS || {};
+  function icon(name) { var t = document.createElement('template'); t.innerHTML = SVG[name] || ''; return t.content.firstChild || document.createTextNode(''); } // íconos fijos del propio archivo
+  function hdrs(extra) { var o = {}; try { Object.assign(o, typeof H === 'object' ? H : {}); } catch (_) {} return Object.assign(o, { 'Content-Type': 'application/json' }, extra || {}); }
+  function base() { try { return typeof API === 'string' ? API : ''; } catch (_) { return ''; } }
+  async function call(path, opts) {
+    opts = opts || {};
+    var ctrl = new AbortController(); var t = setTimeout(function () { ctrl.abort(); }, opts.timeout || 25000);
+    try {
+      var r = await fetch(base() + path, { method: opts.method || (opts.body ? 'POST' : 'GET'), headers: hdrs(), body: opts.body ? JSON.stringify(opts.body) : undefined, signal: ctrl.signal, cache: 'no-store' });
+      var j = null; try { j = await r.json(); } catch (_) {}
+      return { status: r.status, ok: r.ok, data: j };
+    } catch (e) { return { status: 0, ok: false, data: null, error: e.name === 'AbortError' ? 'Tiempo de espera agotado' : 'Sin conexión con el servidor' }; }
+    finally { clearTimeout(t); }
+  }
+  function say(msg, err) { try { (window.toast || window.showToast)(msg, err); } catch (_) {} }
+  function fmtDur(s) { s = Math.max(0, s | 0); var d = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + ' d ' + hh + ' h' : hh ? hh + ' h ' + m + ' min' : m + ' min'; }
+  function isOpen(id) { var m = document.getElementById(id); return !!(m && m.classList.contains('open')); }
+  window.__pa3 = { call: call, h: h };
+
+  // ── diálogo de confirmación propio (claro y grande, sirve en celular) ──
+  function confirmBox(title, text, yes) {
+    return new Promise(function (resolve) {
+      var bg = h('div', { class: 'modal-bg open pa3-modal', style: 'z-index:300' });
+      var done = function (v) { bg.remove(); resolve(v); };
+      bg.addEventListener('click', function (e) { if (e.target === bg) done(false); });
+      bg.appendChild(h('div', { class: 'modal', role: 'alertdialog', style: 'max-width:440px' },
+        h('div', { class: 'pa3-confirm', style: 'border:none;background:none;padding:4px' },
+          h('div', { class: 't', text: '⚠️ ' + title }), h('p', { text: text }),
+          h('div', { class: 'acts' }, h('button', { class: 'pa3-ibtn', text: 'Cancelar', onclick: function () { done(false); } }), h('button', { class: 'pa3-ibtn yes', text: yes || 'Sí, hazlo', onclick: function () { done(true); } })))));
+      document.body.appendChild(bg);
+    });
+  }
+  window.paConfirm = confirmBox;
+
+  // ═════ Centro rápido ═════
+  var home = { timer: null, last: null, v2: null };
+  var QA = [
+    { ic: 'mic', c: 'var(--pa-violet)', t: 'Papu IA', s: 'Habla o escribe', fn: function () { paAsst.open(); } },
+    { ic: 'cam', c: 'var(--pa-pink)', t: 'Cámara IA', s: 'En vivo + detección', fn: function () { openLiveCamModal(); } },
+    { ic: 'list', c: 'var(--accent)', t: 'Ver registros', s: 'Errores y actividad', fn: function () { home.openLogs(); } },
+    { ic: 'refresh', c: 'var(--warning)', t: 'Reiniciar API', s: 'Si algo se trabó', fn: function () { home.restart(); } },
+    { ic: 'bolt', c: 'var(--pa-mint)', t: 'Respaldo BD', s: 'Descargar copia', fn: function () { home.backup(); } },
+    { ic: 'gear', c: '#60a5fa', t: 'Herramientas', s: 'Red, servicios, git', fn: function () { openModal('modal-tools'); } },
+    { ic: 'snap', c: '#f472b6', t: 'Ver PC en vivo', s: 'Pantalla y control', fn: function () { if (typeof openLiveScreenModal === 'function') openLiveScreenModal(); } },
+    { ic: 'help', c: '#a3e635', t: 'Ayuda', s: 'Qué hace cada cosa', fn: function () { paHelp.open(); } }
+  ];
+  home.renderQA = function () {
+    var box = $('#pa3-qa'); if (!box) return; box.textContent = '';
+    QA.forEach(function (q) { box.appendChild(h('button', { type: 'button', style: '--c:' + q.c, onclick: q.fn, title: q.s }, h('span', { class: 'qi' }, icon(q.ic)), h('span', { class: 't' }, h('b', { text: q.t }), h('small', { text: q.s })))); });
+  };
+  function tile(k, state, v, d, pct) {
+    var t = $('#pa3-tiles .pa3-tile[data-k="' + k + '"]'); if (!t) return;
+    t.querySelector('.pa3-dot').className = 'pa3-dot ' + (state || '');
+    var vv = t.querySelector('.v'); vv.classList.remove('pa3-skel'); vv.textContent = v;
+    t.querySelector('.d').textContent = d || ' ';
+    var bar = t.querySelector('.pa3-bar i'); if (bar && pct != null) { bar.style.width = Math.max(2, Math.min(100, pct)) + '%'; bar.style.background = pct > 90 ? 'var(--danger)' : pct > 75 ? 'var(--warning)' : 'var(--accent)'; }
+  }
+  home.load = async function (manual) {
+    if (manual) { var b = $('#pa3-refresh'); if (b) b.disabled = true; }
+    var r = await call(V2 + '/overview', { timeout: 12000 });
+    if (manual) { var b2 = $('#pa3-refresh'); if (b2) b2.disabled = false; }
+    var msg = $('#pa3-center-msg');
+    if (r.ok && r.data && r.data.sys) {
+      home.v2 = true; home.last = r.data; if (msg) msg.style.display = 'none';
+      var o = r.data;
+      tile('api', 'ok', 'En línea', 'Encendido hace ' + fmtDur(o.api.procUptimeSec) + ' · ' + o.api.rssMB + ' MB');
+      var tn = [o.tunnel.serveo && 'Serveo', o.tunnel.ngrok && 'ngrok', o.tunnel.cloudflared && 'Cloudflare', o.tunnel.tailscale && 'Tailscale'].filter(Boolean);
+      tile('tunnel', tn.length ? 'ok' : 'bad', tn.length ? tn[0] + (tn.length > 1 ? ' +' + (tn.length - 1) : '') : 'Sin túnel', tn.length > 1 ? 'Activos: ' + tn.join(', ') : tn.length ? 'Tu servidor está publicado' : 'Nadie de afuera puede entrar');
+      tile('music', o.music.ok ? 'ok' : 'warn', o.music.ok ? (o.music.tracks ? o.music.tracks + ' canciones' : 'Funcionando') : 'Sin respuesta', o.music.ok ? 'Catálogo disponible' : 'Revisa el módulo de música');
+      var dk = o.disk && o.disk[0];
+      if (dk) tile('disk', dk.pct > 90 ? 'bad' : dk.pct > 75 ? 'warn' : 'ok', dk.freeGB + ' GB libres', dk.pct + '% usado de ' + dk.sizeGB + ' GB', dk.pct); else tile('disk', 'warn', 'Sin dato', '');
+    } else {
+      // Sin el módulo v2 (o sin sesión): usa los endpoints de siempre
+      home.v2 = r.status === 404 ? false : home.v2;
+      var s = await call('/api/admin/system/stats', { timeout: 10000 });
+      if (s.ok && s.data && !s.data.error) {
+        var d = s.data; tile('api', 'ok', 'En línea', 'PC encendida ' + (d.uptime || ''));
+        var sv = d.services || {}; tile('tunnel', sv.ngrok === 'active' || sv.serveo === 'active' ? 'ok' : 'warn', sv.ngrok === 'active' ? 'ngrok' : (sv.serveo === 'active' ? 'Serveo' : 'Desconocido'), 'Según servicios del sistema');
+        var m = await call('/api/v4/music/health', { timeout: 6000 }); tile('music', m.ok ? 'ok' : 'warn', m.ok ? 'Funcionando' : 'Sin respuesta', m.ok && m.data && m.data.tracks ? m.data.tracks + ' canciones' : '');
+        if (d.disk) tile('disk', d.disk.percent > 90 ? 'bad' : d.disk.percent > 75 ? 'warn' : 'ok', (d.disk.used || '?') + ' de ' + (d.disk.total || '?'), (d.disk.percent || 0) + '% usado', d.disk.percent);
+        if (msg && r.status === 404) { msg.className = 'pa3-msg warn'; msg.textContent = 'Falta instalar el módulo PapuAdmin v2 en el servidor: algunas funciones (registros, reiniciar, asistente nuevo) usarán el modo clásico.'; msg.style.display = 'block'; }
+      } else {
+        ['api', 'tunnel', 'music', 'disk'].forEach(function (k) { tile(k, 'bad', k === 'api' ? 'Sin respuesta' : '—', k === 'api' ? (s.error || r.error || 'Error ' + (s.status || r.status)) : ''); });
+        if (msg) { msg.className = 'pa3-msg err'; msg.textContent = (r.status === 401 || s.status === 401) ? 'Tu sesión venció. Vuelve a entrar con la clave de control.' : 'No pude hablar con el servidor. Revisa que la PC y el túnel estén encendidos.'; msg.style.display = 'block'; }
+      }
+    }
+    var u = $('#pa3-upd'); if (u) u.textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+  };
+  function homeVisible() { var p = document.getElementById('page-home'); return !document.hidden && p && p.classList.contains('active'); }
+  home.start = function () { clearInterval(home.timer); home.timer = setInterval(function () { if (homeVisible()) home.load(); }, 30000); };
+  document.addEventListener('visibilitychange', function () { if (homeVisible() && home.last && Date.now() - new Date(home.last.time).getTime() > 25000) home.load(); });
+  home.restart = async function () {
+    if (!(await confirmBox('Reiniciar el servidor', 'El API de PapusBank se apaga y se vuelve a prender (unos 5–10 segundos sin servicio). Úsalo si algo se quedó trabado.', 'Sí, reiniciar'))) return;
+    var r = await call(V2 + '/restart-api', { body: { confirm: true } });
+    if (r.ok) { say('🔄 ' + (r.data.message || 'Reiniciando...')); setTimeout(function () { home.load(); }, 12000); }
+    else say(r.status === 404 ? 'Falta el módulo v2 en el servidor para reiniciar desde aquí' : 'No se pudo reiniciar: ' + ((r.data && r.data.error) || r.error || r.status), true);
+  };
+  home.backup = function () {
+    if (typeof toolDbBackup === 'function') return toolDbBackup();
+    say('Abre Herramientas → Respaldo BD');
+  };
+  var logSrc = 'api', logText = '';
+  home.openLogs = function (src) { openModal('modal-pa3-logs'); if (src) logSrc = src; $$('#pa3-logsrc button').forEach(function (b) { b.classList.toggle('on', b.dataset.src === logSrc); }); home.loadLogs(); };
+  home.loadLogs = async function () {
+    var pre = $('#pa3-logpre'), from = $('#pa3-logfrom'); pre.textContent = 'Cargando…'; from.textContent = '';
+    var r = await call(V2 + '/logs?src=' + encodeURIComponent(logSrc) + '&n=200');
+    if (r.ok && r.data) {
+      logText = (r.data.lines || []).join('\n');
+      if (logSrc === 'assistant') logText = (r.data.lines || []).map(function (l) { try { var j = JSON.parse(l); return (j.t || '').replace('T', ' ').slice(0, 19) + '  ' + (j.blocked ? '⛔ ' : j.cancelled ? '✖ ' : j.pendingConfirm ? '⏳ ' : j.ok ? '✅ ' : '⚠️ ') + (j.action || '(conversación)') + (j.text ? '  «' + j.text + '»' : '') + (j.say ? '  → ' + j.say : ''); } catch (_) { return l; } }).join('\n');
+      pre.textContent = logText || 'No hay registros todavía.'; from.textContent = r.data.from ? 'Fuente: ' + r.data.from : '';
+      pre.scrollTop = pre.scrollHeight;
+    } else if (r.status === 404) {
+      pre.textContent = 'El módulo v2 no está instalado. Mientras tanto puedes ver logs en Herramientas → Logs Servicios.';
+    } else pre.textContent = 'No se pudieron cargar: ' + ((r.data && r.data.error) || r.error || 'error ' + r.status);
+  };
+  home.copyLogs = function () { try { navigator.clipboard.writeText(logText); say('Copiado'); } catch (_) { say('No se pudo copiar', true); } };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#pa3-logsrc button'); if (b) { logSrc = b.dataset.src; $$('#pa3-logsrc button').forEach(function (x) { x.classList.toggle('on', x === b); }); home.loadLogs(); }
+    var t = e.target.closest && e.target.closest('#pa3-tiles .pa3-tile');
+    if (t) { var k = t.dataset.k; if (k === 'api') home.openLogs('api'); else if (k === 'disk' || k === 'tunnel') { paAsst.open(); paAsst.send(k === 'disk' ? 'cómo está la pc' : 'estado del servidor'); } else if (k === 'music') { paAsst.open(); paAsst.send('estado del servidor'); } }
+  });
+  window.paHome = home;
+
+  // ═════ Ayuda y recorrido ═════
+  var HELP = [
+    { ic: 'bolt', t: 'Inicio', p: 'Resumen del banco y de tu PC: usuarios, PPC en circulación, estado del servidor, túnel, música y disco. El Centro rápido tiene los botones que más se usan.', go: function () { showPage('page-home'); } },
+    { ic: 'mic', t: 'Papu IA (asistente)', p: 'Háblale o escríbele: "clima en Tokio", "partido de Millonarios", "abre Firefox", "sube el volumen", "escribe hola". Lo peligroso (apagar, cerrar programas, borrar, instalar) siempre te pide confirmación, y lo muy peligroso está bloqueado.', go: function () { paAsst.open(); } },
+    { ic: 'cam', t: 'Cámara IA', p: 'Ves la cámara de la PC (o la de tu celular), sacas fotos, grabas clips y activas la detección de personas, objetos, caras o movimiento. La IA corre en tu navegador: el video no se sube a ningún lado.', go: function () { openLiveCamModal(); } },
+    { ic: 'list', t: 'Usuarios y Movimientos', p: 'Lista de integrantes con su saldo y estado (baneado, congelado, admin). En Movimientos ves cada transferencia, premio o préstamo y puedes borrar los erróneos.', go: function () { showPage('page-users'); } },
+    { ic: 'send', t: 'Comunidad', p: 'Chat, Muro y PapuWhats: lees lo que se escribe en la app y puedes editar o borrar mensajes que rompan las reglas.', go: function () { showPage('page-chat'); } },
+    { ic: 'gear', t: 'Terminal y Apps', p: 'Terminal: escribe comandos de la PC (solo si sabes lo que haces). Apps: abre programas o instala desde Flathub. Procesos: cierra lo que se trabe.', go: function () { showPage('page-terminal'); } },
+    { ic: 'list', t: 'SQL', p: 'Consulta directa a la base de datos. Úsalo para mirar (SELECT). Cambiar datos aquí no tiene "deshacer".', go: function () { showPage('page-sql'); } },
+    { ic: 'refresh', t: 'Registros y reinicio', p: '"Ver registros" muestra los últimos mensajes del servidor, las acciones del asistente y los accesos al panel. "Reiniciar API" lo apaga y prende en segundos si algo se traba.', go: function () { home.openLogs('api'); } },
+    { ic: 'help', t: 'Seguridad', p: 'El panel pide la Clave de control. Nunca compartas el enlace con la clave. Si ves accesos raros en "Accesos al panel", cambia la clave.', go: function () { home.openLogs('audit'); } }
+  ];
+  var help = { i: 0, steps: [] };
+  help.open = function () {
+    var l = $('#pa3-help-list'); l.textContent = '';
+    HELP.forEach(function (x) { l.appendChild(h('div', { class: 'pa3-help-item' }, h('b', null, h('span', { class: 'pa3-title' }, h('span', { class: 'ic', style: 'width:26px;height:26px' }, icon(x.ic))), x.t), h('p', { text: x.p }),
+      h('button', { class: 'pa3-ibtn go', text: 'Ir', onclick: function () { closeModal('modal-pa3-help'); x.go(); } }))); });
+    openModal('modal-pa3-help');
+  };
+  var TOUR = [
+    { s: '#pa3-center', t: 'Centro rápido', p: 'Aquí ves de un vistazo si el servidor, el túnel, la música y el disco están bien (verde = bien, amarillo = ojo, rojo = problema). Toca cualquiera para más detalle.' },
+    { s: '#pa3-qa', t: 'Botones rápidos', p: 'Lo que más se usa: asistente, cámara, registros, reiniciar el API, respaldo de la base de datos y herramientas.' },
+    { s: '#pa-nav', t: 'Secciones', p: 'Navega entre Banco, Comunidad, PC y servidor. En el celular, "Más" abre el resto.' },
+    { s: '#header-search', t: 'Buscador', p: 'Escribe lo que quieres hacer ("saldo", "reiniciar", "cámara") y te lleva directo.' },
+    { s: '#pa3-fab', t: 'Papu IA', p: 'Tu asistente de voz. Mantén presionado el micrófono para hablar o activa "Manos libres".' },
+    { s: '#pa3-helpbtn', t: 'Ayuda', p: 'Cuando no sepas qué hace algo, toca aquí.' }
+  ];
+  function place() {
+    var st = help.steps[help.i]; var el = $(st.s); var tour = $('#pa3-tour');
+    if (!el || !el.getBoundingClientRect().width) { help.i++; if (help.i >= help.steps.length) return help.end(); return place(); }
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    var r = el.getBoundingClientRect(), hole = $('.hole', tour), tip = $('.tip', tour), pad = 6;
+    hole.style.cssText = 'left:' + (r.left - pad) + 'px;top:' + (r.top - pad) + 'px;width:' + (r.width + pad * 2) + 'px;height:' + (r.height + pad * 2) + 'px';
+    $('#pa3-tt').textContent = st.t; $('#pa3-tp').textContent = st.p; $('#pa3-tn').textContent = (help.i + 1) + ' de ' + help.steps.length;
+    $('#pa3-tnext').textContent = help.i === help.steps.length - 1 ? 'Listo' : 'Siguiente';
+    var tw = Math.min(330, innerWidth - 24), th = tip.offsetHeight || 160;
+    var top = r.bottom + 14; if (top + th > innerHeight - 10) top = Math.max(10, r.top - th - 14);
+    var left = Math.min(Math.max(12, r.left), innerWidth - tw - 12);
+    tip.style.top = top + 'px'; tip.style.left = left + 'px';
+  }
+  help.tour = function () { if (typeof showPage === 'function') showPage('page-home'); help.steps = TOUR; help.i = 0; $('#pa3-tour').classList.add('on'); setTimeout(place, 60); };
+  help.next = function () { help.i++; if (help.i >= help.steps.length) return help.end(); place(); };
+  help.end = function () { $('#pa3-tour').classList.remove('on'); try { localStorage.setItem('pa3_seen_help', '1'); } catch (_) {} };
+  addEventListener('resize', function () { if ($('#pa3-tour').classList.contains('on')) place(); });
+  window.paHelp = help;
