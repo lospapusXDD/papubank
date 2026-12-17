@@ -54,14 +54,16 @@
     #mini-player.pb-mini-collapsed .pb-mini-pill { transition: none; }
 }
 
-/* Esquina libre para el botón compacto en el dashboard mientras el reproductor está compacto.
-   PC: toda la página deja sitio a la derecha, así la columna lateral ("Flujo de dinero", "Saliente") no
-   queda bajo el botón y las tarjetas siguen alineadas.
-   Móvil/tablet: solo la fila de accesos rápidos deja sitio a la derecha, para que "Ranking" (e "Invertir"
-   en tablet) quede completo y el resto de tarjetas conserve su ancho. */
-@media (min-width: 1101px) {
-    html.pb-mini-compact #page-dashboard .page-inner { padding-right: 58px; }
-}
-@media (max-width: 1100px) {
-    html.pb-mini-compact #page-dashboard .quick-actions { padding-right: 50px; }
+/* El contenido nunca queda debajo del mini reproductor (botón compacto o barra abierta):
+   mientras el reproductor está visible, la página se desplaza dentro de #main-content y este termina
+   justo encima del reproductor (alto = pantalla − espacio reservado --pb-player-space). Así, al inicio
+   de la página, el botón compacto no tapa tarjetas (p. ej. "Nivel" con el anuncio de Santa Fe abierto)
+   ni la barra abierta tapa los accesos rápidos en el celular. */
+html.pb-has-player, html.pb-has-player body { height: 100%; overflow: hidden; }
+html.pb-has-player #app-shell { height: 100dvh; min-height: 0; overflow: hidden; }
+html.pb-has-player #main-content {
+    height: calc(100dvh - var(--pb-player-space, 0px));
+    min-height: 0 !important;
+    overflow-y: auto;
+    padding-bottom: 20px !important;
 }

@@ -62,7 +62,35 @@
         if (!build()) return;
         if (!bound) { var n = 0, t = setInterval(function () { bindAudio(); if (bound || ++n > 20) { clearInterval(t); apply(); } }, 500); }
     }
+    // El desplazamiento ocurre dentro de #main-content (ver css/mini-compact.css): al cambiar de página
+    // se vuelve arriba, y la cabecera marca "con scroll" igual que antes con el scroll de la ventana.
+    function hookScroll() {
+        var mc = document.getElementById('main-content');
+        if (!mc || mc.__pbInnerScroll) return;
+        mc.__pbInnerScroll = true;
+        var hdr = document.getElementById('top-header');
+        mc.addEventListener('scroll', function () {
+            if (hdr) hdr.classList.toggle('is-scrolled', mc.scrollTop > 6);
+        }, { passive: true });
+        var wrap = function () {
+            var orig = window.showPage;
+            if (typeof orig !== 'function' || orig.__pbInnerTop) return typeof orig === 'function';
+            var w = function () {
+                var prev = document.querySelector('.page.active');
+                var res = orig.apply(this, arguments);
+                var next = document.querySelector('.page.active');
+                if (next && next !== prev) { mc.scrollTop = 0; if (hdr) hdr.classList.remove('is-scrolled'); }
+                return res;
+            };
+            w.__pbInnerTop = true;
+            for (var k in orig) { try { w[k] = orig[k]; } catch (e) {} }
+            window.showPage = w;
+            return true;
+        };
+        if (!wrap()) { var n = 0, t = setInterval(function () { if (wrap() || ++n > 40) clearInterval(t); }, 250); }
+    }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
     else init();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookScroll, { once: true }); else hookScroll();
     window.addEventListener('storage', function (e) { if (e.key === KEY) { pref = readPref(); apply(); } });
 })();
