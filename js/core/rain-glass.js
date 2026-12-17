@@ -8,25 +8,37 @@
      empiezan a resbalar (acelerando con la gravedad), zigzaguean, chocan y se juntan con otras,
      dejando un rastro que se va secando. Al chocar con el borde inferior salen salpicaduras.
    - Fondo empañado (borroso) que las gotas "limpian"/refractan al pasar.
-   - Intermedio: menos gotas, menos resolución (DPR ≤ 1) y sin refracción fina.
-   - Máximo: más gotas, más resolución (DPR ≤ 1.75), gotas con refracción y reflejo.
-   Rendimiento: requestAnimationFrame, se pausa con la pestaña oculta, lienzos fuera de pantalla reutilizados. */
+   - Intermedio: menos gotas, sin refracción fina, 30 cuadros/s.
+   - Máximo: más gotas, gotas con refracción y reflejo.
+   - Modo RTX: lo de Máximo + más gotas, relámpagos de vez en cuando y más resolución si el equipo aguanta.
+   Rendimiento:
+   - El "vidrio" (fondo empañado + zonas limpias) se dibuja a resolución interna reducida (es borroso
+     de todas formas) y el navegador lo amplía; las gotas del frente van a resolución casi completa.
+   - 4 copias de pantalla completa por cuadro en vez de 7 (la máscara se recorta en el mismo lienzo).
+   - Usa el bucle compartido window.pbLoop (un solo requestAnimationFrame), se pausa con la pestaña
+     oculta y baja a ~20-30 cuadros/s mientras se hace scroll.
+   - Calidad adaptativa: si el navegador baja de ~48 cuadros/s se reducen resolución y número de gotas;
+     si va sobrado durante un rato vuelve a subir. */
 (function () {
     'use strict';
     var root = document.documentElement;
     var cv = null, ctx = null, front = null, fctx = null, running = false, raf = 0, lastT = 0;
-    var W = 0, H = 0, dpr = 1, Q = null;
+    var W = 0, H = 0, gs = 1, fd = 1, Q = null;
+    var lvl = 2, lvlCap = 2, checkT = 0, goodChecks = 0, holdUp = 0, accT = 0, flashT = 0, flashEl = null;
+    var reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     var bgClear = null, bgFog = null, trail = null, tctx = null, dropsCv = null, dctx = null, dropSprite = null;
     var falling = [], beads = [], splashes = [];
     var wind = 0, windTarget = 0, fogTimer = 0;
 
     function mode() { return window.pbMode ? window.pbMode() : (root.classList.contains('pb-rich') ? 'rich' : root.classList.contains('pb-mid') ? 'mid' : 'lite'); }
-    function wants() { var m = mode(); return m === 'mid' || m === 'rich'; }
+    function wants() { var m = mode(); return (m === 'mid' || m === 'rich' || m === 'rtx') && !(reduced && reduced.matches); }
+    // lvl 2 = calidad completa del modo, 1 = reducida, 0 = mínima (la baja/sube adapt()).
     function quality() {
-        var m = mode();
-        var area = innerWidth * innerHeight;
-        if (m === 'rich') return { dpr: Math.min(devicePixelRatio || 1, 1.75), falling: Math.round(Math.min(260, area / 5200)), beads: Math.round(Math.min(420, area / 3400)), refract: true, trails: true, spawn: 2.2 };
-        return { dpr: Math.min(devicePixelRatio || 1, 1), falling: Math.round(Math.min(110, area / 11000)), beads: Math.round(Math.min(170, area / 8000)), refract: false, trails: true, spawn: 1.1 };
+        var m = mode(), d = devicePixelRatio || 1;
+        var area = innerWidth * innerHeight, k = [0.55, 0.8, 1][lvl];
+        if (m === 'rtx') return { gs: [0.4, 0.55, 0.7][lvl] * Math.min(d, 1.5), fd: Math.min(d, [0.75, 1.25, 1.5][lvl]), falling: Math.round(Math.min(300, area / 4600) * k), beads: Math.round(Math.min(460, area / 3100) * k), refract: lvl > 0, trails: true, spawn: 2.4, fps: lvl ? 60 : 30, lightning: true };
+        if (m === 'rich') return { gs: [0.35, 0.45, 0.6][lvl] * Math.min(d, 1.5), fd: Math.min(d, [0.75, 1, 1.25][lvl]), falling: Math.round(Math.min(260, area / 5200) * k), beads: Math.round(Math.min(420, area / 3400) * k), refract: lvl > 0, trails: true, spawn: 2.2, fps: lvl ? 60 : 30 };
+        return { gs: [0.35, 0.42, 0.5][lvl], fd: Math.min(d, lvl ? 1 : 0.75), falling: Math.round(Math.min(110, area / 11000) * k), beads: Math.round(Math.min(170, area / 8000) * k), refract: false, trails: lvl > 0, spawn: 1.1, fps: 30 };
     }
     function rnd(a, b) { return a + Math.random() * (b - a); }
 
@@ -47,19 +59,21 @@
         bgClear = document.createElement('canvas'); bgFog = document.createElement('canvas');
         addEventListener('resize', function () { if (running) { resize(); buildBackground(); } });
         document.addEventListener('visibilitychange', function () {
-            if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
-            else if (running && !raf) { lastT = 0; raf = requestAnimationFrame(frame); }
+            if (document.hidden) { if (!window.pbLoop) { cancelAnimationFrame(raf); raf = 0; } }
+            else if (running) { lastT = 0; accT = 0; if (!window.pbLoop && !raf) raf = requestAnimationFrame(frame); }
         });
         window.addEventListener('pb-perf-change', function () {
             if (!running) return;
             if (!wants()) { stop(); if (window.pbRainRestartAmbient) window.pbRainRestartAmbient(); }
-            else { Q = quality(); resize(); buildBackground(); seed(); }
+            else { lvl = lvlCap = 2; goodChecks = 0; Q = quality(); resize(); buildBackground(); seed(); }
         });
     }
     function resize() {
-        dpr = Q.dpr; W = innerWidth; H = innerHeight;
-        [cv, front, trail, dropsCv, bgClear, bgFog].forEach(function (c) { c.width = Math.max(1, Math.round(W * dpr)); c.height = Math.max(1, Math.round(H * dpr)); });
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        gs = Q.gs; fd = Q.fd; W = innerWidth; H = innerHeight;
+        // Vidrio (borroso) a resolución reducida; gotas del frente a resolución casi completa
+        [cv, trail, dropsCv, bgClear, bgFog].forEach(function (c) { c.width = Math.max(1, Math.round(W * gs)); c.height = Math.max(1, Math.round(H * gs)); });
+        front.width = Math.max(1, Math.round(W * fd)); front.height = Math.max(1, Math.round(H * fd));
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
         makeSprite();
     }
 
@@ -98,7 +112,7 @@
             }
             img = buildBackground._img || null;
         }
-        var max = mode() === 'rich';
+        var max = mode() !== 'mid';
         // Nítido (lo que se ve a través de las gotas): un poco más claro y saturado
         var cc = bgClear.getContext('2d');
         paintCover(bgClear, img);
@@ -106,7 +120,7 @@
         // Empañado: borroso + velo lechoso
         var fc = bgFog.getContext('2d');
         fc.setTransform(1, 0, 0, 1, 0, 0); fc.clearRect(0, 0, bgFog.width, bgFog.height);
-        var blur = Math.round((max ? 11 : 7) * dpr);
+        var blur = Math.max(2, Math.round((max ? 11 : 7) * gs));
         if ('filter' in fc) {
             fc.filter = 'blur(' + blur + 'px) saturate(' + (max ? 1.1 : 1) + ')';
             fc.save(); fc.translate(-blur * 2, -blur * 2);
@@ -188,8 +202,8 @@
             b.trailAcc += b.y - py;
             if (Q.trails && b.trailAcc > b.r * 1.1) {
                 b.trailAcc = 0;
-                tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                var tr = b.r * rnd(.22, .4);
+                tctx.setTransform(gs, 0, 0, gs, 0, 0);
+                var tr = Math.max(b.r * rnd(.22, .4), .6 / gs);
                 tctx.fillStyle = 'rgba(255,255,255,.9)';
                 tctx.beginPath(); tctx.arc(b.x + rnd(-.3, .3) * b.r, b.y - b.r * 1.2, tr, 0, 6.2832); tctx.fill();
                 b.r = Math.max(b.r * .997, 2);
@@ -246,7 +260,7 @@
         dctx.globalCompositeOperation = 'source-over';
         dctx.clearRect(0, 0, dropsCv.width, dropsCv.height);
         dctx.drawImage(trail, 0, 0);
-        dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        dctx.setTransform(gs, 0, 0, gs, 0, 0);
         dctx.fillStyle = '#fff';
         var i, b;
         for (i = 0; i < beads.length; i++) {
@@ -257,15 +271,17 @@
             dctx.fill();
         }
 
-        // Fondo empañado
+        // Zonas limpias: el fondo nítido se recorta con la máscara en el mismo lienzo (sin copia extra)
+        dctx.setTransform(1, 0, 0, 1, 0, 0);
+        dctx.globalCompositeOperation = 'source-in';
+        dctx.drawImage(bgClear, 0, 0);
+        dctx.globalCompositeOperation = 'source-over';
+        // Fondo empañado + zonas limpias encima
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.drawImage(bgFog, 0, 0);
-        // Zonas limpias: fondo nítido recortado por la máscara
-        var m = tmpMask(dropsCv);
-        ctx.drawImage(m, 0, 0);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.drawImage(dropsCv, 0, 0);
 
-        fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, front.width, front.height); fctx.setTransform(dpr, 0, 0, dpr, 0, 0);        // Volumen de las gotas
+        fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, front.width, front.height); fctx.setTransform(fd, 0, 0, fd, 0, 0);        // Volumen de las gotas
         for (i = 0; i < beads.length; i++) {
             b = beads[i];
             var rx = b.r * .92, ry = b.moving ? b.r * 1.18 : b.r;
@@ -300,43 +316,64 @@
             fctx.beginPath(); fctx.moveTo(f.x, f.y); fctx.lineTo(f.x - f.vx / sp2 * L, f.y - f.vy / sp2 * L); fctx.stroke();
         }
     }
-    var maskCv = null;
-    function tmpMask(mask) {
-        if (!maskCv) maskCv = document.createElement('canvas');
-        if (maskCv.width !== bgClear.width || maskCv.height !== bgClear.height) { maskCv.width = bgClear.width; maskCv.height = bgClear.height; }
-        var c = maskCv.getContext('2d');
-        c.setTransform(1, 0, 0, 1, 0, 0);
-        c.globalCompositeOperation = 'source-over';
-        c.clearRect(0, 0, maskCv.width, maskCv.height);
-        c.drawImage(bgClear, 0, 0);
-        c.globalCompositeOperation = 'destination-in';
-        c.drawImage(mask, 0, 0);
-        c.globalCompositeOperation = 'source-over';
-        return maskCv;
+    // Calidad adaptativa: cada 2 s mira los cuadros/s reales del navegador (pbLoop.fps)
+    function adapt(dt) {
+        checkT += dt; if (holdUp > 0) holdUp -= dt;
+        if (checkT < 2 || !window.pbLoop) return;
+        checkT = 0;
+        var fps = window.pbLoop.fps();
+        if (fps < 48 && lvl > 0) { lvl--; lvlCap = lvl + 1; goodChecks = 0; holdUp = 20; requality(); }
+        else if (fps > 57 && lvl < lvlCap && holdUp <= 0) { if (++goodChecks >= 4) { lvl++; goodChecks = 0; requality(); } }
+        else if (fps > 57 && lvl < 2 && holdUp <= 0 && ++goodChecks >= 15) { lvlCap = 2; goodChecks = 0; }
     }
-
+    function requality() {
+        Q = quality(); resize(); buildBackground();
+        tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.clearRect(0, 0, trail.width, trail.height);
+        if (beads.length > Q.beads) beads.length = Q.beads;
+        if (falling.length > Q.falling) falling.length = Q.falling;
+        while (falling.length < Q.falling) falling.push(newFall(true));
+    }
+    function lightning(dt) {
+        // Modo RTX: un relámpago de vez en cuando (capa CSS que solo anima opacidad: la compone la GPU)
+        flashT -= dt;
+        if (flashT > 0) return;
+        flashT = rnd(14, 32);
+        if (!flashEl) { flashEl = document.createElement('div'); flashEl.id = 'pb-rain-flash'; flashEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(flashEl); }
+        flashEl.classList.remove('on'); void flashEl.offsetWidth; flashEl.classList.add('on');
+    }
     function frame(t) {
         raf = 0;
         if (!running) return;
         if (!lastT) lastT = t;
-        var dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
+        var el = (t - lastT) / 1000;
+        // Límite de cuadros: el del modo, y menos mientras se hace scroll (el scroll va primero)
+        var cap = window.__pbScrolling ? Math.min(Q.fps, mode() === 'mid' ? 20 : 30) : Q.fps;
+        if (cap < 60 && el < 1 / cap - 0.004) { if (!window.pbLoop) raf = requestAnimationFrame(frame); return; }
+        var dt = Math.min(.05, el); lastT = t;
         fogTimer += dt;
         if (fogTimer > 4) { fogTimer = 0; var u = wallUrl(); if (u !== buildBackground._url) buildBackground(); }
         step(dt); draw(dt);
-        raf = requestAnimationFrame(frame);
+        adapt(dt);
+        if (Q.lightning && !window.__pbScrolling) lightning(dt);
+        if (!window.pbLoop) raf = requestAnimationFrame(frame);
     }
     function start() {
         if (!wants()) return;
-        ensure(); running = true; Q = quality();
+        ensure(); running = true; lvl = lvlCap = 2; goodChecks = 0; holdUp = 0; flashT = rnd(6, 14); Q = quality();
         cv.style.display = 'block'; front.style.display = 'block';
+        root.classList.add('pb-rain-on'); // el vidrio tapa el fondo: las capas de fondo/auroras se apagan (modern.css)
         resize(); buildBackground(); seed();
-        cancelAnimationFrame(raf); lastT = 0;
-        if (!document.hidden) raf = requestAnimationFrame(frame);
+        cancelAnimationFrame(raf); raf = 0; lastT = 0;
+        if (window.pbLoop) window.pbLoop.add(frame);
+        else if (!document.hidden) raf = requestAnimationFrame(frame);
     }
     function stop() {
         running = false; cancelAnimationFrame(raf); raf = 0;
+        if (window.pbLoop) window.pbLoop.remove(frame);
         if (cv) cv.style.display = 'none';
         if (front) front.style.display = 'none';
+        if (flashEl) flashEl.classList.remove('on');
+        root.classList.remove('pb-rain-on');
     }
-    window.pbRainGlass = { wants: wants, start: start, stop: stop, stats: function () { return { beads: beads.length, falling: falling.length, mode: mode(), dpr: dpr }; } };
+    window.pbRainGlass = { wants: wants, start: start, stop: stop, stats: function () { return { beads: beads.length, falling: falling.length, mode: mode(), level: lvl, glassScale: gs, frontScale: fd }; } };
 })();

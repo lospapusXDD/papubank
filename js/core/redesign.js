@@ -45,12 +45,23 @@
 
         // Luz que sigue al cursor en tarjetas (solo punteros finos)
         if (window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
-            document.addEventListener('pointermove', function (e) {
+            // Una sola lectura de posición por cuadro (antes: getBoundingClientRect + estilos en cada
+            // evento del mouse, que puede llegar varias veces por cuadro) y nada mientras se hace scroll
+            // o en Mega optimizado (ahí el CSS no usa --mx/--my).
+            var lastEv = null, queued = false;
+            var applyLight = function () {
+                queued = false;
+                var e = lastEv; lastEv = null;
+                if (!e || window.__pbScrolling || document.documentElement.classList.contains('pb-lite')) return;
                 var c = e.target && e.target.closest && e.target.closest('.glass-card, .bank-card, .stat-card');
                 if (!c) return;
                 var r = c.getBoundingClientRect();
                 c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
                 c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+            };
+            document.addEventListener('pointermove', function (e) {
+                lastEv = e;
+                if (!queued) { queued = true; requestAnimationFrame(applyLight); }
             }, { passive: true });
         }
         // Cabecera con sombra al hacer scroll

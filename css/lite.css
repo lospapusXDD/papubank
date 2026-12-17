@@ -32,21 +32,25 @@ html.pb-lite *, html.pb-lite *::before, html.pb-lite *::after {
     backdrop-filter: none !important;
 }
 
-/* 2) Fondo: una capa fija compuesta por la GPU en vez de background-attachment:fixed */
-html.pb-lite body {
+/* 2) Fondo (TODOS los modos): una capa fija propia (#pb-bg, la crea perf.js) compuesta por la GPU
+      en vez de background-attachment:fixed, que repintaba la pantalla entera en cada paso del scroll. */
+#pb-bg { display: none; }
+html.pb-wallfix body {
     background-image: none !important;
     background-attachment: scroll !important;
 }
-html.pb-lite body::before {
-    content: '';
+html.pb-wallfix #pb-bg {
+    display: block;
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: -2;
     pointer-events: none;
-    background-image: var(--pb-wall, linear-gradient(#030914, #030914));
+    background-image: var(--pb-wall);
     background-size: cover;
     background-position: center;
+    background-repeat: no-repeat;
     transform: translateZ(0);
+    contain: strict;
 }
 
 /* 3) Tarjetas: superficie sólida con un brillo superior estático (sin spotlight que sigue al mouse) */
@@ -92,9 +96,9 @@ html.pb-lite .bank-card-shimmer { display: none !important; }
 /* 7) Desenfoques decorativos (filter: blur en manchas/brillos) fuera */
 html.pb-lite [class*="blob"], html.pb-lite [class*="orb"] { filter: none !important; }
 
-/* 8) Listas largas: el navegador no pinta lo que está fuera de pantalla */
-html.pb-lite .data-table tbody tr,
-html.pb-lite .tx-item, html.pb-lite .tf-msg-card {
+/* 8) Listas largas (todos los modos): el navegador no pinta lo que está fuera de pantalla */
+.data-table tbody tr,
+.tx-item, .tf-msg-card {
     content-visibility: auto;
     contain-intrinsic-size: auto 56px;
 }

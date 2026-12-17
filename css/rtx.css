@@ -1,0 +1,162 @@
+/* ═══════════════════════════════════════════════════════════════════
+   PapusBank · MODO RTX (css/rtx.css) — html.pb-rich.pb-rtx
+   Lo más bonito: cielo vivo en lienzo (js/core/rtx.js), vidrio con borde de luz, brillos tipo bloom,
+   parallax del fondo, aparición de tarjetas al hacer scroll y lluvia con relámpagos.
+   Hecho para PCs de gama media/baja:
+   · Nada de backdrop-filter en lo que se desplaza (ver modern.css); el "vidrio" son degradados
+     que se pintan una sola vez y el scroll ya no los repinta.
+   · Animaciones solo de transform/opacity (las compone la GPU). Sombras grandes = estáticas.
+   · Parallax con animation-timeline: scroll() → lo mueve el compositor, sin JavaScript.
+   · html.pb-rtx-lo (lo pone rtx.js si el equipo no da ~48 cuadros/s) apaga lo más caro.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* El lienzo del cielo reemplaza las auroras CSS y las partículas DOM de Máximo */
+html.pb-rtx body::before, html.pb-rtx body::after, html.pb-rtx .pb-max-particles { display: none !important; }
+#pb-rtx-sky { display: none; }
+html.pb-rtx #pb-rtx-sky {
+    position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
+    transform: translateZ(0);
+}
+
+/* Fondo: un poco más oscuro y con viñeta (dentro de la misma capa: se pinta una vez) */
+html.pb-rtx #pb-bg::after {
+    content: ''; position: absolute; inset: 0;
+    background:
+        radial-gradient(130% 90% at 50% 40%, transparent 40%, rgba(2, 4, 12, .72) 100%),
+        linear-gradient(180deg, rgba(4, 8, 20, .35), rgba(4, 8, 20, .55));
+}
+/* Parallax del fondo (solo navegadores con scroll-driven animations; los demás lo ven quieto) */
+@supports (animation-timeline: scroll()) {
+    html.pb-rtx[data-rtx-level="2"] #pb-bg {
+        inset: -4vh 0 -4vh 0;
+        animation: pbRtxParallax linear both;
+        animation-timeline: scroll(root block);
+    }
+    @keyframes pbRtxParallax { from { transform: translate3d(0, 2.5vh, 0); } to { transform: translate3d(0, -2.5vh, 0); } }
+}
+
+/* ── Tarjetas: vidrio con borde de luz (degradado en el borde) + resplandor tipo bloom ── */
+html.pb-rtx .glass-card, html.pb-rtx .stat-card, html.pb-rtx .ps-card, html.pb-rtx .pl-card,
+html.pb-rtx .v4-card, html.pb-rtx .modal-card, html.pb-rtx .quick-action-btn {
+    background:
+        radial-gradient(120% 70% at 0% 0%, rgba(255, 255, 255, .09), transparent 55%) padding-box,
+        linear-gradient(160deg, rgba(20, 30, 58, .80), rgba(9, 14, 30, .86)) padding-box,
+        linear-gradient(135deg, color-mix(in srgb, var(--primary) 65%, transparent), rgba(255, 255, 255, .07) 32%, rgba(255, 255, 255, .03) 66%, color-mix(in srgb, var(--secondary) 55%, transparent)) border-box !important;
+    border: 1px solid transparent !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .10),
+        0 24px 50px -32px color-mix(in srgb, var(--primary) 60%, transparent),
+        0 12px 30px -20px rgba(0, 0, 0, .9) !important;
+}
+@media (hover: hover) {
+    html.pb-rtx .glass-card:hover, html.pb-rtx .stat-card:hover {
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, .14),
+            0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent),
+            0 26px 60px -28px color-mix(in srgb, var(--primary) 85%, transparent),
+            0 12px 30px -20px rgba(0, 0, 0, .9) !important;
+    }
+}
+
+/* ── Tarjeta de saldo: holográfica ── */
+html.pb-rtx .bank-card {
+    background:
+        radial-gradient(500px 260px at 100% 0%, color-mix(in srgb, var(--primary) 45%, transparent), transparent 70%),
+        radial-gradient(420px 260px at 0% 100%, color-mix(in srgb, var(--secondary) 35%, transparent), transparent 70%),
+        linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .06) 45%, transparent 60%),
+        linear-gradient(145deg, rgba(22, 38, 78, .95) 0%, rgba(14, 24, 52, .95) 55%, rgba(10, 16, 36, .97) 100%) !important;
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--primary) 45%, transparent),
+        0 30px 70px -30px color-mix(in srgb, var(--primary) 85%, transparent),
+        0 14px 40px -24px color-mix(in srgb, var(--secondary) 70%, transparent) !important;
+}
+html.pb-rtx .bank-card-balance { text-shadow: none; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--primary) 45%, transparent)); }
+
+/* ── Botones ── */
+html.pb-rtx .btn-primary {
+    background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 45%, var(--secondary))) !important;
+    box-shadow: 0 10px 28px -12px color-mix(in srgb, var(--primary) 95%, transparent), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
+    border: none !important;
+}
+html.pb-rtx .quick-action-btn i { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--c, var(--primary)) 70%, transparent)); }
+
+/* ── Títulos y números con brillo ── */
+html.pb-rtx .section-title i, html.pb-rtx .dash-card-title i { color: var(--primary); text-shadow: 0 0 14px color-mix(in srgb, var(--primary) 70%, transparent); }
+html.pb-rtx .stat-value { text-shadow: 0 0 18px color-mix(in srgb, var(--primary) 35%, transparent); }
+
+/* ── Barras fijas: translúcidas con línea de luz (sin desenfoque en vivo) ── */
+html.pb-rtx #top-header, html.pb-rtx #main-header {
+    background: linear-gradient(180deg, rgba(10, 16, 34, .90), rgba(8, 12, 28, .82)) !important;
+    border-bottom: 1px solid transparent !important;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--primary) 35%, transparent), 0 14px 34px -26px color-mix(in srgb, var(--primary) 90%, transparent) !important;
+}
+html.pb-rtx #sidebar {
+    background:
+        radial-gradient(260px 340px at 0% 0%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 70%),
+        linear-gradient(180deg, rgba(10, 16, 34, .92), rgba(6, 10, 24, .92)) !important;
+    border-right: 1px solid color-mix(in srgb, var(--primary) 18%, transparent) !important;
+}
+html.pb-rtx .sidebar-link.active {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 26%, transparent), color-mix(in srgb, var(--secondary) 10%, transparent)) !important;
+    border-color: color-mix(in srgb, var(--primary) 40%, transparent) !important;
+    box-shadow: 0 8px 22px -14px color-mix(in srgb, var(--primary) 95%, transparent), inset 0 1px 0 rgba(255, 255, 255, .08);
+    color: #fff !important;
+}
+html.pb-rtx .sidebar-link.active i { color: var(--primary) !important; text-shadow: 0 0 12px color-mix(in srgb, var(--primary) 80%, transparent); }
+
+/* ── Campos de texto ── */
+html.pb-rtx .form-control:focus, html.pb-rtx .input-field input:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent), 0 0 24px -6px color-mix(in srgb, var(--primary) 70%, transparent) !important;
+}
+
+/* ── Barra de scroll ── */
+html.pb-rtx ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--primary), var(--secondary)); border-radius: 6px; }
+
+/* ── Entradas y cambio de página más vistosos (solo transform/opacity) ── */
+html.pb-rtx .pb-enter { animation: pbRtxEnter .7s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--pb-i, 0) * 50ms); }
+@keyframes pbRtxEnter { from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.97); } to { opacity: 1; transform: none; } }
+
+/* Aparición al llegar con el scroll (rtx.js pone .pb-rv a lo que está más abajo y .pb-rv-in al llegar) */
+html.pb-rtx .pb-rv { opacity: 0; translate: 0 26px; scale: .975; }
+html.pb-rtx .pb-rv.pb-rv-in {
+    opacity: 1; translate: 0 0; scale: 1;
+    transition: opacity .6s ease, translate .7s cubic-bezier(.16, 1, .3, 1), scale .7s cubic-bezier(.16, 1, .3, 1) !important;
+}
+
+/* ── Lluvia RTX: relámpagos (solo opacidad) ── */
+#pb-rain-flash {
+    position: fixed; inset: 0; z-index: 3999; pointer-events: none; opacity: 0;
+    background: radial-gradient(120% 80% at 50% -10%, rgba(215, 232, 255, .55), rgba(150, 180, 255, .12) 55%, transparent 80%);
+}
+#pb-rain-flash.on { animation: pbRtxFlash 1.2s ease-out both; }
+@keyframes pbRtxFlash { 0% { opacity: 0; } 4% { opacity: .85; } 9% { opacity: .12; } 14% { opacity: .65; } 100% { opacity: 0; } }
+
+/* ── Mientras se hace scroll: animaciones decorativas en pausa (el scroll va primero) ── */
+html.pb-rtx.pb-scrolling .btn-primary::after, html.pb-rtx.pb-scrolling .bank-card::after { animation-play-state: paused !important; }
+
+/* ── Nivel bajo (lo pone rtx.js si el equipo no da): fuera lo más caro ── */
+html.pb-rtx-lo .btn-primary::after { display: none !important; }
+html.pb-rtx-lo .bank-card::after { animation: none !important; }
+html.pb-rtx-lo .quick-action-btn i, html.pb-rtx-lo .bank-card-balance { filter: none !important; }
+html.pb-rtx-lo .glass-card, html.pb-rtx-lo .stat-card, html.pb-rtx-lo .quick-action-btn {
+    background: linear-gradient(160deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .01) 45%), rgba(12, 19, 38, .84) !important;
+    border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.pb-rtx #pb-bg { animation: none !important; inset: 0 !important; }
+    html.pb-rtx .pb-rv { opacity: 1 !important; translate: none !important; scale: none !important; }
+    #pb-rain-flash { display: none !important; }
+}
+
+/* ── Selector de modo: el botón RTX se distingue ── */
+.ps-perf button[data-perf="rtx"] { font-weight: 800 !important; letter-spacing: .02em; }
+.ps-perf button[data-perf="rtx"]:not(.on) {
+    background: linear-gradient(90deg, #76b900, #00d4ff, #c084fc) !important;
+    -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important;
+}
+.ps-perf button[data-perf="rtx"].on {
+    background: linear-gradient(135deg, #76b900, #00d4ff 55%, #c084fc) !important;
+    color: #031018 !important;
+    box-shadow: 0 6px 20px -6px rgba(118, 185, 0, .8) !important;
+}

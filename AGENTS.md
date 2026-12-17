@@ -722,4 +722,18 @@ app.js, banking.js, economy.js, exchange.js, market.js, vault.js, flores.js, cha
 
 ---
 
+### Sesión 27 — Scroll fluido en todos los modos + "Modo RTX"
+
+**Causas del lag al hacer scroll (medido con Chrome headless + CDP, scroll sintético, CPU normal y 4x más lenta):**
+- `background-attachment: fixed` en `body` (Intermedio/Máximo): repintaba la pantalla entera en cada paso del scroll.
+- `backdrop-filter` en todas las tarjetas que se desplazan (y en cabecera/menú): re-desenfoque de cada tarjeta visible por cuadro; en Intermedio además el cambio con/sin desenfoque al empezar/terminar el scroll daba tirones enormes.
+- Lluvia sobre cristal: 7 copias de pantalla completa por cuadro a DPR hasta 1.75, sin límite de cuadros.
+- Borde giratorio de la tarjeta de saldo (`@property` animada = recálculo de estilos por cuadro) aunque no se viera.
+
+**Cambios:** fondo en capa fija `#pb-bg` (perf.js + lite.css) en todos los modos; sin `backdrop-filter` dentro de `.page` en Intermedio/Máximo/RTX (vidrio imitado con degradados; el slider "Vidrio" ahora aplica a ventanas emergentes/acceso); barras sin desenfoque en vivo; `window.pbLoop` (un solo rAF compartido) y `window.__pbScrolling`; lluvia a resolución interna reducida, 4 copias por cuadro, límite de cuadros y calidad adaptativa; luz del cursor (redesign.js) limitada a 1 vez por cuadro; `content-visibility` en listas largas en todos los modos.
+
+**Modo RTX** (`html.pb-rich.pb-rtx`, `localStorage pb_perf = 'rtx'`): `js/core/rtx.js` + `css/rtx.css`. Cielo en lienzo (auroras, cortinas, estrellas, fugaces, partículas con parallax), tarjetas con borde de luz y bloom, parallax del fondo con `animation-timeline: scroll()`, aparición de tarjetas al hacer scroll, relámpagos con lluvia. Calidad adaptativa (niveles 2→1→0 según FPS reales). Solo PC: en celulares/táctiles no aparece la opción (`pbRtxAllowed`).
+
+---
+
 *Actualizar este archivo con cada cambio significativo.*

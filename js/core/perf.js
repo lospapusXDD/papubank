@@ -1,13 +1,24 @@
-/* PapusBank · Rendimiento: 3 modos (js/core/perf.js)
+/* PapusBank · Rendimiento: 4 modos (js/core/perf.js)
    Se carga en <head> (sin defer) para poner la clase antes del primer pintado.
 
    Personalizar → Interfaz → Rendimiento:
    - "Mega optimizado" → html.pb-lite : casi sin animación, sin desenfoque, sombras baratas.
-   - "Intermedio"      → html.pb-mid  : vidrio/desenfoque + animaciones y transiciones, cuidando
-                                        celulares de gama media (desenfoque reducido al hacer scroll,
-                                        efectos en pausa con la pestaña oculta).
-   - "Máximo"          → html.pb-rich : lo más rico y pesado (vidrio fuerte, fondos animados,
+   - "Intermedio"      → html.pb-mid  : vidrio (sin desenfoque en vivo en lo que se desplaza) + animaciones
+                                        y transiciones, cuidando celulares de gama media (efectos en pausa
+                                        con la pestaña oculta).
+   - "Máximo"          → html.pb-rich : lo más rico (vidrio fuerte, fondos animados,
                                         entradas, hover/pulsar, partículas…).
+   - "Modo RTX"        → html.pb-rich.pb-rtx : todo lo de Máximo + cielo animado en lienzo (auroras,
+                                        partículas con brillo, parallax), lluvia mejorada y aparición al
+                                        hacer scroll. Calidad adaptativa (js/core/rtx.js) para que vaya
+                                        fluido también en PCs de gama media/baja. Solo si el usuario lo elige.
+
+   Scroll fluido en todos los modos:
+   - El fondo de pantalla va en una capa fija propia (#pb-bg) en vez de background-attachment:fixed,
+     que obligaba a repintar toda la pantalla en cada paso del scroll.
+   - html.pb-scrolling mientras se hace scroll (window.__pbScrolling) para pausar/aligerar efectos.
+   - window.pbLoop: un solo requestAnimationFrame compartido para los efectos (lluvia, RTX…), que se
+     detiene con la pestaña oculta o cuando nadie lo usa.
 
    Si el usuario no eligió (localStorage 'pb_perf' vacío) se escoge solo según el equipo:
    - "reducir movimiento", ahorro de datos, ≤ 4 núcleos o ≤ 2 GB → Mega optimizado
@@ -21,7 +32,7 @@
     'use strict';
     var KEY = 'pb_perf';
     var root = document.documentElement;
-    var MODES = ['lite', 'mid', 'rich'];
+    var MODES = ['lite', 'mid', 'rich', 'rtx'];
 
     function gpuName() {
         try {
@@ -48,48 +59,74 @@
             return 'mid';
         } catch (e) { return 'mid'; }
     }
+    // Modo RTX es para PC (gama media/baja en adelante): en celulares/tablets táctiles no se ofrece
+    // y si quedó guardado se usa Máximo en su lugar.
+    function rtxAllowed() {
+        try {
+            var mm = window.matchMedia;
+            var touchOnly = mm && mm('(pointer: coarse)').matches && !mm('(any-pointer: fine)').matches;
+            var small = Math.min(screen.width || 0, screen.height || 0) < 600;
+            var mobileUa = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent || '');
+            return !(touchOnly || small || mobileUa);
+        } catch (e) { return true; }
+    }
     function wantMode() {
         try {
             var v = localStorage.getItem(KEY);
             if (v === 'lite') return 'lite';
             if (v === 'mid') return 'mid';
             if (v === 'full' || v === 'rich' || v === 'max') return 'rich';
+            if (v === 'rtx') return rtxAllowed() ? 'rtx' : 'rich';
         } catch (e) {}
         return autoMode();
     }
     function syncWall() {
-        // El fondo pasa a una capa fija propia (body::before) para que el scroll no repinte todo.
+        // El fondo pasa a una capa fija propia (#pb-bg) para que el scroll no repinte todo
+        // (background-attachment:fixed repinta la pantalla entera en cada paso del scroll).
         var b = document.body; if (!b) return;
         var bg = b.style.backgroundImage;
         if (!bg) {
-            var had = root.classList.contains('pb-lite');
-            if (had) root.classList.remove('pb-lite');
+            var had = root.classList.contains('pb-wallfix');
+            if (had) root.classList.remove('pb-wallfix');
             bg = getComputedStyle(b).backgroundImage;
-            if (had) root.classList.add('pb-lite');
+            if (had) root.classList.add('pb-wallfix');
         }
-        if (!bg || bg === 'none') return;
+        if (!bg || bg === 'none') { root.classList.remove('pb-wallfix'); return; }
         bg = bg.replace(/url\((['"]?)([^'")]+)\1\)/g, function (m, q, u) {
             if (/^(data:|blob:|https?:)/i.test(u)) return m;
             try { return 'url("' + new URL(u, document.baseURI).href + '")'; } catch (e) { return m; }
         });
+        if (bg === lastWall) return;
+        lastWall = bg;
         root.style.setProperty('--pb-wall', bg);
+        if (!document.getElementById('pb-bg')) {
+            var layer = document.createElement('div');
+            layer.id = 'pb-bg'; layer.setAttribute('aria-hidden', 'true');
+            b.insertBefore(layer, b.firstChild);
+        }
+        root.classList.add('pb-wallfix');
     }
+    var lastWall = '';
     var current = null;
     function apply(mode) {
         if (MODES.indexOf(mode) < 0) mode = 'mid';
         current = mode;
         root.classList.toggle('pb-lite', mode === 'lite');
         root.classList.toggle('pb-mid', mode === 'mid');
-        root.classList.toggle('pb-rich', mode === 'rich');
+        root.classList.toggle('pb-rich', mode === 'rich' || mode === 'rtx');
+        root.classList.toggle('pb-rtx', mode === 'rtx');
         root.setAttribute('data-pb-mode', mode);
         if (window.__pbMotion) window.__pbMotion.lite = mode === 'lite';
-        if (mode === 'lite') syncWall();
+        syncWall();
         try { window.dispatchEvent(new CustomEvent('pb-perf-change', { detail: { mode: mode, lite: mode === 'lite' } })); } catch (e) {}
     }
     window.pbMode = function () { return current || wantMode(); };
     window.pbIsLite = function () { return root.classList.contains('pb-lite'); };
     window.pbAutoMode = autoMode;
+    window.pbRtxAllowed = rtxAllowed;
     window.pbSetMode = function (mode) {
+        if (MODES.indexOf(mode) < 0) mode = 'mid';
+        if (mode === 'rtx' && !rtxAllowed()) mode = 'rich';
         try { localStorage.setItem(KEY, mode === 'rich' ? 'full' : mode); } catch (e) {}
         apply(mode);
     };
@@ -125,7 +162,7 @@
             var r = orig.apply(this, arguments);
             try {
                 var p = document.querySelector('.page.active');
-                if (p) requestAnimationFrame(function () { animatePage(p); });
+                if (p) requestAnimationFrame(function () { animatePage(p); try { window.dispatchEvent(new CustomEvent('pb-page-shown', { detail: { page: p } })); } catch (e) {} });
             } catch (e) {}
             return r;
         };
@@ -134,19 +171,53 @@
         window.showPage = wrapped;
     }
 
-    /* ── Pausa de efectos: pestaña oculta, y (Intermedio) mientras se hace scroll ── */
+    /* ── Pausa de efectos: pestaña oculta, y mientras se hace scroll ──
+       window.__pbScrolling vale para todos los modos (los efectos en lienzo bajan su ritmo);
+       la clase html.pb-scrolling solo se pone fuera de Mega optimizado (ahí no hace falta). */
+    window.__pbScrolling = false;
     function watchActivity() {
         document.addEventListener('visibilitychange', function () {
             root.classList.toggle('pb-hidden', document.hidden);
         });
         var t = 0;
+        function end() {
+            window.__pbScrolling = false;
+            root.classList.remove('pb-scrolling');
+        }
         window.addEventListener('scroll', function () {
-            if (!root.classList.contains('pb-mid')) return;
-            if (!root.classList.contains('pb-scrolling')) root.classList.add('pb-scrolling');
+            if (!window.__pbScrolling) {
+                window.__pbScrolling = true;
+                if (!root.classList.contains('pb-lite')) root.classList.add('pb-scrolling');
+            }
             clearTimeout(t);
-            t = setTimeout(function () { root.classList.remove('pb-scrolling'); }, 160);
+            t = setTimeout(end, 180);
         }, { passive: true, capture: true });
     }
+
+    /* ── Bucle compartido de animación (un solo requestAnimationFrame para todos los efectos) ──
+       pbLoop.add(fn) → fn(t, dt) en cada cuadro; pbLoop.remove(fn). Se detiene solo con la
+       pestaña oculta o cuando no queda nadie. pbLoop.fps() = cuadros por segundo reales del navegador. */
+    (function () {
+        var subs = [], raf = 0, last = 0, avg = 16.7;
+        function tick(t) {
+            raf = 0;
+            var dt = last ? Math.min(100, t - last) : 16.7; last = t;
+            avg += (dt - avg) * 0.05;
+            var list = subs.slice();
+            for (var i = 0; i < list.length; i++) { try { list[i](t, dt); } catch (e) { setTimeout(function (err) { throw err; }.bind(null, e)); } }
+            if (subs.length && !document.hidden) raf = requestAnimationFrame(tick);
+        }
+        function kick() { if (!raf && subs.length && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } }
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else kick();
+        });
+        window.pbLoop = {
+            add: function (fn) { if (subs.indexOf(fn) < 0) subs.push(fn); kick(); },
+            remove: function (fn) { var i = subs.indexOf(fn); if (i >= 0) subs.splice(i, 1); if (!subs.length) { cancelAnimationFrame(raf); raf = 0; } },
+            fps: function () { return 1000 / avg; },
+            active: function () { return subs.length; }
+        };
+    })();
 
     function onReady() {
         apply(wantMode());
@@ -169,8 +240,19 @@
         setTimeout(hookPages, 1500);
         setTimeout(function () { animatePage(document.querySelector('.page.active')); }, 300);
         watchActivity();
+        // El borde de luz que gira en la tarjeta de saldo (Máximo/RTX) anima una propiedad CSS que
+        // recalcula estilos en cada cuadro: se pausa cuando la tarjeta no está en pantalla.
         try {
-            new MutationObserver(function () { if (window.pbIsLite()) syncWall(); })
+            if ('IntersectionObserver' in window) {
+                var cardIo = new IntersectionObserver(function (es) {
+                    for (var i = 0; i < es.length; i++) es[i].target.classList.toggle('pb-off', !es[i].isIntersecting);
+                });
+                var cards = document.querySelectorAll('.bank-card');
+                for (var ci = 0; ci < cards.length; ci++) cardIo.observe(cards[ci]);
+            }
+        } catch (e) {}
+        try {
+            new MutationObserver(function () { syncWall(); })
                 .observe(document.body, { attributes: true, attributeFilter: ['style'] });
         } catch (e) {}
         var pending = [], scheduled = false;

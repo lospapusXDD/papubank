@@ -34,10 +34,11 @@ body { color: var(--md-text); -webkit-font-smoothing: antialiased; }
 .page-title, #page-header-title { font-family: 'Inter', system-ui, sans-serif !important; font-weight: 700; letter-spacing: -.01em; font-size: 17px; }
 
 /* ── Fondo: el fondo de pantalla queda, pero más oscuro y tranquilo para que resalten las tarjetas ── */
-html.pb-lite body::before { filter: brightness(.55) saturate(.85); }
-html.pb-lite body::after {
-    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background: linear-gradient(180deg, rgba(7, 12, 24, .55), rgba(7, 12, 24, .78));
+/* (antes: filter:brightness() sobre la capa fija + otra capa fija de velo; ahora un solo velo dentro de #pb-bg,
+    que se pinta una vez y el scroll ya no lo toca) */
+html.pb-lite #pb-bg::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(5, 9, 18, .74), rgba(5, 9, 18, .88));
 }
 
 /* ── Tarjetas: superficie sólida, borde fino, radio consistente ── */
@@ -236,20 +237,35 @@ html:is(.pb-rich, .pb-mid) body::after {
 @keyframes pbAuroraA { from { transform: translate3d(-3%, -2%, 0) scale(1); } to { transform: translate3d(4%, 3%, 0) scale(1.08); } }
 @keyframes pbAuroraB { from { transform: translate3d(3%, 2%, 0) scale(1.05); } to { transform: translate3d(-4%, -3%, 0) scale(1); } }
 
-/* Vidrio */
+/* Vidrio.
+   Lo que se desplaza con el scroll (todo lo que está dentro de .page) ya NO lleva backdrop-filter:
+   el desenfoque en vivo obligaba a re-desenfocar cada tarjeta visible en cada paso del scroll y era
+   la causa principal del lag en Intermedio y Máximo. El vidrio se imita con capas de degradado
+   translúcido (se pintan una sola vez). El desenfoque real queda en las barras fijas (Máximo/RTX)
+   y en ventanas emergentes, que no se desplazan. */
+html:is(.pb-rich, .pb-mid) .page *, html:is(.pb-rich, .pb-mid) .page *::before, html:is(.pb-rich, .pb-mid) .page *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
 html:is(.pb-rich, .pb-mid) .glass-card, html:is(.pb-rich, .pb-mid) .stat-card, html:is(.pb-rich, .pb-mid) .ps-card, html:is(.pb-rich, .pb-mid) .pl-card,
 html:is(.pb-rich, .pb-mid) .v4-card, html:is(.pb-rich, .pb-mid) .modal-card, html:is(.pb-rich, .pb-mid) .quick-action-btn {
-    background: linear-gradient(160deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .015) 45%), rgba(14, 22, 40, .62) !important;
-    -webkit-backdrop-filter: blur(16px) saturate(1.35);
-    backdrop-filter: blur(16px) saturate(1.35);
+    background:
+        radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, .07), transparent 55%),
+        linear-gradient(160deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .012) 45%), rgba(13, 21, 39, .78) !important;
     border-color: rgba(160, 200, 255, .14) !important;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 18px 40px -26px rgba(0, 0, 0, .9) !important;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .07) inset, 0 18px 40px -26px rgba(0, 0, 0, .9) !important;
 }
-html:is(.pb-rich, .pb-mid) #top-header, html:is(.pb-rich, .pb-mid) #main-header, html:is(.pb-rich, .pb-mid) #sidebar,
-html:is(.pb-rich, .pb-mid) #music-player-bar, html:is(.pb-rich, .pb-mid) #mini-player {
-    background: rgba(8, 14, 28, .72) !important;
-    -webkit-backdrop-filter: blur(18px) saturate(1.3);
-    backdrop-filter: blur(18px) saturate(1.3);
+html:is(.pb-rich, .pb-mid) .modal-card {
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+}
+/* Barras fijas: translúcidas con brillo, sin desenfoque en vivo (detrás hay fondo animado y contenido
+   que se desplaza: el desenfoque se recalculaba en cada cuadro aunque no tocaras nada). */
+html.pb-rich #top-header, html.pb-rich #main-header, html.pb-rich #sidebar,
+html.pb-rich #music-player-bar, html.pb-rich #mini-player {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 60%), rgba(8, 14, 28, .86) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
 }
 html:is(.pb-rich, .pb-mid) .auth-container, html:is(.pb-rich, .pb-mid) .form-content {
     background: rgba(14, 22, 40, .7) !important;
@@ -263,9 +279,7 @@ html:is(.pb-rich, .pb-mid) .bank-card {
     background:
         radial-gradient(420px 220px at 100% 0%, color-mix(in srgb, var(--primary) 34%, transparent), transparent 70%),
         radial-gradient(380px 240px at 0% 100%, color-mix(in srgb, var(--secondary) 20%, transparent), transparent 70%),
-        linear-gradient(145deg, rgba(20, 36, 71, .85) 0%, rgba(13, 24, 48, .85) 55%, rgba(10, 18, 36, .9) 100%) !important;
-    -webkit-backdrop-filter: blur(14px) saturate(1.3);
-    backdrop-filter: blur(14px) saturate(1.3);
+        linear-gradient(145deg, rgba(20, 36, 71, .92) 0%, rgba(13, 24, 48, .92) 55%, rgba(10, 18, 36, .95) 100%) !important;
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 30%, transparent), 0 24px 50px -28px color-mix(in srgb, var(--primary) 70%, transparent) !important;
 }
 html:is(.pb-rich, .pb-mid) .bank-card-shimmer { display: block !important; }
@@ -314,26 +328,18 @@ html:is(.pb-rich, .pb-mid) .page.active > .page-inner { animation: pbPageIn .35s
 /* ═══════════════════════════════════════════════════════════════════
    INTERMEDIO (html.pb-mid): vidrio + animaciones, pero cuidado con gama media
    ═══════════════════════════════════════════════════════════════════ */
-/* Menos desenfoque que en Máximo (el desenfoque es lo que más cuesta en una GPU móvil) */
-html.pb-mid .glass-card, html.pb-mid .stat-card, html.pb-mid .ps-card, html.pb-mid .pl-card,
-html.pb-mid .v4-card, html.pb-mid .modal-card, html.pb-mid .quick-action-btn {
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
-    backdrop-filter: blur(10px) saturate(1.2);
-}
+/* Barras fijas sin desenfoque en vivo (el contenido que pasa por debajo obligaba a re-desenfocar en
+   cada paso del scroll). Antes se quitaba el desenfoque solo mientras se hacía scroll, pero el cambio
+   de con/sin desenfoque en todas las tarjetas a la vez producía tirones al empezar y al terminar. */
 html.pb-mid #top-header, html.pb-mid #main-header, html.pb-mid #sidebar,
-html.pb-mid #music-player-bar, html.pb-mid #mini-player,
-html.pb-mid .auth-container, html.pb-mid .form-content, html.pb-mid .bank-card {
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
-    backdrop-filter: blur(10px) saturate(1.2);
-}
-/* Mientras se hace scroll se quita el desenfoque (se ve casi igual, pero el scroll va suave) */
-html.pb-mid.pb-scrolling .glass-card, html.pb-mid.pb-scrolling .stat-card, html.pb-mid.pb-scrolling .ps-card,
-html.pb-mid.pb-scrolling .pl-card, html.pb-mid.pb-scrolling .v4-card, html.pb-mid.pb-scrolling .quick-action-btn,
-html.pb-mid.pb-scrolling #top-header, html.pb-mid.pb-scrolling #main-header, html.pb-mid.pb-scrolling #sidebar,
-html.pb-mid.pb-scrolling #music-player-bar, html.pb-mid.pb-scrolling #mini-player, html.pb-mid.pb-scrolling .bank-card {
+html.pb-mid #music-player-bar, html.pb-mid #mini-player {
+    background: rgba(8, 14, 28, .93) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
-    background-color: rgba(14, 22, 40, .9) !important;
+}
+html.pb-mid .auth-container, html.pb-mid .form-content, html.pb-mid .modal-card {
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    backdrop-filter: blur(10px) saturate(1.2);
 }
 /* Fondo con auroras quietas (sin animación continua) y sin brillo que recorre los botones */
 html.pb-mid body::before, html.pb-mid body::after { animation: none !important; will-change: auto; }
@@ -379,6 +385,12 @@ html.pb-rich .bank-card::after {
     animation: pbSpin 7s linear infinite;
 }
 @keyframes pbSpin { to { --pb-ang: 360deg; } }
+/* Fuera de pantalla o mientras se hace scroll: en pausa (perf.js pone .pb-off con IntersectionObserver) */
+html.pb-rich .bank-card.pb-off::after, html.pb-rich.pb-scrolling .bank-card::after { animation-play-state: paused; }
+
+/* Lluvia sobre cristal activa (rain-glass.js pone html.pb-rain-on): su lienzo opaco tapa el fondo,
+   así que el fondo y las auroras de debajo se apagan en vez de seguir animándose sin verse. */
+html.pb-rain-on body::before, html.pb-rain-on body::after, html.pb-rain-on #pb-bg { display: none !important; }
 
 /* Pestaña oculta: se pausan todas las animaciones continuas (Intermedio y Máximo) */
 html.pb-hidden body::before, html.pb-hidden body::after, html.pb-hidden .btn-primary::after,

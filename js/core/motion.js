@@ -101,7 +101,7 @@
     let rafPending = false, lastMove = null;
     function onPointerMove(e) {
         // En modo rendimiento no hay spotlight/tilt: cada movimiento del mouse repintaba tarjetas
-        if (motion.reduced || motion.lite || e.pointerType === 'touch') return;
+        if (motion.reduced || motion.lite || e.pointerType === 'touch' || window.__pbScrolling) return;
         lastMove = e;
         if (rafPending) return;
         rafPending = true;

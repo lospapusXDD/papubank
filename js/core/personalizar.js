@@ -42,7 +42,9 @@
         const R = { sharp: '6px', soft: '16px', round: '26px' }[P.radius] || '16px';
         const F = { orbitron: "'Orbitron', sans-serif", inter: "'Inter', sans-serif", mono: "ui-monospace, 'SFMono-Regular', Menlo, monospace" }[P.font];
         let css = '.glass-card,.pl-card,.cs-card,.ps-card,.modal-card{border-radius:' + R + ' !important}' +
-            '.glass-card{backdrop-filter:blur(' + P.glass + 'px) !important;-webkit-backdrop-filter:blur(' + P.glass + 'px) !important}';
+            // Vidrio: en Intermedio/Máximo/RTX el desenfoque en vivo solo va en superficies que no se desplazan
+            // (ventanas emergentes y acceso); en las tarjetas que se desplazan trababa el scroll (ver modern.css).
+            ':is(.modal-card,.auth-container){backdrop-filter:blur(' + P.glass + 'px) !important;-webkit-backdrop-filter:blur(' + P.glass + 'px) !important}';
         if (P.font !== 'orbitron') css += 'h1,h2,h3,.section-title,.pl-card h3,.cs-card h3,.ps-card h3{font-family:' + F + ' !important;letter-spacing:.3px}';
         if (P.density === 'compact') css += '.page-inner{padding:12px 16px !important}.glass-card{padding:12px !important}.sidebar-link{padding-top:7px !important;padding-bottom:7px !important}.grid-container{gap:10px !important}';
         if (P.motion === 'off') css += '*,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}';
@@ -87,7 +89,7 @@
     }
     function loop(t) {
         raf = requestAnimationFrame(loop);
-        if (t - last < 33) return; last = t;
+        if (t - last < (window.__pbScrolling ? 50 : 33)) return; last = t; // ~30 fps (≈20 mientras se hace scroll)
         const W = innerWidth, H = innerHeight, k = P.fx;
         // Antes se llamaba getComputedStyle en cada frame (fuerza recalcular estilos 30 veces/s)
         if (!loop._col || t - (loop._colAt || 0) > 2000) { loop._col = getComputedStyle(root).getPropertyValue('--primary').trim() || '#00d4ff'; loop._colAt = t; }
@@ -136,7 +138,7 @@
             '<div class="ps-row"><span>Títulos</span>' + seg('font', [['orbitron', 'Futurista'], ['inter', 'Limpia'], ['mono', 'Hacker']], P.font) + '</div>' +
             '<div class="ps-row"><span>Animaciones</span>' + seg('motion', [['full', 'Todas'], ['off', 'Apagadas']], P.motion) + '</div>' +
             '<div class="ps-row ps-row-perf"><span>Rendimiento</span><div class="ps-seg ps-perf">' +
-                [['lite', 'Mega optimizado'], ['mid', 'Intermedio'], ['rich', 'Máximo']].map(function (m) { return '<button data-perf="' + m[0] + '" class="' + ((window.pbMode ? window.pbMode() : 'mid') === m[0] ? 'on' : '') + '">' + m[1] + '</button>'; }).join('') + '</div></div>' +
+                [['lite', 'Mega optimizado'], ['mid', 'Intermedio'], ['rich', 'Máximo'], ['rtx', 'Modo RTX']].filter(function (m) { return m[0] !== 'rtx' || !window.pbRtxAllowed || window.pbRtxAllowed(); }).map(function (m) { return '<button data-perf="' + m[0] + '"' + (m[0] === 'rtx' ? ' title="Lo más bonito. Pensado para PC (calidad automática según tu equipo)"' : '') + ' class="' + ((window.pbMode ? window.pbMode() : 'mid') === m[0] ? 'on' : '') + '">' + m[1] + '</button>'; }).join('') + '</div></div>' +
             '<p class="ps-hint"><b>Mega optimizado</b>: casi sin animaciones, sin desenfoques y con efectos mínimos; limpio y muy ligero. <b>Intermedio</b>: vidrio desenfocado, animaciones y transiciones, pensado para ir fluido en celulares de gama media. <b>Máximo</b>: todo al máximo (vidrio, fondos animados, entradas, efectos al pasar o pulsar, partículas); es el más pesado y va muy fluido en equipos potentes. Si no eliges, se escoge solo según tu equipo. Tu elección se guarda en este dispositivo.</p>' +
             '<div class="ps-row"><span>Vidrio</span><input type="range" min="0" max="24" value="' + P.glass + '" data-range="glass"><b>' + P.glass + 'px</b></div></div>';
         if (tab === 'tarjeta') return '<div class="ps-card"><h3><i class="fa-solid fa-credit-card"></i> Tu tarjeta</h3><p class="ps-hint">Cambia el diseño de la tarjeta del Dashboard.</p><div class="ps-cards">' +
