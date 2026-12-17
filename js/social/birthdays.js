@@ -72,7 +72,7 @@ async function loadBirthdaysPage() {
                         ${todayBirthdays.map(b => `
                             <div style="background:rgba(236,72,153,0.1);border:1px solid rgba(236,72,153,0.3);border-radius:12px;padding:12px 16px;text-align:center;">
                                 <div style="font-size:24px;margin-bottom:6px;">🎉</div>
-                                <div style="font-weight:700;color:var(--primary);font-size:14px;">${b.nick}</div>
+                                <div style="font-weight:700;color:var(--primary);font-size:14px;">${escHTML(b.nick)}</div>
                                 <div style="font-size:10px;color:var(--secondary);margin-top:4px;">+${formatCompact(BIRTHDAY_BONUS)} PPC</div>
                             </div>
                         `).join('')}
@@ -109,10 +109,10 @@ async function loadBirthdaysPage() {
                             ${day}
                         </div>
                         <div style="flex:1;">
-                            <div style="font-weight:700;color:var(--primary);font-size:13px;">${b.nick} ${isToday ? '🎉' : ''}</div>
+                            <div style="font-weight:700;color:var(--primary);font-size:13px;">${escHTML(b.nick)} ${isToday ? '🎉' : ''}</div>
                             <div style="font-size:10px;color:var(--text-muted);">${month} ${day} ${isToday ? '— ¡HOY!' : ''}</div>
                         </div>
-                        ${isAdmin ? `<button class="btn btn-secondary" style="font-size:9px;padding:4px 8px;" onclick="deleteBirthday('${b.nick}')"><i class="fa-solid fa-trash"></i></button>` : ''}
+                        ${isAdmin ? `<button class="btn btn-secondary" style="font-size:9px;padding:4px 8px;" onclick="deleteBirthday(${escHTML(JSON.stringify(String(b.nick)))})"><i class="fa-solid fa-trash"></i></button>` : ''}
                     </div>
                 `;
             });

@@ -65,8 +65,8 @@ Cuntsniffer
 - `assets/banners/` — Banners de perfil y minijuegos
 - `assets/wallpapers/` — Fondos de temas y `background.jpg`
 - `assets/images/` — Otras imágenes y multimedia
-- `scripts/` — Servers PowerShell (`server_papubank.ps1`, `server_papubank_ps1_8081.ps1`) y utilidades (`check_*.ps1`)
-- `verificacion/` — Sub-app de verificación 2FA
+- `scripts/` — Servers PowerShell (`server_papubank.ps1`) y utilidades (`check_*.ps1`)
+- (La sub-app `verificacion/` de Firebase se retiró: el 2FA actual vive en `js/core/verificacion.js` + backend)
 - `Actualizacion/` — Carpeta temporal (ya no se usa en el flujo normal)
 - `AGENTS.md` — Este archivo (contexto del agente)
 
