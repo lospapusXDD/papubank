@@ -1,33 +1,30 @@
 /* ═══════════════════════════════════════════════════════════════════
-   PapusBank · MODO RTX (css/rtx.css) — html.pb-rich.pb-rtx
-   Lo más bonito: cielo vivo en lienzo (js/core/rtx.js), vidrio con borde de luz, brillos tipo bloom,
-   parallax del fondo, aparición de tarjetas al hacer scroll y lluvia con relámpagos.
-   Hecho para PCs de gama media/baja:
-   · Nada de backdrop-filter en lo que se desplaza (ver modern.css); el "vidrio" son degradados
-     que se pintan una sola vez y el scroll ya no los repinta.
-   · Animaciones solo de transform/opacity (las compone la GPU). Sombras grandes = estáticas.
+   PapusBank · MODO RTX (css/rtx.css) — html.pb-rich.pb-rtx  (solo PC)
+   Fondo WebGL2 (nebulosa volumétrica + partículas 3D, js/core/rtx.js), vidrio con borde de luz y
+   bloom, inclinación 3D con reflejo y neón al pasar el mouse, saldo holográfico, barrido de luz al
+   cambiar de página y aparición al hacer scroll.
+   Rendimiento:
+   · Nada de backdrop-filter en lo que se desplaza (ver modern.css); el vidrio son degradados estáticos.
+   · Lo animado es transform/opacity (GPU). El único efecto que repinta por cuadro es el borde de neón,
+     y solo en la tarjeta que tiene el mouse encima.
    · Parallax con animation-timeline: scroll() → lo mueve el compositor, sin JavaScript.
-   · html.pb-rtx-lo (lo pone rtx.js si el equipo no da ~48 cuadros/s) apaga lo más caro.
+   · data-rtx-level (0 Baja · 1 Media · 2 Alta · 3 Ultra) lo pone rtx.js según los cuadros/s reales.
    ═══════════════════════════════════════════════════════════════════ */
+@property --rtx-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 
-/* El lienzo del cielo reemplaza las auroras CSS y las partículas DOM de Máximo */
+/* El lienzo WebGL reemplaza las auroras CSS y las partículas DOM de Máximo */
 html.pb-rtx body::before, html.pb-rtx body::after, html.pb-rtx .pb-max-particles { display: none !important; }
 #pb-rtx-sky { display: none; }
 html.pb-rtx #pb-rtx-sky {
     position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
     transform: translateZ(0);
 }
-
-/* Fondo: un poco más oscuro y con viñeta (dentro de la misma capa: se pinta una vez) */
 html.pb-rtx #pb-bg::after {
     content: ''; position: absolute; inset: 0;
-    background:
-        radial-gradient(130% 90% at 50% 40%, transparent 40%, rgba(2, 4, 12, .72) 100%),
-        linear-gradient(180deg, rgba(4, 8, 20, .35), rgba(4, 8, 20, .55));
+    background: linear-gradient(180deg, rgba(3, 6, 16, .35), rgba(3, 6, 16, .55));
 }
-/* Parallax del fondo (solo navegadores con scroll-driven animations; los demás lo ven quieto) */
 @supports (animation-timeline: scroll()) {
-    html.pb-rtx[data-rtx-level="2"] #pb-bg {
+    html.pb-rtx:is([data-rtx-level="2"], [data-rtx-level="3"]) #pb-bg {
         inset: -4vh 0 -4vh 0;
         animation: pbRtxParallax linear both;
         animation-timeline: scroll(root block);
@@ -35,88 +32,149 @@ html.pb-rtx #pb-bg::after {
     @keyframes pbRtxParallax { from { transform: translate3d(0, 2.5vh, 0); } to { transform: translate3d(0, -2.5vh, 0); } }
 }
 
-/* ── Tarjetas: vidrio con borde de luz (degradado en el borde) + resplandor tipo bloom ── */
+/* ── Vidrio con borde de luz (degradado en el borde) + resplandor tipo bloom ── */
 html.pb-rtx .glass-card, html.pb-rtx .stat-card, html.pb-rtx .ps-card, html.pb-rtx .pl-card,
 html.pb-rtx .v4-card, html.pb-rtx .modal-card, html.pb-rtx .quick-action-btn {
     background:
-        radial-gradient(120% 70% at 0% 0%, rgba(255, 255, 255, .09), transparent 55%) padding-box,
-        linear-gradient(160deg, rgba(20, 30, 58, .80), rgba(9, 14, 30, .86)) padding-box,
-        linear-gradient(135deg, color-mix(in srgb, var(--primary) 65%, transparent), rgba(255, 255, 255, .07) 32%, rgba(255, 255, 255, .03) 66%, color-mix(in srgb, var(--secondary) 55%, transparent)) border-box !important;
+        radial-gradient(120% 70% at 0% 0%, rgba(255, 255, 255, .10), transparent 55%) padding-box,
+        linear-gradient(160deg, rgba(16, 22, 48, .66), rgba(7, 10, 24, .78)) padding-box,
+        linear-gradient(135deg, color-mix(in srgb, var(--primary) 80%, transparent), rgba(255, 255, 255, .10) 30%, rgba(255, 255, 255, .03) 62%, color-mix(in srgb, var(--secondary) 75%, transparent)) border-box !important;
     border: 1px solid transparent !important;
     box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, .10),
-        0 24px 50px -32px color-mix(in srgb, var(--primary) 60%, transparent),
-        0 12px 30px -20px rgba(0, 0, 0, .9) !important;
+        inset 0 1px 0 rgba(255, 255, 255, .12),
+        0 0 0 1px rgba(0, 0, 0, .25),
+        0 26px 60px -34px color-mix(in srgb, var(--primary) 75%, transparent),
+        0 14px 34px -22px rgba(0, 0, 0, .95) !important;
 }
-@media (hover: hover) {
-    html.pb-rtx .glass-card:hover, html.pb-rtx .stat-card:hover {
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, .14),
-            0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent),
-            0 26px 60px -28px color-mix(in srgb, var(--primary) 85%, transparent),
-            0 12px 30px -20px rgba(0, 0, 0, .9) !important;
-    }
+html.pb-rtx .glass-card, html.pb-rtx .stat-card, html.pb-rtx .quick-action-btn, html.pb-rtx .bank-card {
+    transition: transform .45s cubic-bezier(.16, 1, .3, 1), box-shadow .35s ease !important;
 }
+html.pb-rtx .pb-rtx-rel { position: relative; }
 
-/* ── Tarjeta de saldo: holográfica ── */
+/* ── Inclinación 3D real (rtx.js pone --rtx-rx/--rtx-ry/--rtx-lx/--rtx-ly en la tarjeta del mouse) ── */
+html.pb-rtx .pb-rtx-tilt {
+    transform: perspective(1000px) rotateX(var(--rtx-rx, 0deg)) rotateY(var(--rtx-ry, 0deg)) translate3d(0, -4px, 0) scale(1.015) !important;
+    transition: transform .12s ease-out, box-shadow .3s ease !important;
+    z-index: 3;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .18),
+        0 0 0 1px color-mix(in srgb, var(--primary) 45%, transparent),
+        0 34px 70px -30px color-mix(in srgb, var(--primary) 95%, transparent),
+        0 20px 40px -24px rgba(0, 0, 0, .95) !important;
+}
+/* Reflejo especular que sigue al cursor + borde de neón que gira */
+.pb-rtx-spec { display: none; }
+html.pb-rtx .pb-rtx-spec {
+    display: block; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 4;
+    background:
+        radial-gradient(420px circle at var(--rtx-lx, 50%) var(--rtx-ly, 50%), rgba(255, 255, 255, .20), rgba(255, 255, 255, .05) 30%, transparent 55%),
+        linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .06) 45%, transparent 60%);
+    mix-blend-mode: screen;
+}
+html.pb-rtx .pb-rtx-spec::before {
+    content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px;
+    background: conic-gradient(from var(--rtx-ang), var(--primary), transparent 22%, transparent 30%, var(--secondary) 50%, transparent 72%, transparent 80%, var(--primary));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: pbRtxSpin 2.6s linear infinite;
+    filter: drop-shadow(0 0 6px var(--primary));
+}
+@keyframes pbRtxSpin { to { --rtx-ang: 360deg; } }
+
+/* ── Tarjeta de saldo holográfica ── */
 html.pb-rtx .bank-card {
     background:
-        radial-gradient(500px 260px at 100% 0%, color-mix(in srgb, var(--primary) 45%, transparent), transparent 70%),
-        radial-gradient(420px 260px at 0% 100%, color-mix(in srgb, var(--secondary) 35%, transparent), transparent 70%),
-        linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .06) 45%, transparent 60%),
-        linear-gradient(145deg, rgba(22, 38, 78, .95) 0%, rgba(14, 24, 52, .95) 55%, rgba(10, 16, 36, .97) 100%) !important;
+        radial-gradient(520px 280px at 100% 0%, color-mix(in srgb, var(--primary) 50%, transparent), transparent 70%),
+        radial-gradient(440px 280px at 0% 100%, color-mix(in srgb, var(--secondary) 45%, transparent), transparent 70%),
+        linear-gradient(145deg, rgba(24, 36, 84, .92) 0%, rgba(16, 20, 58, .92) 55%, rgba(10, 12, 34, .95) 100%) !important;
     box-shadow:
-        0 0 0 1px color-mix(in srgb, var(--primary) 45%, transparent),
-        0 30px 70px -30px color-mix(in srgb, var(--primary) 85%, transparent),
-        0 14px 40px -24px color-mix(in srgb, var(--secondary) 70%, transparent) !important;
+        0 0 0 1px color-mix(in srgb, var(--primary) 55%, transparent),
+        0 0 40px -8px color-mix(in srgb, var(--primary) 55%, transparent),
+        0 34px 80px -30px color-mix(in srgb, var(--primary) 90%, transparent),
+        0 16px 44px -24px color-mix(in srgb, var(--secondary) 80%, transparent) !important;
+    overflow: hidden;
 }
-html.pb-rtx .bank-card-balance { text-shadow: none; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--primary) 45%, transparent)); }
+.pb-rtx-holo { display: none; }
+html.pb-rtx .pb-rtx-holo {
+    display: block; position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 1;
+    mix-blend-mode: color-dodge; opacity: .42;
+}
+html.pb-rtx .pb-rtx-holo::before {
+    content: ''; position: absolute; top: -60%; bottom: -60%; left: -100%; width: 300%;
+    background: repeating-linear-gradient(115deg, #ff2d95 0%, #ffcf3a 4%, #3dffb0 8%, #2fb6ff 12%, #a84bff 16%, #ff2d95 20%);
+    opacity: .55;
+    transform: translate3d(-8%, 0, 0) rotate(0.001deg);
+    animation: pbRtxHolo 10s ease-in-out infinite alternate;
+}
+html.pb-rtx .pb-rtx-holo::after {
+    content: ''; position: absolute; inset: -20% -60%;
+    background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, .85) 50%, transparent 58%);
+    transform: translate3d(-70%, 0, 0);
+    animation: pbRtxGlint 5.5s cubic-bezier(.45, 0, .2, 1) infinite;
+}
+@keyframes pbRtxHolo { to { transform: translate3d(8%, 0, 0) rotate(0.001deg); } }
+@keyframes pbRtxGlint { 0%, 55% { transform: translate3d(-70%, 0, 0); } 85%, 100% { transform: translate3d(70%, 0, 0); } }
+html.pb-rtx .bank-card > :not(.pb-rtx-holo):not(.pb-rtx-spec):not(.bank-card-shimmer) { position: relative; z-index: 2; }
+html.pb-rtx .bank-card-balance {
+    filter: drop-shadow(0 0 16px color-mix(in srgb, var(--primary) 60%, transparent));
+}
+html.pb-rtx .bank-card-chip { filter: drop-shadow(0 0 10px rgba(255, 210, 80, .6)); }
+
+/* Saludo legible sobre la nebulosa */
+html.pb-rtx .pb-greet-title, html.pb-rtx .pb-greet-sub { filter: drop-shadow(0 2px 10px rgba(0, 0, 0, .9)); }
+html.pb-rtx .pb-greet-title b { background-image: linear-gradient(90deg, color-mix(in srgb, var(--primary) 65%, #fff), color-mix(in srgb, var(--secondary) 55%, #fff)); }
 
 /* ── Botones ── */
 html.pb-rtx .btn-primary {
-    background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 45%, var(--secondary))) !important;
-    box-shadow: 0 10px 28px -12px color-mix(in srgb, var(--primary) 95%, transparent), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
+    background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 40%, var(--secondary))) !important;
+    box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--primary) 95%, transparent), 0 0 18px -6px var(--primary), inset 0 1px 0 rgba(255, 255, 255, .4) !important;
     border: none !important;
 }
-html.pb-rtx .quick-action-btn i { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--c, var(--primary)) 70%, transparent)); }
+html.pb-rtx .quick-action-btn i, html.pb-rtx .stat-card .stat-icon { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--c, var(--primary)) 80%, transparent)); }
 
-/* ── Títulos y números con brillo ── */
-html.pb-rtx .section-title i, html.pb-rtx .dash-card-title i { color: var(--primary); text-shadow: 0 0 14px color-mix(in srgb, var(--primary) 70%, transparent); }
-html.pb-rtx .stat-value { text-shadow: 0 0 18px color-mix(in srgb, var(--primary) 35%, transparent); }
+/* ── Títulos y números con brillo (bloom) ── */
+html.pb-rtx .section-title i, html.pb-rtx .dash-card-title i { color: var(--primary); text-shadow: 0 0 14px color-mix(in srgb, var(--primary) 80%, transparent); }
+html.pb-rtx .stat-value { text-shadow: 0 0 18px color-mix(in srgb, var(--primary) 45%, transparent); }
+html.pb-rtx .tx-row.is-in .tx-icon, html.pb-rtx .tx-row.is-out .tx-icon { filter: drop-shadow(0 0 8px currentColor); }
 
-/* ── Barras fijas: translúcidas con línea de luz (sin desenfoque en vivo) ── */
+/* ── Barras fijas: translúcidas con línea de luz ── */
 html.pb-rtx #top-header, html.pb-rtx #main-header {
-    background: linear-gradient(180deg, rgba(10, 16, 34, .90), rgba(8, 12, 28, .82)) !important;
+    background: linear-gradient(180deg, rgba(8, 12, 30, .86), rgba(6, 9, 24, .74)) !important;
     border-bottom: 1px solid transparent !important;
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--primary) 35%, transparent), 0 14px 34px -26px color-mix(in srgb, var(--primary) 90%, transparent) !important;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--primary) 45%, transparent), 0 16px 40px -26px color-mix(in srgb, var(--primary) 95%, transparent) !important;
 }
 html.pb-rtx #sidebar {
     background:
-        radial-gradient(260px 340px at 0% 0%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 70%),
-        linear-gradient(180deg, rgba(10, 16, 34, .92), rgba(6, 10, 24, .92)) !important;
-    border-right: 1px solid color-mix(in srgb, var(--primary) 18%, transparent) !important;
+        radial-gradient(260px 360px at 0% 0%, color-mix(in srgb, var(--primary) 20%, transparent), transparent 70%),
+        radial-gradient(260px 300px at 0% 100%, color-mix(in srgb, var(--secondary) 16%, transparent), transparent 70%),
+        linear-gradient(180deg, rgba(8, 12, 30, .88), rgba(5, 8, 22, .90)) !important;
+    border-right: 1px solid color-mix(in srgb, var(--primary) 25%, transparent) !important;
 }
 html.pb-rtx .sidebar-link.active {
-    background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 26%, transparent), color-mix(in srgb, var(--secondary) 10%, transparent)) !important;
-    border-color: color-mix(in srgb, var(--primary) 40%, transparent) !important;
-    box-shadow: 0 8px 22px -14px color-mix(in srgb, var(--primary) 95%, transparent), inset 0 1px 0 rgba(255, 255, 255, .08);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 30%, transparent), color-mix(in srgb, var(--secondary) 12%, transparent)) !important;
+    border-color: color-mix(in srgb, var(--primary) 50%, transparent) !important;
+    box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--primary) 95%, transparent), inset 0 1px 0 rgba(255, 255, 255, .1);
     color: #fff !important;
 }
-html.pb-rtx .sidebar-link.active i { color: var(--primary) !important; text-shadow: 0 0 12px color-mix(in srgb, var(--primary) 80%, transparent); }
-
-/* ── Campos de texto ── */
+html.pb-rtx .sidebar-link.active i { color: var(--primary) !important; text-shadow: 0 0 12px color-mix(in srgb, var(--primary) 90%, transparent); }
 html.pb-rtx .form-control:focus, html.pb-rtx .input-field input:focus {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent), 0 0 24px -6px color-mix(in srgb, var(--primary) 70%, transparent) !important;
 }
-
-/* ── Barra de scroll ── */
 html.pb-rtx ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--primary), var(--secondary)); border-radius: 6px; }
 
-/* ── Entradas y cambio de página más vistosos (solo transform/opacity) ── */
+/* ── Cambio de página: barrido de luz + entrada con profundidad (solo transform/opacity) ── */
+#pb-rtx-warp { display: none; }
+html.pb-rtx #pb-rtx-warp {
+    display: block; position: fixed; inset: 0; z-index: 3000; pointer-events: none; opacity: 0;
+    background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--primary) 22%, transparent) 45%, rgba(255, 255, 255, .28) 50%, color-mix(in srgb, var(--secondary) 22%, transparent) 55%, transparent 70%);
+    transform: translate3d(-100%, 0, 0);
+}
+html.pb-rtx #pb-rtx-warp.go { animation: pbRtxWarp .75s cubic-bezier(.5, 0, .2, 1) both; }
+@keyframes pbRtxWarp { 0% { opacity: 0; transform: translate3d(-100%, 0, 0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate3d(100%, 0, 0); } }
+html.pb-rtx .page.active > .page-inner { animation: pbRtxPageIn .6s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes pbRtxPageIn { from { opacity: 0; transform: perspective(1200px) translate3d(0, 18px, -40px) rotateX(3deg); } to { opacity: 1; transform: none; } }
 html.pb-rtx .pb-enter { animation: pbRtxEnter .7s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--pb-i, 0) * 50ms); }
 @keyframes pbRtxEnter { from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.97); } to { opacity: 1; transform: none; } }
-
-/* Aparición al llegar con el scroll (rtx.js pone .pb-rv a lo que está más abajo y .pb-rv-in al llegar) */
 html.pb-rtx .pb-rv { opacity: 0; translate: 0 26px; scale: .975; }
 html.pb-rtx .pb-rv.pb-rv-in {
     opacity: 1; translate: 0 0; scale: 1;
@@ -131,32 +189,59 @@ html.pb-rtx .pb-rv.pb-rv-in {
 #pb-rain-flash.on { animation: pbRtxFlash 1.2s ease-out both; }
 @keyframes pbRtxFlash { 0% { opacity: 0; } 4% { opacity: .85; } 9% { opacity: .12; } 14% { opacity: .65; } 100% { opacity: 0; } }
 
-/* ── Mientras se hace scroll: animaciones decorativas en pausa (el scroll va primero) ── */
-html.pb-rtx.pb-scrolling .btn-primary::after, html.pb-rtx.pb-scrolling .bank-card::after { animation-play-state: paused !important; }
+/* ── Mientras se hace scroll: animaciones decorativas en pausa ── */
+html.pb-rtx.pb-scrolling .btn-primary::after, html.pb-rtx.pb-scrolling .bank-card::after,
+html.pb-rtx.pb-scrolling .pb-rtx-holo::before, html.pb-rtx.pb-scrolling .pb-rtx-holo::after { animation-play-state: paused !important; }
 
-/* ── Nivel bajo (lo pone rtx.js si el equipo no da): fuera lo más caro ── */
+/* ── Nivel Baja: fuera lo más caro ── */
 html.pb-rtx-lo .btn-primary::after { display: none !important; }
 html.pb-rtx-lo .bank-card::after { animation: none !important; }
-html.pb-rtx-lo .quick-action-btn i, html.pb-rtx-lo .bank-card-balance { filter: none !important; }
-html.pb-rtx-lo .glass-card, html.pb-rtx-lo .stat-card, html.pb-rtx-lo .quick-action-btn {
-    background: linear-gradient(160deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .01) 45%), rgba(12, 19, 38, .84) !important;
-    border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent) !important;
-}
+html.pb-rtx-lo .pb-rtx-holo::before { animation: none !important; }
+html.pb-rtx-lo .quick-action-btn i, html.pb-rtx-lo .stat-card .stat-icon, html.pb-rtx-lo .bank-card-balance, html.pb-rtx-lo .pb-rtx-spec::before { filter: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
     html.pb-rtx #pb-bg { animation: none !important; inset: 0 !important; }
     html.pb-rtx .pb-rv { opacity: 1 !important; translate: none !important; scale: none !important; }
-    #pb-rain-flash { display: none !important; }
+    html.pb-rtx .pb-rtx-holo::before, html.pb-rtx .pb-rtx-holo::after, html.pb-rtx .pb-rtx-spec::before { animation: none !important; }
+    #pb-rain-flash, #pb-rtx-warp { display: none !important; }
 }
 
-/* ── Selector de modo: el botón RTX se distingue ── */
-.ps-perf button[data-perf="rtx"] { font-weight: 800 !important; letter-spacing: .02em; }
-.ps-perf button[data-perf="rtx"]:not(.on) {
-    background: linear-gradient(90deg, #76b900, #00d4ff, #c084fc) !important;
-    -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important;
+/* ── Selector de modo: insignia RTX + vista previa ── */
+.ps-rtx-chip {
+    display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 5px; font-size: 9.5px; font-weight: 900; letter-spacing: .08em;
+    color: #041000; background: linear-gradient(135deg, #9be000, #76b900); box-shadow: 0 0 10px -2px rgba(118, 185, 0, .9); vertical-align: 1px;
 }
+.ps-perf button[data-perf="rtx"] { font-weight: 800 !important; }
 .ps-perf button[data-perf="rtx"].on {
-    background: linear-gradient(135deg, #76b900, #00d4ff 55%, #c084fc) !important;
+    background: linear-gradient(135deg, rgba(118, 185, 0, .95), #00b8e6 60%, #9b6bff) !important;
     color: #031018 !important;
-    box-shadow: 0 6px 20px -6px rgba(118, 185, 0, .8) !important;
+    box-shadow: 0 6px 22px -6px rgba(118, 185, 0, .85) !important;
 }
+.ps-rtx-prev {
+    display: flex; gap: 14px; align-items: center; margin: 4px 0 10px; padding: 10px; border-radius: 14px;
+    background: rgba(0, 0, 0, .28); border: 1px solid rgba(118, 185, 0, .35);
+}
+.ps-rtx-prev-art {
+    position: relative; flex: 0 0 132px; height: 74px; border-radius: 10px; overflow: hidden;
+    background: radial-gradient(60% 80% at 25% 30%, color-mix(in srgb, var(--primary) 80%, transparent), transparent 70%),
+        radial-gradient(60% 70% at 80% 75%, color-mix(in srgb, var(--secondary) 80%, transparent), transparent 70%),
+        radial-gradient(40% 50% at 70% 20%, rgba(255, 80, 220, .55), transparent 70%), #050816;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 0 24px -8px var(--primary);
+}
+.ps-rtx-prev-art::before {
+    content: ''; position: absolute; inset: -50%;
+    background: conic-gradient(from 0deg at 30% 35%, transparent, rgba(255, 255, 255, .22) 10%, transparent 20%, transparent 50%, rgba(255, 255, 255, .14) 60%, transparent 70%);
+    animation: pbRtxPrev 8s linear infinite;
+}
+.ps-rtx-prev-art i {
+    position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px 2px var(--primary);
+    animation: pbRtxPrevDot 3.6s ease-in-out infinite alternate;
+}
+.ps-rtx-prev-art i:nth-child(1) { left: 22%; top: 60%; }
+.ps-rtx-prev-art i:nth-child(2) { left: 58%; top: 30%; animation-delay: -1.2s; }
+.ps-rtx-prev-art i:nth-child(3) { left: 80%; top: 68%; animation-delay: -2.4s; }
+@keyframes pbRtxPrev { to { transform: rotate(360deg); } }
+@keyframes pbRtxPrevDot { to { transform: translate3d(6px, -8px, 0) scale(1.6); } }
+.ps-rtx-prev-txt { font-size: 11.5px; line-height: 1.45; color: var(--text-muted, #93a4c3); }
+.ps-rtx-prev-txt b { display: block; color: #fff; font-size: 12.5px; margin-bottom: 2px; }
+.ps-rtx-prev-txt em { font-style: normal; color: #9be000; font-weight: 700; }
