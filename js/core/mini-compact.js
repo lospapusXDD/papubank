@@ -23,6 +23,7 @@
         var c = collapsed();
         mp.classList.toggle('pb-mini-collapsed', c);
         mp.classList.toggle('pb-mini-playing', playing());
+        document.documentElement.classList.toggle('pb-mini-compact', c);
         if (pill) { pill.setAttribute('aria-expanded', c ? 'false' : 'true'); pill.tabIndex = c ? 0 : -1; }
     }
     function setPref(v) { pref = v; writePref(v); apply(); }

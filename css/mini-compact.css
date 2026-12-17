@@ -53,3 +53,15 @@
 @media (prefers-reduced-motion: reduce) {
     #mini-player.pb-mini-collapsed .pb-mini-pill { transition: none; }
 }
+
+/* Esquina libre para el botón compacto en el dashboard mientras el reproductor está compacto.
+   PC: toda la página deja sitio a la derecha, así la columna lateral ("Flujo de dinero", "Saliente") no
+   queda bajo el botón y las tarjetas siguen alineadas.
+   Móvil/tablet: solo la fila de accesos rápidos deja sitio a la derecha, para que "Ranking" (e "Invertir"
+   en tablet) quede completo y el resto de tarjetas conserve su ancho. */
+@media (min-width: 1101px) {
+    html.pb-mini-compact #page-dashboard .page-inner { padding-right: 58px; }
+}
+@media (max-width: 1100px) {
+    html.pb-mini-compact #page-dashboard .quick-actions { padding-right: 50px; }
+}
