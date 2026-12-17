@@ -67,7 +67,7 @@
     var VS_QUAD = '#version 300 es\nvoid main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}';
     var FS_NEB = [
         '#version 300 es', 'precision highp float;',
-        'uniform vec2 uRes;uniform float uTime,uScroll,uFlash,uPulse;uniform vec3 uA,uB;uniform vec2 uMouse;uniform int uSteps,uOct,uLight;',
+        'uniform vec2 uRes;uniform float uTime,uScroll,uFlash,uPulse;uniform vec3 uA,uB;uniform vec2 uMouse;uniform int uSteps,uOct,uLight;uniform float uBoost;',
         'out vec4 o;',
         'float h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}',
         'float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);',
@@ -103,7 +103,7 @@
         ' acc+=(uA*.8+vec3(.3))*rays*exp(-r*1.15)*.7*(.35+.65*T);',
         ' acc+=uA*exp(-r*4.5)*.55+vec3(1.)*exp(-r*13.)*.6;',
         ' acc+=uFlash*vec3(.5,.6,.9)*.25;',
-        ' acc=1.-exp(-acc*1.3);acc=pow(acc,vec3(1.15));',
+        ' acc=1.-exp(-acc*1.3*uBoost);acc=pow(acc,vec3(1.15));',
         ' float vig=clamp(1.-.55*dot(uv*.8,uv*.8),0.,1.);acc*=vig;',
         ' float al=clamp(.58+.4*(1.-T)+uFlash*.25,0.,.97);',
         ' o=vec4(acc,al);',
@@ -151,7 +151,7 @@
         try {
             gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
             if (!gl) { glFailed = true; return false; }
-            var a = prog(VS_QUAD, FS_NEB, ['uRes', 'uTime', 'uScroll', 'uFlash', 'uPulse', 'uA', 'uB', 'uMouse', 'uSteps', 'uOct', 'uLight']);
+            var a = prog(VS_QUAD, FS_NEB, ['uRes', 'uTime', 'uScroll', 'uFlash', 'uPulse', 'uA', 'uB', 'uMouse', 'uSteps', 'uOct', 'uLight', 'uBoost']);
             pNeb = a.p; uN = a.u;
             var b = prog(VS_PTS, FS_PTS, ['uTime', 'uAspect', 'uScroll', 'uSize', 'uMouse', 'uA', 'uB']);
             pPts = b.p; uP = b.u;
@@ -183,6 +183,7 @@
         gl.uniform2f(uN.uRes, w, h); gl.uniform1f(uN.uTime, simT); gl.uniform1f(uN.uScroll, scrollY);
         gl.uniform1f(uN.uFlash, flash); gl.uniform1f(uN.uPulse, pulse);
         gl.uniform3fv(uN.uA, colA); gl.uniform3fv(uN.uB, colB); gl.uniform2f(uN.uMouse, mX, mY);
+        gl.uniform1f(uN.uBoost, [1.45, 1.2, 1, 1][lvl]); // Baja/Media: menos pasos = menos luz acumulada; se compensa sin costo
         gl.uniform1i(uN.uSteps, t.steps); gl.uniform1i(uN.uOct, t.oct); gl.uniform1i(uN.uLight, t.light);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);

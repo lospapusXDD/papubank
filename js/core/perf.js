@@ -219,6 +219,25 @@
         };
     })();
 
+    /* ── Espacio para el mini reproductor (fijo abajo a la derecha) ──
+       #main-content reserva abajo el alto del reproductor + margen, así el contenido (p. ej. la tarjeta
+       "Seguridad de la cuenta") se puede desplazar por encima y no queda tapado. Vale en todos los modos y anchos. */
+    function reservePlayerSpace() {
+        var mp = document.getElementById('mini-player');
+        if (!mp) return;
+        var apply = function () {
+            var cs = getComputedStyle(mp);
+            var vis = cs.display !== 'none' && cs.visibility !== 'hidden' && mp.offsetHeight > 0;
+            var h = vis ? Math.ceil(mp.getBoundingClientRect().height + Math.max(0, parseFloat(cs.bottom) || 0)) + 16 : 0;
+            root.style.setProperty('--pb-player-space', h + 'px');
+            root.classList.toggle('pb-has-player', vis);
+        };
+        apply();
+        try { new ResizeObserver(apply).observe(mp); } catch (e) {}
+        try { new MutationObserver(apply).observe(mp, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] }); } catch (e) {}
+        addEventListener('resize', apply, { passive: true });
+    }
+
     function onReady() {
         apply(wantMode());
         lazyImgs(document);
@@ -239,6 +258,7 @@
         hookPages();
         setTimeout(hookPages, 1500);
         setTimeout(function () { animatePage(document.querySelector('.page.active')); }, 300);
+        reservePlayerSpace();
         watchActivity();
         // El borde de luz que gira en la tarjeta de saldo (Máximo/RTX) anima una propiedad CSS que
         // recalcula estilos en cada cuadro: se pausa cuando la tarjeta no está en pantalla.

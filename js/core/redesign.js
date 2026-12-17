@@ -16,7 +16,9 @@
         var el = document.getElementById('dash-flow');
         if (!el) return;
         var acc = (typeof bankAccount !== 'undefined' && bankAccount) ? bankAccount : null;
-        if (!acc) return;
+        // Sin sesión/cuenta todavía: la tarjeta quedaba vacía (una barra hueca). Se esconde hasta tener datos.
+        el.classList.toggle('dash-flow-empty', !acc);
+        if (!acc) { if (el.dataset.key) { el.dataset.key = ''; el.innerHTML = ''; } return; }
         var tin = parseFloat(acc.totalIn != null ? acc.totalIn : acc.total_in) || 0;
         var tout = parseFloat(acc.totalOut != null ? acc.totalOut : acc.total_out) || 0;
         var total = tin + tout;

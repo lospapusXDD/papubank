@@ -261,3 +261,6 @@ select.form-control, select { background-color: rgba(3, 9, 20, .6); border: 1px 
     .dash-flow-bar span, .dash-sec-go { transition: none; }
 }
 .tx-type::first-letter { text-transform: uppercase; }
+
+/* Flujo de dinero: oculto mientras no hay datos de la cuenta (redesign.js pone .dash-flow-empty) */
+.dash-flow.dash-flow-empty, .dash-flow:empty { display: none; }

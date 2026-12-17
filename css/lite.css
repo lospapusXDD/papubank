@@ -106,3 +106,7 @@ html.pb-lite [class*="blob"], html.pb-lite [class*="orb"] { filter: none !import
 /* 9) Barra de scroll más discreta */
 html.pb-lite ::-webkit-scrollbar-thumb { background: rgba(0, 212, 255, .45); border-radius: 6px; }
 html.pb-lite ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+/* Espacio reservado para el mini reproductor fijo (perf.js mide su alto en --pb-player-space) */
+html.pb-has-player #main-content { padding-bottom: max(80px, var(--pb-player-space, 0px)) !important; }
+html { scroll-padding-bottom: var(--pb-player-space, 0px); }
