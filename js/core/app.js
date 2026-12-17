@@ -498,24 +498,99 @@ async function _obtainRefreshToken() {
     } catch (e) { /* 404 = parche no desplegado */ }
 }
 // Cambia un token de renovación por un JWT nuevo (rotación: el viejo deja de valer).
-async function _refreshAccessToken() {
-    const rt = localStorage.getItem('papubank_refresh');
-    if (!rt) return null;
+// - Un solo refresh a la vez por pestaña (promesa compartida) y entre pestañas (candado en localStorage):
+//   si dos pestañas renovaran a la vez con el mismo token, la segunda recibiría 401 y perdería la renovación.
+// - Si otra pestaña ya renovó, se adopta su JWT nuevo sin volver a renovar.
+// - Fallo de red, tiempo agotado o 5xx: se reintenta una vez y NUNCA se borra el token de renovación.
+// - Solo un 401/403 definitivo del refresh (y si nadie lo renovó mientras tanto) borra el token de renovación.
+let _refreshInflight = null;
+const _REFRESH_LOCK = 'papubank_refresh_lock';
+const _refreshTabId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+function _refreshLockOwner() {
     try {
-        const r = await apiFetch('POST', '/v4/auth/refresh', { refreshToken: rt });
-        if (r && r.accessToken) {
-            window._apiToken = r.accessToken;
-            localStorage.setItem('papubank_jwt', r.accessToken);
-            if (r.refreshToken) localStorage.setItem('papubank_refresh', r.refreshToken);
-            return r.accessToken;
-        }
-    } catch (e) {
-        if (e && (e.status === 401 || e.status === 403)) localStorage.removeItem('papubank_refresh');
-    }
+        const l = JSON.parse(localStorage.getItem(_REFRESH_LOCK) || 'null');
+        if (l && l.id && Date.now() - l.t < 20000) return l.id;
+    } catch (e) {}
     return null;
 }
-
+function _refreshSleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+async function _refreshAccessToken(prevJwt) {
+    if (_refreshInflight) return _refreshInflight;
+    _refreshInflight = _refreshAccessTokenLocked(prevJwt).finally(() => { _refreshInflight = null; });
+    return _refreshInflight;
+}
+async function _refreshAccessTokenLocked(prevJwt) {
+    const jwtBefore = prevJwt !== undefined ? prevJwt : localStorage.getItem('papubank_jwt');
+    // Esperar si otra pestaña está renovando ahora mismo
+    for (let i = 0; i < 80; i++) {
+        const owner = _refreshLockOwner();
+        if (!owner || owner === _refreshTabId) break;
+        await _refreshSleep(150);
+    }
+    // ¿Otra pestaña ya renovó? Adoptar su JWT.
+    const jwtNow = localStorage.getItem('papubank_jwt');
+    if (jwtNow && jwtNow !== jwtBefore) { window._apiToken = jwtNow; return jwtNow; }
+    if (!localStorage.getItem('papubank_refresh')) return null;
+    try { localStorage.setItem(_REFRESH_LOCK, JSON.stringify({ id: _refreshTabId, t: Date.now() })); } catch (e) {}
+    try {
+        for (let attempt = 0; attempt < 2; attempt++) {
+            const rt = localStorage.getItem('papubank_refresh');
+            if (!rt) return null;
+            try {
+                const r = await apiFetch('POST', '/v4/auth/refresh', { refreshToken: rt });
+                if (r && r.accessToken) {
+                    window._apiToken = r.accessToken;
+                    localStorage.setItem('papubank_jwt', r.accessToken);
+                    if (r.refreshToken) localStorage.setItem('papubank_refresh', r.refreshToken);
+                    return r.accessToken;
+                }
+                return null;
+            } catch (e) {
+                const st = e && e.status;
+                if (st === 401 || st === 403) {
+                    // Si otra pestaña renovó mientras tanto, el token guardado cambió: usar el suyo.
+                    const rtNow = localStorage.getItem('papubank_refresh');
+                    const jwtAfter = localStorage.getItem('papubank_jwt');
+                    if ((rtNow && rtNow !== rt) || (jwtAfter && jwtAfter !== jwtBefore)) {
+                        if (jwtAfter) { window._apiToken = jwtAfter; return jwtAfter; }
+                    }
+                    if (rtNow === rt) localStorage.removeItem('papubank_refresh');
+                    return null;
+                }
+                // Red / tiempo agotado / 5xx / 429: reintentar una vez, sin borrar nada.
+                if (attempt === 0) { await _refreshSleep(1200); continue; }
+                return null;
+            }
+        }
+        return null;
+    } finally {
+        try { if (_refreshLockOwner() === _refreshTabId) localStorage.removeItem(_REFRESH_LOCK); } catch (e) {}
+    }
+}
+function _isTransientError(e) {
+    const st = e && e.status;
+    return !st || st >= 500 || st === 408 || st === 429;
+}
+async function _loadAccountData(nick) {
+    return Promise.all([
+        apiFetch('GET', '/bank/' + encodeURIComponent(nick)),
+        apiFetch('GET', '/users/' + encodeURIComponent(nick)),
+        loadConfig()
+    ]);
+}
 let _autoLoginRunning = false;
+let _autoLoginRetryTimer = null, _autoLoginRetries = 0;
+function _scheduleAutoLoginRetry() {
+    if (_autoLoginRetryTimer || _autoLoginRetries >= 6) return;
+    _autoLoginRetries++;
+    _autoLoginRetryTimer = setTimeout(() => {
+        _autoLoginRetryTimer = null;
+        if (!currentUser || !localStorage.getItem('papubank_jwt')) tryAutoLogin();
+    }, 4000 * _autoLoginRetries);
+    if (_autoLoginRetries === 1) {
+        window.addEventListener('online', () => { if (!currentUser) tryAutoLogin(); }, { once: true });
+    }
+}
 async function tryAutoLogin() {
     if (_autoLoginRunning) return;
     _autoLoginRunning = true;
@@ -525,7 +600,10 @@ async function tryAutoLogin() {
         if (!savedSession) return;
         const { nick } = JSON.parse(savedSession);
         if (!nick) return;
-        if (!savedJwt) savedJwt = await _refreshAccessToken();
+        if (!savedJwt) {
+            savedJwt = await _refreshAccessToken(null);
+            // Sin JWT y sin poder renovar por un fallo pasajero: se reintenta más abajo al cargar los datos.
+        }
 
         await new Promise(resolve => {
             let att = 0;
@@ -556,11 +634,15 @@ async function tryAutoLogin() {
             }
             try {
                 window._apiToken = savedJwt;
-                const [bankData, userData] = await Promise.all([
-                    apiFetch('GET', '/bank/' + encodeURIComponent(nick)),
-                    apiFetch('GET', '/users/' + encodeURIComponent(nick)),
-                    loadConfig()
-                ]);
+                let loaded;
+                try {
+                    loaded = await _loadAccountData(nick);
+                } catch (e1) {
+                    if (!_isTransientError(e1)) throw e1;
+                    await _refreshSleep(1500); // fallo pasajero (red, túnel frío, 5xx): un reintento
+                    loaded = await _loadAccountData(nick);
+                }
+                const [bankData, userData] = loaded;
                 currentUser = { nick };
                 Object.assign(currentUser, Object.fromEntries(Object.entries(userData).filter(([, v]) => v != null)));
                 currentUser.nick = nick;
@@ -580,12 +662,43 @@ async function tryAutoLogin() {
                 if (typeof checkSecretAchievements === 'function') checkSecretAchievements();
                 return;
             } catch(e) {
-                window._apiToken = null;
-                localStorage.removeItem('papubank_jwt');
-                // JWT vencido: intentar renovarlo una vez con el token de renovación
-                if (e && e.status === 401 && await _refreshAccessToken()) {
-                    _autoLoginRunning = false;
-                    return tryAutoLogin();
+                if (_isTransientError(e)) {
+                    // Sin conexión o servidor caído: NO se cierra la sesión. Si hay copia local se sigue
+                    // mostrando; si no, se deja la sesión guardada y se reintenta al volver la conexión.
+                    console.warn('Auto-login: servidor no disponible, se conserva la sesión:', e && e.message);
+                    if (painted || snap) {
+                        if (!painted && snap) {
+                            try {
+                                window._apiToken = savedJwt;
+                                currentUser = Object.assign({}, snap.user, { nick });
+                                bankAccount = snap.bank;
+                                document.getElementById('auth-overlay').style.display = 'none';
+                                updateBalanceDisplays(); updateNavUI(); showPage('dashboard');
+                                painted = true;
+                            } catch (e2) {}
+                        }
+                        _scheduleAutoLoginRetry();
+                        return;
+                    }
+                    _scheduleAutoLoginRetry();
+                    return;
+                }
+                // JWT vencido o inválido (401/403): intentar renovarlo con el token de renovación
+                if (e && (e.status === 401 || e.status === 403)) {
+                    const fresh = await _refreshAccessToken(savedJwt);
+                    if (fresh) {
+                        _autoLoginRunning = false;
+                        return tryAutoLogin();
+                    }
+                    if (localStorage.getItem('papubank_refresh')) {
+                        // El refresh no fue un rechazo definitivo (red/5xx): conservar la sesión y reintentar.
+                        console.warn('Auto-login: no se pudo renovar ahora, se conserva la sesión');
+                        _scheduleAutoLoginRetry();
+                        if (!painted) return;
+                        return;
+                    }
+                    window._apiToken = null;
+                    localStorage.removeItem('papubank_jwt');
                 }
                 if (painted) {
                     // La copia local no sirvió: volvemos al flujo normal de login
@@ -597,7 +710,14 @@ async function tryAutoLogin() {
         // Migración: sesiones viejas guardaban el hash. Se usa UNA vez para no
         // sacar a nadie y luego se borra (completeLogin guarda solo el nick).
         const { hash } = JSON.parse(savedSession);
-        if (!hash) { document.getElementById('auth-overlay').style.display = 'flex'; return; }
+        if (!hash) {
+            if (!savedJwt && localStorage.getItem('papubank_refresh')) {
+                // Hay token de renovación pero no se pudo usar ahora (red/5xx): no pedir login, reintentar.
+                _scheduleAutoLoginRetry();
+                return;
+            }
+            document.getElementById('auth-overlay').style.display = 'flex'; return;
+        }
         _saveSession(nick);
         try {
             const res = await apiFetch('POST', '/auth/login', { nick, hash });
