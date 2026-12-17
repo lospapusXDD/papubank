@@ -1,0 +1,105 @@
+/* PapuBank · Tema "Estilo Santa Fe" (body.theme-santafe). Se desbloquea al canjear SANTAFECAMPEON. */
+body.theme-santafe{
+  --primary:#ff4d5e; --primary-glow:rgba(215,38,46,.55);
+  --secondary:#ffd95a; --secondary-glow:rgba(255,217,90,.35);
+  --dark-bg:#1a0306;
+  --dark-card:rgba(58,6,14,.72); --dark-card-hover:rgba(92,10,22,.82);
+  --dark-border:rgba(255,120,130,.22); --dark-border-glow:rgba(255,90,100,.4);
+  --text-main:#fff1f2; --text-muted:rgba(255,225,228,.68);
+  --pb-line:rgba(255,120,130,.18);
+  --sf-red:#D7262E; --sf-gold:#ffd95a;
+  background-color:#1a0306 !important;
+  background-image:linear-gradient(rgba(26,3,6,.62),rgba(20,2,4,.78)), url('../assets/wallpapers/background.jpg') !important;
+  scrollbar-color:#D7262E rgba(255,255,255,.06);
+}
+/* fondo: rayos rojo/blanco sutiles + león de marca de agua */
+/* fondo: rayos rojo/blanco sutiles + leon de marca de agua (capas del propio body para no chocar con los pseudo-elementos de los modos de rendimiento) */
+body.theme-santafe{
+  background-image:
+    url("../assets/santafe/leon-santafe-wm.svg"),
+    repeating-conic-gradient(from 0deg at 50% -10%, rgba(255,255,255,.035) 0deg 6deg, transparent 6deg 14deg),
+    linear-gradient(rgba(46,4,10,.80),rgba(20,2,4,.90)),
+    url('../assets/wallpapers/background.jpg') !important;
+  background-size:min(52vw,520px) auto, auto, auto, cover !important;
+  background-position:right -60px bottom -40px, center, center, center !important;
+  background-repeat:no-repeat !important;
+  background-attachment:fixed !important;
+}
+html.pb-lite body.theme-santafe::before{background-image:
+    url("../assets/santafe/leon-santafe-wm.svg"),
+    repeating-conic-gradient(from 0deg at 50% -10%, rgba(255,255,255,.035) 0deg 6deg, transparent 6deg 14deg),
+    linear-gradient(rgba(46,4,10,.80),rgba(20,2,4,.90)),
+    url('../assets/wallpapers/background.jpg') !important;
+  background-size:min(52vw,520px) auto, auto, auto, cover !important;
+  background-position:right -60px bottom -40px, center, center, center !important;
+  background-repeat:no-repeat !important}
+html:is(.pb-rich,.pb-mid) body.theme-santafe::before{background:
+  radial-gradient(closest-side, rgba(215,38,46,.45), transparent 70%) 12% 18% / 55% 55% no-repeat,
+  radial-gradient(closest-side, rgba(255,217,90,.16), transparent 70%) 85% 30% / 50% 50% no-repeat,
+  linear-gradient(180deg, rgba(40,3,8,.25), rgba(30,2,6,.45)) !important}
+html:is(.pb-rich,.pb-mid) body.theme-santafe::after{background:
+  radial-gradient(closest-side, rgba(160,12,28,.42), transparent 70%) 70% 85% / 55% 55% no-repeat,
+  radial-gradient(closest-side, rgba(230,60,70,.22), transparent 70%) 20% 90% / 45% 45% no-repeat !important}
+
+html.theme-santafe, html:has(body.theme-santafe){background:#1a0306}
+body.theme-santafe #pb-bg{opacity:.25 !important}
+body.theme-santafe #auth-overlay{background:radial-gradient(ellipse at 50% 30%, rgba(120,10,24,.92), rgba(20,2,4,.96)) !important}
+
+/* scrollbars */
+body.theme-santafe ::-webkit-scrollbar-thumb{background:linear-gradient(#D7262E,#8f0a1c) !important;border-radius:6px}
+body.theme-santafe ::-webkit-scrollbar-track{background:rgba(255,255,255,.05) !important}
+
+/* logos → escudo */
+body.theme-santafe .brand-icon{background:url("../assets/santafe/escudo-santafe.svg") center/contain no-repeat !important;box-shadow:none !important;border-radius:0 !important}
+body.theme-santafe .brand-icon i{visibility:hidden}
+body.theme-santafe .brand-text{background:linear-gradient(90deg,#fff,#ffd1d5) !important;-webkit-background-clip:text !important;background-clip:text !important}
+body.theme-santafe .form-logo i{display:none}
+body.theme-santafe .form-logo::before{content:"";display:inline-block;width:38px;height:48px;background:url("../assets/santafe/escudo-santafe.svg") center/contain no-repeat;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+body.theme-santafe .form-logo span{color:#fff !important}
+
+/* navegación */
+body.theme-santafe #sidebar{background:linear-gradient(180deg,rgba(50,5,12,.92),rgba(22,2,5,.95)) !important;border-right:1px solid rgba(255,120,130,.18) !important}
+body.theme-santafe .sidebar-link.active{color:#fff !important;background:linear-gradient(90deg,rgba(215,38,46,.55),rgba(215,38,46,.12)) !important;border-left-color:#ffd95a !important;box-shadow:inset 0 0 0 1px rgba(255,217,90,.18)}
+body.theme-santafe .sidebar-link.active i{color:#ffd95a !important}
+body.theme-santafe .sidebar-link:hover{background:rgba(215,38,46,.22) !important}
+body.theme-santafe #top-header{background:rgba(34,3,8,.82) !important;border-bottom:1px solid rgba(255,120,130,.2) !important}
+
+/* tarjetas */
+body.theme-santafe .glass-card{border-color:rgba(255,120,130,.2) !important}
+
+/* tarjeta de saldo: franjas rojas y blancas, escudo y 11 estrellas */
+body.theme-santafe .bank-card{
+  background:
+    linear-gradient(100deg,rgba(110,5,18,.94) 0%,rgba(110,5,18,.88) 46%,rgba(110,5,18,.35) 72%,rgba(110,5,18,.15) 100%),
+    repeating-linear-gradient(90deg,#D7262E 0 11%,#ffffff 11% 22%) !important;
+  border:2px solid #ffd95a !important;
+  box-shadow:0 14px 40px rgba(120,10,20,.55), inset 0 0 0 1px rgba(255,255,255,.25) !important;
+  color:#fff !important;
+}
+body.theme-santafe .bank-card::before{content:"★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★" !important;position:absolute !important;inset:auto !important;top:9px !important;left:50% !important;right:auto !important;
+  width:auto !important;height:auto !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;background:none !important;opacity:1 !important;
+  transform:translateX(-50%) !important;
+  color:#ffd95a;font-size:11px;letter-spacing:3px;text-shadow:0 1px 2px rgba(0,0,0,.8),0 0 8px rgba(255,200,60,.7);white-space:nowrap;z-index:2;pointer-events:none}
+body.theme-santafe .bank-card .sf-card-shield{position:absolute;right:18px;bottom:16px;width:62px;height:80px;background:url("../assets/santafe/escudo-santafe.svg") center/contain no-repeat;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55));z-index:2;pointer-events:none}
+body.theme-santafe .bank-card-top{margin-top:14px}
+body.theme-santafe .bank-card-logo{color:#fff !important;text-shadow:0 2px 4px rgba(0,0,0,.85)}
+body.theme-santafe .bank-card-logo i{color:#ffd95a !important}
+body.theme-santafe .bank-card-sub,body.theme-santafe .bank-card-number,body.theme-santafe #bank-card-holder{color:#fff !important;opacity:1 !important;text-shadow:0 1px 3px rgba(0,0,0,.9) !important}
+body.theme-santafe .bank-card-balance{color:#fff !important;text-shadow:0 3px 6px rgba(0,0,0,.8) !important}
+body.theme-santafe .bank-card-chip{color:#ffd95a !important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+body.theme-santafe .bank-card-shimmer{opacity:.25}
+
+/* botones */
+body.theme-santafe .btn-primary,body.theme-santafe .btn-submit{background:linear-gradient(135deg,#e8323c,#a50f1c) !important;color:#fff !important;border-color:#ffd95a !important;box-shadow:0 6px 18px rgba(160,10,25,.45) !important}
+body.theme-santafe .btn-secondary{border-color:rgba(255,150,158,.45) !important;color:#fff !important}
+body.theme-santafe .btn-secondary:hover{background:rgba(215,38,46,.25) !important}
+body.theme-santafe input:focus,body.theme-santafe select:focus,body.theme-santafe textarea:focus{border-color:#ff6b76 !important;box-shadow:0 0 0 3px rgba(215,38,46,.25) !important}
+
+/* interruptor en el banner */
+.sf-theme-toggle{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1.5px solid #ffd95a;background:rgba(0,0,0,.28);color:#fff;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+.sf-theme-toggle[aria-pressed="true"]{background:#ffd95a;color:#6e0512}
+@media (max-width:480px){.sf-banner{flex-wrap:wrap}.sf-theme-toggle{order:5;margin-left:57px}}
+
+/* (sin z-index en #app-shell: creaba un contexto que dejaba el overlay móvil encima del menú) */
+@media (max-width:480px){body.theme-santafe .bank-card .sf-card-shield{width:50px;height:64px;right:14px;bottom:14px}}
+.sf-auth-banner .sf-theme-toggle{display:none !important} /* en el login el banner no debe tapar el botón de entrar */

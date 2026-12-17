@@ -205,3 +205,108 @@
   window.PapuSantaFe = { play: play, code: CODE };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* ───────── Tema "Estilo Santa Fe" ───────── */
+(function () {
+  'use strict';
+  var CODE = 'SANTAFECAMPEON';
+  var UNLOCK = 'pb_santafe_theme_unlocked';
+  var PREF = 'pb_santafe_theme_on';
+  function g(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function s(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function unlocked() { return g(UNLOCK) === '1'; }
+  function isOn() { return unlocked() && g(PREF) === '1'; }
+  function apply() {
+    var on = isOn();
+    document.body.classList.toggle('theme-santafe', on);
+    document.documentElement.classList.toggle('theme-santafe', on);
+    document.querySelectorAll('.sf-theme-toggle').forEach(function (b) {
+      b.style.display = unlocked() ? '' : 'none';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var html = on ? '<i class="fa-solid fa-shield-halved"></i> Tema Santa Fe: ON' : '<i class="fa-solid fa-shield-halved"></i> Tema Santa Fe: OFF';
+      if (b.innerHTML !== html) b.innerHTML = html;
+    });
+    cardShield();
+  }
+  function cardShield() {
+    var c = document.querySelector('.bank-card'); if (!c) return;
+    var has = c.querySelector('.sf-card-shield');
+    if (isOn() && !has) { var d = document.createElement('div'); d.className = 'sf-card-shield'; d.setAttribute('aria-hidden', 'true'); c.appendChild(d); }
+    if (!isOn() && has) has.remove();
+  }
+  function unlock(turnOn) {
+    s(UNLOCK, '1');
+    if (turnOn || g(PREF) === null) s(PREF, '1');
+    apply(); cardShield();
+  }
+  function toggle() { if (!unlocked()) return; s(PREF, isOn() ? '0' : '1'); apply(); }
+
+  function addToggles() {
+    document.querySelectorAll('.sf-banner').forEach(function (b) {
+      if (b.querySelector('.sf-theme-toggle')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'sf-theme-toggle'; btn.setAttribute('data-sf', 'theme');
+      var x = b.querySelector('.sf-banner-btn');
+      if (x) b.insertBefore(btn, x); else b.appendChild(btn);
+    });
+    apply();
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-sf="theme"]'); if (!t) return;
+    e.preventDefault(); toggle();
+  }, true);
+
+  // detectar canjes anteriores: [COUPON_CLAIM] de SANTAFECAMPEON con el nick del usuario
+  var checkedFor = null;
+  async function detectPastClaim() {
+    try {
+      if (typeof currentUser === 'undefined' || !currentUser || !currentUser.nick) return;
+      if (checkedFor === currentUser.nick) return;
+      checkedFor = currentUser.nick;
+      if (unlocked() || typeof window._fbGetDocs !== 'function') return;
+      var snap = await window._fbGetDocs(window._fbCollection(window._db, 'messages'));
+      var found = false;
+      snap.forEach(function (d) {
+        var m = d.data() || {}; var t = String(m.msg || m.text || '');
+        if (t.indexOf('[COUPON_CLAIM] ') === 0) {
+          try { var o = JSON.parse(t.slice(15)); if (o && String(o.code).toUpperCase() === CODE && String(o.nick).toLowerCase() === String(currentUser.nick).toLowerCase()) found = true; } catch (e) {}
+        }
+      });
+      if (found) unlock(false);
+    } catch (e) {}
+  }
+
+  // envolver el redeem (ya envuelto por la intro) para desbloquear y encender el tema tras un canje exitoso
+  function hook() {
+    var orig = window.redeemCouponUI;
+    if (typeof orig !== 'function') return false;
+    if (orig.__sfTheme) return true;
+    if (!orig.__sf) return false; // esperar al envoltorio de la intro
+    var w = async function () {
+      var input = document.getElementById('coupon-code-input');
+      var code = ((input && input.value) || '').trim().toUpperCase();
+      var r = await orig.apply(this, arguments);
+      try {
+        if (code === CODE && input && input.value.trim() === '') {
+          var toasts = Array.prototype.map.call(document.querySelectorAll('#toast-container .toast'), function (t) { return t.textContent || ''; }).join(' ');
+          if (/canjeado/i.test(toasts) || !toasts) { unlock(true); setTimeout(addToggles, 300); }
+        }
+      } catch (e) {}
+      return r;
+    };
+    w.__sfTheme = true; w.__sf = true;
+    window.redeemCouponUI = w;
+    return true;
+  }
+
+  function start() {
+    apply();
+    addToggles();
+    var n = 0; (function wait() { if (hook() || n++ > 60) return; setTimeout(wait, 250); })();
+    setTimeout(detectPastClaim, 2500);
+    setInterval(function () { detectPastClaim(); addToggles(); }, 4000);
+    // observar banners nuevos
+  }
+  window.PapuSantaFeTheme = { toggle: toggle, unlock: unlock, isOn: isOn, apply: apply };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
