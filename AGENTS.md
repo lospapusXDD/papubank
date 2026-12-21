@@ -753,4 +753,17 @@ Todo vive en un módulo aparte para no pisar otros archivos: `js/core/papu-plus.
 
 ---
 
+### Sesión 29 — Mi Banco+: 10 funciones nuevas con backend (reto 2, dic-2026)
+
+Pedidas por el dueño. Backend hecho en su PC (rutas `/api/v4/...`, tablas nuevas en papus y sunlit, solo añadir). Especificación: `papus-updates/reto2-especificacion-backend.md` del proyecto.
+
+Todo vive en `js/core/papu-plus2.js` + `css/papu-plus2.css` (cargados después de papu-plus). Página nueva `page-pbx` ("Mi Banco+", enlace `nav-pbx` tras Historial) con pestañas:
+1. **Pedir PPC** `/v4/requests` (+ `/:id/pay|decline|cancel`). 2. **Dividir** `/v4/splits` (+ `/:id/close`). 3. **Programados** `/v4/scheduled-transfers`. 4. **Alcancía por redondeo** `/v4/roundup`. 5. **Presupuesto** `/v4/budget` + categoría por movimiento `/v4/tx/:id/category`, `/v4/tx/categories?ids=`. 6. **Extracto** `/v4/statement?month=` → CSV (sin fórmulas) y PDF (ventana de impresión). 7. **Comprobante verificable** `POST /v4/receipts`, público `GET /v4/receipts/:code`, verificación con `?recibo=CODE` sin sesión. 8. **Sesiones abiertas** `/v4/auth/sessions` (manda `X-Refresh-Token`). 9. **PIN + límite diario** `/v4/security`; envuelve `window.apiFetch`: si el servidor responde 403 `{pin_required}` pide el PIN y repite la misma petición con `{pin}` (sirve también para `/bank/transfer`). 10. **Reembolsos** `/v4/refunds` (+ `/give`).
+Historial: botones Comprobante, Categoría, Pedir reembolso (envíos propios ≤7 días), Devolver (recibidos ≤30 días). Avisos de solicitudes/reembolsos pendientes cada 90 s (insignias).
+Si una ruta no existe (404 HTML de Express) la pestaña dice "se está activando en el servidor".
+
+**Comprobado en vivo (sin sesión, 21-dic)**: las 33 rutas responden 401; `GET /v4/receipts/<falso>` → 404 "Comprobante no encontrado". Pruebas jsdom (11 casos) fuera del repo. `/v4/vault-ops` responde 503 "Servicio no disponible" (de antes, no de esta sesión).
+
+---
+
 *Actualizar este archivo con cada cambio significativo.*
