@@ -736,4 +736,21 @@ app.js, banking.js, economy.js, exchange.js, market.js, vault.js, flores.js, cha
 
 ---
 
+### Sesión 28 — PapuPlus: 4 funciones nuevas (pedidas por el dueño, dic-2026)
+
+**Nota de política**: la Sesión 25 decidió "solo parches". El 21-dic-2026 el dueño pidió explícitamente funciones nuevas, así que esta sesión las agrega. Siguen sin tocar servidor ni base de datos.
+
+Todo vive en un módulo aparte para no pisar otros archivos: `js/core/papu-plus.js` + `css/papu-plus.css` (cargados en index.html después de `cumple-v4.js` y de `mini-compact.css`). Se engancha envolviendo `showPage`, `loadTransferUsers` y `renderHistoryTx` (mismo patrón que casino.js/personalizar.js).
+
+1. **Análisis de movimientos** (página Historial): tarjeta "Tus movimientos" con entró/salió/neto, gráfica de barras por día (7 o 30 días) y "con quién más te mueves". Usa `GET /transactions?limit=200&offset=0` (filtrado a mi nick). Gráfica con **Chart.js 4.6.3 (MIT)** vendorizado en `js/vendor/chart.umd.min.js` (+ `chart.js.LICENSE`), cargado solo al abrir el historial. `PapuPlus.summarize()` es función pura.
+2. **Cobrar con QR o link** (botón "Cobrar con QR" en Transferir): genera `https://…/papubank/?pagar=<nick>&monto=<n>&nota=<texto>` + QR (qrcodejs, ya existente). Al abrir el link se guarda en `sessionStorage.pb_pending_charge`, se limpia la URL y, al iniciar sesión, abre Transferir con destinatario/monto/nota puestos. **Nunca envía solo**: hay que confirmar con `doTransfer()` como siempre. Nicks validados con regex.
+3. **Favoritos y frecuentes** en Transferir: estrella en cada tarjeta (`localStorage pb_fav_contacts_<nick>`), fila "Rápido" con favoritos + los 5 a quienes más transfieres. **Repetir** en el historial: solo en transferencias que yo envié (no compras ni recibidas); prellena Transferir.
+4. **Modo privado + aviso de PPC recibidos**: botón ojo en la cabecera (`html.pb-privacy`, `localStorage pb_privacy_mode`) que difumina saldos y montos. Cada 60 s mira `/transactions` (cacheado 60 s por apiFetch) y avisa con toast (y notificación del sistema si la pestaña está oculta) cuando llegan PPC nuevos; luego `refreshBankAccount()`.
+
+**Pruebas**: jsdom con la página completa y servidor falso (9 casos: link de cobro, prellenado, favoritos/frecuentes, QR + copiar link, nick malicioso, totales y gráfica 7/30 días, Repetir, modo privado, aviso sin repetir). `node --check` OK.
+
+**PapuWhats** (repo papuwhats-web, mismo día): reacciones, encuestas, editar/copiar, buscar en chat, formato + emojis, y **enviar PPC desde el chat** (usa `POST /api/bank/transfer` con el mismo JWT; la tarjeta del chat solo se publica si el banco acepta; el receptor puede comprobarla contra `/api/transactions`).
+
+---
+
 *Actualizar este archivo con cada cambio significativo.*
