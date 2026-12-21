@@ -12,6 +12,7 @@
     user:{ nick:nick, rank:'Papu Supremo', level:27, xp:4200, karma:88, pusdBalance:1520, avatar:'assets/avatars/avt_1.jpg', gender:'m', boughtRanks:[] },
     bank:{ balance:12450780, tx_count:342, txCount:342, total_in:30500000, totalIn:30500000, total_out:18049220, totalOut:18049220, loan_amount:0, loanAmount:0 } }));
   if (q.get('perf')) localStorage.setItem('pb_perf', q.get('perf'));
+  if (q.get('login')==='1') ['papubank_jwt','papusbank_session_v1','papubank_snap_v1'].forEach(function(k){localStorage.removeItem(k);});
   var w = parseInt(q.get('w')||'390',10), h = parseInt(q.get('h')||'1600',10);
   var pages = (q.get('pages')||'dashboard').split(',');
   setTimeout(function(){
