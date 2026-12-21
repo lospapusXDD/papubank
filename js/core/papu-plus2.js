@@ -908,6 +908,8 @@
         mountPage();
         startPendingWatch();
         if (id === 'pbx') {
+            // Si la sección se creó en esta misma llamada, showPage no la pudo marcar como abierta
+            document.getElementById('page-pbx')?.classList.add('active');
             const t = document.getElementById('page-header-title');
             if (t) t.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Mi Banco+';
             document.getElementById('nav-pbx')?.classList.add('active');
