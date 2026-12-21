@@ -766,4 +766,14 @@ Si una ruta no existe (404 HTML de Express) la pestaña dice "se está activando
 
 ---
 
+### Sesión 30 — Interfaz de celular (dic-2026)
+
+Pedido del dueño: "la interfaz de celular se ve bien fea". Solo apariencia; ninguna función cambia.
+- `css/mobile.css` (cargado tras papu-plus2.css, todo dentro de `@media (max-width: 768px)`): cabecera en una sola fila (antes `style.css` ponía `flex-wrap: wrap` y la fila del usuario se montaba sobre el saludo; en celular se ocultan nick/saldo de la cabecera y quedan campana, ojo y perfil), título con puntos suspensivos, sin la franja vacía de abajo (en modo compacto del reproductor `#main-content` llega hasta la barra y el botón de música flota encima), login con "¿Eres nuevo?" centrado y sin el hueco del panel oculto, pestañas (`.pbx-tabs`, `.rk-tabs`, `.vault-tabs`, `.tabs-container`) deslizables, modales al ancho de la pantalla, inputs a 16 px.
+- `js/core/mobile-nav.js`: barra inferior (Inicio, Enviar, Historial, Mi Banco+, Menú) que llama a `showPage`/`toggleSidebar` de siempre; marca la sección abierta con MutationObserver; copia la insignia de Mi Banco+.
+- `papu-plus2.js`: Mi Banco+ ahora va dentro de `.page-inner` (antes quedaba pegado al borde, también en escritorio) y se marca `active` si se crea en la misma llamada a `showPage('pbx')` (antes podía abrir en blanco).
+Probado con capturas a 390 px (dashboard, transferir, historial, Mi Banco+, ranking, perfil, menú, login) y a 1280 px (escritorio sin cambios).
+
+---
+
 *Actualizar este archivo con cada cambio significativo.*
