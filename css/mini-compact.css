@@ -57,7 +57,7 @@
 /* El contenido nunca queda debajo del mini reproductor (botón compacto o barra abierta):
    mientras el reproductor está visible, la página se desplaza dentro de #main-content y este termina
    justo encima del reproductor (alto = pantalla − espacio reservado --pb-player-space). Así, al inicio
-   de la página, el botón compacto no tapa tarjetas (p. ej. "Nivel" con el anuncio de Santa Fe abierto)
+   de la página, el botón compacto no tapa tarjetas (p. ej. "Nivel")
    ni la barra abierta tapa los accesos rápidos en el celular. */
 html.pb-has-player, html.pb-has-player body { height: 100%; overflow: hidden; }
 html.pb-has-player #app-shell { height: 100dvh; min-height: 0; overflow: hidden; }
