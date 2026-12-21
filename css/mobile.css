@@ -77,7 +77,6 @@
     .pb-bnav-btn[aria-current="page"] i { background: color-mix(in srgb, var(--primary, #00d4ff) 22%, transparent); color: var(--primary, #00d4ff); }
     .pb-bnav-btn:active i { transform: scale(.92); }
     .pb-bnav-btn .pbx-badge { position: absolute; top: 4px; left: calc(50% + 8px); margin: 0; }
-    body.theme-santafe .pb-bnav { background: rgba(34, 3, 8, .94); border-top-color: rgba(255, 120, 130, .2); }
 
     /* ───────── Login ───────── */
     .overlay-panel { padding: 18px 18px 22px !important; }
