@@ -8,7 +8,7 @@ iframe{border:1px solid #555;background:#000;flex:none}
 <script>
 (function(){
   var q = new URLSearchParams(location.search);
-  var nick = 'PapuPreview';
+  var nick = 'PapuPreview'; try{sessionStorage.setItem('pb_santafe_seen','1');}catch(e){}
   if (q.get('login') !== '1') {
     localStorage.setItem('papubank_jwt', 'preview.preview.preview');
     localStorage.setItem('papusbank_session_v1', JSON.stringify({ nick: nick }));
