@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><title>preview multi</title>
+<style>body{margin:0;background:#222;color:#eee;font:12px sans-serif;display:flex;gap:10px;padding:6px;align-items:flex-start}
+.c{display:flex;flex-direction:column;gap:2px}iframe{border:1px solid #555;background:#000}</style></head><body>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search), nick = 'PapuPreview';
+  try{sessionStorage.setItem('pb_santafe_seen','1');}catch(e){}
+  localStorage.setItem('papubank_jwt', 'preview.preview.preview');
+  localStorage.setItem('papusbank_session_v1', JSON.stringify({ nick: nick }));
+  localStorage.setItem('papubank_snap_v1', JSON.stringify({ v:1, nick:nick, ts:Date.now(),
+    user:{ nick:nick, rank:'Papu Supremo', level:27, xp:4200, karma:88, pusdBalance:1520, avatar:'assets/avatars/avt_1.jpg', gender:'m', boughtRanks:[] },
+    bank:{ balance:12450780, tx_count:342, txCount:342, total_in:30500000, totalIn:30500000, total_out:18049220, totalOut:18049220, loan_amount:0, loanAmount:0 } }));
+  if (q.get('perf')) localStorage.setItem('pb_perf', q.get('perf'));
+  var w = parseInt(q.get('w')||'390',10), h = parseInt(q.get('h')||'1600',10);
+  var pages = (q.get('pages')||'dashboard').split(',');
+  setTimeout(function(){
+    pages.forEach(function(page){
+      var c = document.createElement('div'); c.className='c'; c.textContent = page;
+      var f = document.createElement('iframe'); f.width=w; f.height=h; f.src='index.html';
+      f.onload = function(){
+        var tries=0;(function go(){
+          var win=f.contentWindow, d=win&&win.document, o=d&&d.getElementById('auth-overlay');
+          if (o && o.style.display==='none' && typeof win.showPage==='function') {
+            if (page==='menu') { try{ win.toggleSidebar(); }catch(e){} return; }
+            if (page!=='dashboard') { try{ win.showPage(page); }catch(e){ c.firstChild.textContent = page+' ERR '+e.message; } }
+            return;
+          }
+          if (tries++<80) setTimeout(go,250);
+        })();
+      };
+      c.appendChild(f); document.body.appendChild(c);
+    });
+  }, 2500);
+})();
+</script></body></html>
