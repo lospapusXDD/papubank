@@ -736,4 +736,44 @@ app.js, banking.js, economy.js, exchange.js, market.js, vault.js, flores.js, cha
 
 ---
 
+### Sesión 28 — PapuPlus: 4 funciones nuevas (pedidas por el dueño, dic-2026)
+
+**Nota de política**: la Sesión 25 decidió "solo parches". El 21-dic-2026 el dueño pidió explícitamente funciones nuevas, así que esta sesión las agrega. Siguen sin tocar servidor ni base de datos.
+
+Todo vive en un módulo aparte para no pisar otros archivos: `js/core/papu-plus.js` + `css/papu-plus.css` (cargados en index.html después de `cumple-v4.js` y de `mini-compact.css`). Se engancha envolviendo `showPage`, `loadTransferUsers` y `renderHistoryTx` (mismo patrón que casino.js/personalizar.js).
+
+1. **Análisis de movimientos** (página Historial): tarjeta "Tus movimientos" con entró/salió/neto, gráfica de barras por día (7 o 30 días) y "con quién más te mueves". Usa `GET /transactions?limit=200&offset=0` (filtrado a mi nick). Gráfica con **Chart.js 4.6.3 (MIT)** vendorizado en `js/vendor/chart.umd.min.js` (+ `chart.js.LICENSE`), cargado solo al abrir el historial. `PapuPlus.summarize()` es función pura.
+2. **Cobrar con QR o link** (botón "Cobrar con QR" en Transferir): genera `https://…/papubank/?pagar=<nick>&monto=<n>&nota=<texto>` + QR (qrcodejs, ya existente). Al abrir el link se guarda en `sessionStorage.pb_pending_charge`, se limpia la URL y, al iniciar sesión, abre Transferir con destinatario/monto/nota puestos. **Nunca envía solo**: hay que confirmar con `doTransfer()` como siempre. Nicks validados con regex.
+3. **Favoritos y frecuentes** en Transferir: estrella en cada tarjeta (`localStorage pb_fav_contacts_<nick>`), fila "Rápido" con favoritos + los 5 a quienes más transfieres. **Repetir** en el historial: solo en transferencias que yo envié (no compras ni recibidas); prellena Transferir.
+4. **Modo privado + aviso de PPC recibidos**: botón ojo en la cabecera (`html.pb-privacy`, `localStorage pb_privacy_mode`) que difumina saldos y montos. Cada 60 s mira `/transactions` (cacheado 60 s por apiFetch) y avisa con toast (y notificación del sistema si la pestaña está oculta) cuando llegan PPC nuevos; luego `refreshBankAccount()`.
+
+**Pruebas**: jsdom con la página completa y servidor falso (9 casos: link de cobro, prellenado, favoritos/frecuentes, QR + copiar link, nick malicioso, totales y gráfica 7/30 días, Repetir, modo privado, aviso sin repetir). `node --check` OK.
+
+**PapuWhats** (repo papuwhats-web, mismo día): reacciones, encuestas, editar/copiar, buscar en chat, formato + emojis, y **enviar PPC desde el chat** (usa `POST /api/bank/transfer` con el mismo JWT; la tarjeta del chat solo se publica si el banco acepta; el receptor puede comprobarla contra `/api/transactions`).
+
+---
+
+### Sesión 29 — Mi Banco+: 10 funciones nuevas con backend (reto 2, dic-2026)
+
+Pedidas por el dueño. Backend hecho en su PC (rutas `/api/v4/...`, tablas nuevas en papus y sunlit, solo añadir). Especificación: `papus-updates/reto2-especificacion-backend.md` del proyecto.
+
+Todo vive en `js/core/papu-plus2.js` + `css/papu-plus2.css` (cargados después de papu-plus). Página nueva `page-pbx` ("Mi Banco+", enlace `nav-pbx` tras Historial) con pestañas:
+1. **Pedir PPC** `/v4/requests` (+ `/:id/pay|decline|cancel`). 2. **Dividir** `/v4/splits` (+ `/:id/close`). 3. **Programados** `/v4/scheduled-transfers`. 4. **Alcancía por redondeo** `/v4/roundup`. 5. **Presupuesto** `/v4/budget` + categoría por movimiento `/v4/tx/:id/category`, `/v4/tx/categories?ids=`. 6. **Extracto** `/v4/statement?month=` → CSV (sin fórmulas) y PDF (ventana de impresión). 7. **Comprobante verificable** `POST /v4/receipts`, público `GET /v4/receipts/:code`, verificación con `?recibo=CODE` sin sesión. 8. **Sesiones abiertas** `/v4/auth/sessions` (manda `X-Refresh-Token`). 9. **PIN + límite diario** `/v4/security`; envuelve `window.apiFetch`: si el servidor responde 403 `{pin_required}` pide el PIN y repite la misma petición con `{pin}` (sirve también para `/bank/transfer`). 10. **Reembolsos** `/v4/refunds` (+ `/give`).
+Historial: botones Comprobante, Categoría, Pedir reembolso (envíos propios ≤7 días), Devolver (recibidos ≤30 días). Avisos de solicitudes/reembolsos pendientes cada 90 s (insignias).
+Si una ruta no existe (404 HTML de Express) la pestaña dice "se está activando en el servidor".
+
+**Comprobado en vivo (sin sesión, 21-dic)**: las 33 rutas responden 401; `GET /v4/receipts/<falso>` → 404 "Comprobante no encontrado". Pruebas jsdom (11 casos) fuera del repo. `/v4/vault-ops` responde 503 "Servicio no disponible" (de antes, no de esta sesión).
+
+---
+
+### Sesión 30 — Interfaz de celular (dic-2026)
+
+Pedido del dueño: "la interfaz de celular se ve bien fea". Solo apariencia; ninguna función cambia.
+- `css/mobile.css` (cargado tras papu-plus2.css, todo dentro de `@media (max-width: 768px)`): cabecera en una sola fila (antes `style.css` ponía `flex-wrap: wrap` y la fila del usuario se montaba sobre el saludo; en celular se ocultan nick/saldo de la cabecera y quedan campana, ojo y perfil), título con puntos suspensivos, sin la franja vacía de abajo (en modo compacto del reproductor `#main-content` llega hasta la barra y el botón de música flota encima), login con "¿Eres nuevo?" centrado y sin el hueco del panel oculto, pestañas (`.pbx-tabs`, `.rk-tabs`, `.vault-tabs`, `.tabs-container`) deslizables, modales al ancho de la pantalla, inputs a 16 px.
+- `js/core/mobile-nav.js`: barra inferior (Inicio, Enviar, Historial, Mi Banco+, Menú) que llama a `showPage`/`toggleSidebar` de siempre; marca la sección abierta con MutationObserver; copia la insignia de Mi Banco+.
+- `papu-plus2.js`: Mi Banco+ ahora va dentro de `.page-inner` (antes quedaba pegado al borde, también en escritorio) y se marca `active` si se crea en la misma llamada a `showPage('pbx')` (antes podía abrir en blanco).
+Probado con capturas a 390 px (dashboard, transferir, historial, Mi Banco+, ranking, perfil, menú, login) y a 1280 px (escritorio sin cambios).
+
+---
+
 *Actualizar este archivo con cada cambio significativo.*

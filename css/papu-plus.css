@@ -1,0 +1,82 @@
+/* PapuPlus: análisis de movimientos, cobrar con QR, favoritos, modo privado */
+
+/* ── Modo privado: saldos borrosos hasta que lo apagues ── */
+html.pb-privacy [data-balance],
+html.pb-privacy [data-pusd],
+html.pb-privacy #header-user-balance,
+html.pb-privacy #bank-card-balance,
+html.pb-privacy #profile-balance,
+html.pb-privacy #vault-personal-balance,
+html.pb-privacy #pbp-analysis .pbp-stats b,
+html.pb-privacy #pbp-analysis .pbp-person,
+html.pb-privacy #pbp-analysis .pbp-chart-box,
+html.pb-privacy .tx-amount {
+    filter: blur(7px);
+    user-select: none;
+    transition: filter .2s ease;
+}
+.pbp-privacy-btn { color: var(--text-muted); }
+.pbp-privacy-btn[aria-pressed="true"] { color: var(--gold); }
+
+/* ── Favoritos y frecuentes ── */
+.user-select-card { position: relative; }
+.pbp-star {
+    position: absolute; top: 4px; right: 4px;
+    width: 26px; height: 26px; border: 0; border-radius: 50%;
+    background: rgba(0, 0, 0, .35); color: var(--text-muted);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 12px;
+}
+.pbp-star.on { color: var(--gold); }
+.pbp-star:hover { color: var(--gold); }
+.user-select-card.pbp-fav { border-color: rgba(255, 215, 0, .45); }
+.pbp-quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 4px; }
+.pbp-quick-label { font-size: 12px; color: var(--text-muted); }
+.pbp-chip {
+    border: 1px solid var(--dark-border); background: rgba(0, 212, 255, .06); color: inherit;
+    border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer;
+}
+.pbp-chip.fav { border-color: rgba(255, 215, 0, .45); }
+.pbp-chip i { font-size: 10px; opacity: .8; }
+.pbp-chip.fav i { color: var(--gold); opacity: 1; }
+.pbp-repeat {
+    margin-top: 6px; border: 1px solid var(--dark-border); background: transparent; color: var(--primary);
+    border-radius: 999px; padding: 3px 10px; font-size: 11px; cursor: pointer;
+}
+.pbp-repeat:hover { background: rgba(0, 212, 255, .08); }
+
+/* ── Cobrar con QR ── */
+.pbp-charge-btn { margin: 0 0 14px; font-size: 12px; }
+.pbp-modal {
+    position: fixed; inset: 0; z-index: 10050; background: rgba(0, 0, 0, .7);
+    display: flex; align-items: center; justify-content: center; padding: 14px;
+}
+.pbp-modal-card { width: 100%; max-width: 420px; max-height: 92vh; overflow-y: auto; }
+.pbp-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.pbp-modal-head h3 { margin: 0; font-size: 18px; }
+.pbp-muted { font-size: 12px; color: var(--text-muted); margin: 0 0 12px; }
+.pbp-qr { display: flex; justify-content: center; margin: 8px auto 10px; padding: 10px; background: #fff; border-radius: 12px; width: fit-content; min-height: 60px; color: #000; font-size: 12px; }
+.pbp-link { font-size: 11px; color: var(--text-muted); word-break: break-all; text-align: center; margin-bottom: 12px; }
+.pbp-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.pbp-actions .btn { font-size: 12px; }
+
+/* ── Análisis de movimientos ── */
+.pbp-analysis { margin-bottom: 16px; }
+.pbp-analysis-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.pbp-seg { display: inline-flex; border: 1px solid var(--dark-border); border-radius: 999px; overflow: hidden; }
+.pbp-seg button { border: 0; background: transparent; color: var(--text-muted); padding: 6px 12px; font-size: 12px; cursor: pointer; }
+.pbp-seg button.on { background: var(--primary); color: #000; font-weight: 700; }
+.pbp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.pbp-stats > div { background: rgba(255, 255, 255, .03); border: 1px solid var(--dark-border); border-radius: 12px; padding: 10px; }
+.pbp-stats small { display: block; font-size: 11px; color: var(--text-muted); }
+.pbp-stats b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.pbp-in { color: var(--secondary); }
+.pbp-out { color: var(--danger); }
+.pbp-chart-box { position: relative; height: 220px; }
+.pbp-top { margin-top: 10px; font-size: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pbp-top small { color: var(--text-muted); }
+.pbp-person { background: rgba(0, 212, 255, .06); border: 1px solid var(--dark-border); border-radius: 999px; padding: 3px 10px; }
+@media (max-width: 480px) {
+    .pbp-stats b { font-size: 13px; }
+    .pbp-chart-box { height: 180px; }
+}
