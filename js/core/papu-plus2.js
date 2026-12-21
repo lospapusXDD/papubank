@@ -191,11 +191,11 @@
         const sec = document.createElement('section');
         sec.className = 'page';
         sec.id = 'page-pbx';
-        sec.innerHTML = '<h2 class="section-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Mi Banco+</h2>' +
+        sec.innerHTML = '<div class="page-inner"><h2 class="section-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Mi Banco+</h2>' +
             '<div class="pbx-tabs" role="tablist">' + TABS.map(([id, ic, label]) =>
                 '<button type="button" role="tab" class="pbx-tab" data-tab="' + id + '" aria-selected="false"><i class="fa-solid ' + ic + '"></i> ' + label +
                 (id === 'requests' || id === 'refunds' ? ' <span class="pbx-badge" data-badge="' + id + '" hidden></span>' : '') + '</button>').join('') +
-            '</div><div id="pbx-body" class="pbx-body"></div>';
+            '</div><div id="pbx-body" class="pbx-body"></div></div>';
         hist.insertAdjacentElement('afterend', sec);
         sec.querySelector('.pbx-tabs').addEventListener('click', (e) => {
             const b = e.target.closest('[data-tab]');
