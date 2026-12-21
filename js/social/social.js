@@ -874,42 +874,28 @@ async function _fetchCouponsState() {
 }
 
 async function redeemCouponUI() {
-    if (!currentUser || !window._db) return;
+    if (!currentUser) return;
     const input = document.getElementById('coupon-code-input');
-    const code = (input?.value || '').trim().toUpperCase();
+    const code = (input?.value || '').trim().toUpperCase().replace(/\s+/g, '');
     if (!code) { showToast && showToast('Escribe un código de cupón', '#ff4466'); return; }
 
+    // El canje se hace en el servidor (POST /api/cupones/canjear): revisa pausa, vencimiento,
+    // usos máximos y uno por persona, y abona el premio. El navegador ya no suma saldo.
+    const call = window.apiFetch || (typeof apiFetch === 'function' ? apiFetch : null);
+    if (!call) { showToast && showToast('Sin conexión al servidor', '#ff4466'); return; }
     try {
-        const { defs, claims } = await _fetchCouponsState();
-        const def = defs[code];
-        if (!def) { showToast && showToast('Cupón no válido o no existe', '#ff4466'); return; }
-
-        const usedSet = claims[code] || new Set();
-        if (usedSet.has(currentUser.nick)) { showToast && showToast('Ya canjeaste este cupón', '#ffaa00'); return; }
-        if (def.maxUses > 0 && usedSet.size >= def.maxUses) { showToast && showToast('Este cupón alcanzó el límite de usos', '#ff4466'); return; }
-
-        const amt = Number(def.amount) || 0;
-        if (amt <= 0) return;
-
-        if (def.currency === 'pusd') {
-            await window._fbUpdateDoc(window._fbDoc(window._db, 'users', currentUser.nick), { pusd_balance: window._fbIncrement(amt) });
-            currentUser.pusdBalance = (parseFloat(currentUser.pusdBalance) || 0) + amt;
-        } else {
-            await window._fbUpdateDoc(window._fbDoc(window._db, 'bank_accounts', currentUser.nick), { balance: window._fbIncrement(amt) });
-        }
-
-        const claimMsg = '[COUPON_CLAIM] ' + JSON.stringify({ code, nick: currentUser.nick, ts: Date.now() });
-        await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
-            from: currentUser.nick, fromNick: currentUser.nick, to: currentUser.nick, toNick: currentUser.nick,
-            msg: claimMsg, text: claimMsg, timestamp: window._fbServerTimestamp(), read: true
-        });
-        await addTx({ type: 'Cupón', from: 'Sistema', to: currentUser.nick, amount: amt, note: `Cupón canjeado: ${code} (${def.currency === 'pusd' ? 'P-USD' : 'PPC'})` });
-
+        const r = await call('POST', '/cupones/canjear', { code });
+        const amt = Number(r && r.amount) || 0;
+        const cur = r && r.currency === 'pusd' ? 'P-USD' : 'PPC';
+        if (r && r.currency === 'pusd' && amt) currentUser.pusdBalance = (parseFloat(currentUser.pusdBalance) || 0) + amt;
         if (input) input.value = '';
-        showToast && showToast(`🎉 ¡Cupón ${code} canjeado! +${amt.toLocaleString()} ${def.currency === 'pusd' ? 'P-USD' : 'PPC'}`, '#00ffaa');
+        const msg = (r && r.message) || `🎉 ¡Cupón ${code} canjeado! +${amt.toLocaleString()} ${cur}`;
+        showToast && showToast(msg.startsWith('🎉') ? msg : '🎉 ' + msg, '#00ffaa');
         if (window.loadDashboard) window.loadDashboard();
     } catch (e) {
-        showToast && showToast('Error: ' + e.message, '#ff4466');
+        const st = e && e.status;
+        const txt = st === 0 ? 'Sin conexión al servidor' : st === 401 ? 'Inicia sesión para canjear' : (e && e.message) || 'No se pudo canjear';
+        showToast && showToast(txt, st === 409 ? '#ffaa00' : '#ff4466');
     }
 }
 

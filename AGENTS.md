@@ -776,4 +776,10 @@ Probado con capturas a 390 px (dashboard, transferir, historial, Mi Banco+, rank
 
 ---
 
+### Sesión 31 — Cupones canjeados en el servidor (dic-2026)
+
+Pedido del dueño ("Cambiar la web"). Antes `redeemCouponUI` (js/social/social.js) leía los `[COUPON_DEF]` de los mensajes y sumaba el saldo desde el navegador, así que cualquiera podía inventarse un cupón. Ahora llama a `POST /api/cupones/canjear {code}` (ruta de la fase 4 de PapuAdmin en el servidor de la PC): el servidor revisa pausa, vencimiento, usos máximos y uno por persona, abona el premio, deja el movimiento "Cupón" y el `[COUPON_CLAIM]`. Respuesta `{ok, code, amount, currency, message}`; errores `{error}` con 401/403/404/409/410. Crear cupones desde la web (admin) sigue igual. `social.js?v=37`.
+
+---
+
 *Actualizar este archivo con cada cambio significativo.*
