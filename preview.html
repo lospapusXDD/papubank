@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><title>preview movil</title>
+<style>
+body{margin:0;background:#222;color:#eee;font:14px sans-serif;display:flex;gap:16px;padding:8px;align-items:flex-start}
+iframe{border:1px solid #555;background:#000;flex:none}
+#bar{position:fixed;bottom:0;left:0;right:0;background:#111;padding:4px;font-size:11px}
+</style></head><body>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var nick = 'PapuPreview';
+  if (q.get('login') !== '1') {
+    localStorage.setItem('papubank_jwt', 'preview.preview.preview');
+    localStorage.setItem('papusbank_session_v1', JSON.stringify({ nick: nick }));
+    localStorage.setItem('papubank_snap_v1', JSON.stringify({ v: 1, nick: nick, ts: Date.now(),
+      user: { nick: nick, rank: 'Papu Supremo', level: 27, xp: 4200, karma: 88, pusdBalance: 1520,
+              avatar: 'assets/avatars/avt_1.jpg', gender: 'm', boughtRanks: [] },
+      bank: { balance: 12450780, tx_count: 342, txCount: 342, total_in: 30500000, totalIn: 30500000,
+              total_out: 18049220, totalOut: 18049220, loan_amount: 0, loanAmount: 0 } }));
+  } else {
+    ['papubank_jwt','papusbank_session_v1','papubank_snap_v1','papus_session_v2','papubank_refresh'].forEach(function(k){localStorage.removeItem(k);});
+  }
+  var w = parseInt(q.get('w') || '390', 10), h = parseInt(q.get('h') || '844', 10);
+  var page = q.get('p') || 'dashboard';
+  var f = document.createElement('iframe');
+  f.width = w; f.height = h; f.src = 'index.html';
+  f.onload = function(){
+    var tries = 0;
+    (function go(){
+      var win = f.contentWindow;
+      if (page !== 'dashboard' && win && typeof win.showPage === 'function' && win.document.getElementById('auth-overlay') && win.document.getElementById('auth-overlay').style.display === 'none') {
+        try { win.showPage(page); } catch(e) {}
+        if (q.get('menu') === '1') { try { var b = win.document.querySelector('.mobile-menu-btn, .hamburger, #menu-toggle, .menu-toggle'); if (b) b.click(); } catch(e) {} }
+        return;
+      }
+      if (q.get('menu') === '1' && page === 'dashboard' && tries > 8) { try { var b2 = win.document.querySelector('.mobile-menu-btn, .hamburger, #menu-toggle, .menu-toggle'); if (b2) b2.click(); } catch(e) {} return; }
+      if (tries++ < 60) setTimeout(go, 250);
+    })();
+  };
+  document.body.appendChild(f);
+})();
+</script>
+</body></html>

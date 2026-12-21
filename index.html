@@ -65,7 +65,7 @@
 <script>
 // Si hay sesión guardada no mostramos el login mientras arranca (evita el parpadeo)
 try{var _s=localStorage.getItem('papubank_snap_v1');if(_s&&localStorage.getItem('papubank_jwt'))document.documentElement.classList.add('pb-resume');}catch(e){}
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+/* preview: sin service worker */
 window._deferredPWA = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window._deferredPWA = e; });
 function installPapusBankPWA() {
@@ -2172,7 +2172,7 @@ function installPapusBankPWA() {
      API BRIDGE (replaces Firebase — same interface, backend calls)
 ════════════════════════════════════════════════════════════ -->
 <script>
-  const API_BASE = 'https://papusbank.serveousercontent.com/api';
+  const API_BASE = 'https://preview.invalid/api';
   window._apiToken = localStorage.getItem('papubank_jwt') || null;
 
   window._apiCache = {};
