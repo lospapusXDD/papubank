@@ -129,7 +129,7 @@ cd /home/mmmmmm/.gemini/antigravity/scratch && tar -xzf $BK/api-pre-$M-$TS.tgz &
 kill $(systemctl show papusbank -p MainPID --value)
 ```
 
-Las tablas nuevas (`auth_refresh_tokens`, `money_audit`, `vault_ops`) se crean solas la primera vez que se usan (`CREATE TABLE IF NOT EXISTS`).
+Las tablas nuevas (`auth_refresh_tokens`, `money_audit`) se crean solas la primera vez que se usan (`CREATE TABLE IF NOT EXISTS`). `vault_ops` ya existe en el servidor (id, vault_id, nick, type, amount, note, created_at) y `vault_ops_v4.js` solo la lee: no crea ni cambia nada (en papus la tabla es del usuario `postgres`, así que cualquier cambio de esquema allí fallaría).
 
 ## 7. Pruebas rápidas después del reinicio
 
