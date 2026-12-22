@@ -1,0 +1,156 @@
+/* PapusBank · reto 3: Papu Club + personalización nueva (css/papu-plus3.css) */
+
+/* ── Tamaño de letra ── */
+html[data-pb-font="s"] .page-inner { zoom: 0.92; }
+html[data-pb-font="l"] .page-inner { zoom: 1.12; }
+
+.pbz-hide { display: none !important; }
+.pbz-sub { font-size: 12px; color: var(--text-muted); }
+.pbz-danger { color: var(--danger) !important; }
+
+/* ── Emoji en el envío ── */
+.pbz-emojis { display: flex; flex-wrap: wrap; gap: 6px; }
+.pbz-em {
+  min-width: 40px; height: 40px; padding: 0 10px; border-radius: 12px; font-size: 20px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--dark-border, rgba(255, 255, 255, 0.1)); color: var(--text-main, #fff);
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.pbz-em:first-child { font-size: 12px; font-weight: 700; }
+.pbz-em:active { transform: scale(0.92); }
+.pbz-em.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 16%, transparent); }
+.pbz-tx-emoji { display: inline-block; font-size: 20px; margin-right: 6px; vertical-align: -3px; }
+
+/* ── Historial con filtros ── */
+.pbz-hf { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; padding: 12px !important; }
+.pbz-hf-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.pbz-hf-row > * { flex: 1 1 140px; min-width: 0; }
+.pbz-hf-l { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--text-muted); }
+.pbz-hf-foot { align-items: center; justify-content: space-between; }
+.pbz-hf-foot > * { flex: 0 1 auto; }
+
+/* ── Préstamo por vencer y recordatorio 2FA ── */
+.pbz-due { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.pbz-due-row {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px;
+  background: rgba(255, 196, 0, 0.1); border: 1px solid rgba(255, 196, 0, 0.45); color: var(--text-main, #fff); font-size: 13px;
+}
+.pbz-due-row > i { color: var(--gold, #ffc400); font-size: 18px; }
+.pbz-due-row > span { flex: 1; }
+.pbz-2fa { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 12px 14px !important; }
+.pbz-2fa > i { font-size: 22px; color: var(--secondary); }
+.pbz-2fa > div { flex: 1; min-width: 0; }
+
+/* ── Accesos rápidos ── */
+.pbz-atajos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
+.pbz-sc {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 72px; padding: 10px 4px;
+  border-radius: 16px; cursor: pointer; color: var(--text-main, #fff); font-size: 12px; font-weight: 700;
+  background: color-mix(in srgb, var(--primary) 9%, rgba(8, 14, 28, 0.6)); border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+  transition: transform 0.12s ease;
+}
+.pbz-sc i { font-size: 20px; color: var(--primary); }
+.pbz-sc:active { transform: scale(0.95); }
+.pbz-pinned { outline: 1px dashed color-mix(in srgb, var(--primary) 50%, transparent); outline-offset: 4px; border-radius: 18px; }
+
+/* ── Papu Club ── */
+.pbz-goal { padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--dark-border, rgba(255, 255, 255, 0.08)); margin-bottom: 10px; }
+.pbz-goal.done { border-color: color-mix(in srgb, var(--secondary) 60%, transparent); }
+.pbz-goal-top { display: flex; align-items: center; gap: 12px; }
+.pbz-goal-top > div { flex: 1; min-width: 0; }
+.pbz-goal-em { font-size: 30px; line-height: 1; }
+.pbz-goal-pct { font-size: 18px; color: var(--primary); }
+.pbz-bar { margin: 10px 0; height: 10px; }
+.pbz-bar span { background: linear-gradient(90deg, var(--primary), var(--secondary)) !important; }
+
+.pbz-month-pick { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+.pbz-chip {
+  flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; cursor: pointer; font-size: 12px; font-weight: 700; text-transform: capitalize;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--dark-border, rgba(255, 255, 255, 0.1)); color: var(--text-muted);
+}
+.pbz-chip.on { background: var(--primary); color: #001018; border-color: var(--primary); }
+.pbz-wrapped { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.pbz-slide {
+  display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 18px; min-height: 120px;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--primary) 22%, transparent), color-mix(in srgb, var(--secondary) 14%, transparent));
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  animation: pbz-in 0.45s ease both; animation-delay: calc(var(--i) * 70ms);
+}
+.pbz-slide i { font-size: 20px; color: var(--primary); }
+.pbz-slide span { font-size: 12px; color: var(--text-muted); text-transform: none; }
+.pbz-slide span::first-letter { text-transform: uppercase; }
+.pbz-slide b { font-size: 18px; line-height: 1.25; word-break: break-word; }
+@keyframes pbz-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+.pbz-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.pbz-badge {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 14px 10px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--dark-border, rgba(255, 255, 255, 0.08)); opacity: 0.75;
+}
+.pbz-badge .pbx-bar { width: 100%; }
+.pbz-badge.on { opacity: 1; border-color: color-mix(in srgb, var(--gold, #ffc400) 55%, transparent); background: rgba(255, 196, 0, 0.06); }
+.pbz-badge.new { animation: pbz-glow 1.6s ease 2; }
+.pbz-badge-ic { font-size: 34px; filter: grayscale(1); }
+.pbz-badge.on .pbz-badge-ic { filter: none; }
+@keyframes pbz-glow { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold, #ffc400) 60%, transparent); } }
+
+.pbz-rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pbz-rank li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); }
+.pbz-rank li.me { border: 1px solid var(--primary); }
+.pbz-rank li b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pbz-pos { width: 28px; text-align: center; font-weight: 800; }
+
+/* ── Efectos ── */
+.pbz-rain { position: fixed; inset: 0; pointer-events: none; z-index: 99990; overflow: hidden; }
+.pbz-rain span { position: absolute; top: -40px; animation: pbz-fall 1.6s cubic-bezier(0.3, 0.6, 0.5, 1) forwards; }
+@keyframes pbz-fall { to { transform: translateY(110vh) rotate(260deg); opacity: 0.2; } }
+.pbz-bolt { position: fixed; inset: 0; pointer-events: none; z-index: 99990; display: grid; place-items: center; animation: pbz-flash 0.8s ease forwards; }
+.pbz-bolt span { font-size: 140px; filter: drop-shadow(0 0 30px #ffe066); animation: pbz-zap 0.8s ease forwards; }
+@keyframes pbz-flash { 0% { background: rgba(255, 240, 160, 0.55); } 30% { background: rgba(255, 240, 160, 0); } 45% { background: rgba(255, 240, 160, 0.35); } 100% { background: transparent; } }
+@keyframes pbz-zap { 0% { transform: scale(0.4); opacity: 0; } 30% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+.pbz-pop {
+  position: fixed; left: 50%; top: 45%; z-index: 99991; pointer-events: none; font-size: 110px; line-height: 1;
+  transform: translate(-50%, -50%); animation: pbz-pop 1.5s cubic-bezier(0.2, 1.4, 0.4, 1) forwards; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.45));
+}
+.pbz-pop.still { animation: pbz-fade 1.5s ease forwards; }
+@keyframes pbz-pop { 0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; } 25% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; } 70% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -70%) scale(0.9); opacity: 0; } }
+@keyframes pbz-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ── Estudio: pestañas nuevas ── */
+.pbz-li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 13px; }
+.pbz-li.off > span:first-child { opacity: 0.5; text-decoration: line-through; }
+.pbz-li-b { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.pbz-li-b .ps-ghost { padding: 6px 9px; }
+.pbz-li-b .ps-ghost[disabled] { opacity: 0.3; cursor: default; }
+.pbz-tog { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.pbz-pin { font-size: 11px; color: var(--primary); }
+.pbz-sc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.pbz-sc-opt {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 14px; cursor: pointer;
+  font-size: 12px; color: var(--text-main, #fff); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--dark-border, rgba(255, 255, 255, 0.1));
+}
+.pbz-sc-opt i { font-size: 18px; color: var(--text-muted); }
+.pbz-sc-opt.on { border-color: var(--primary); }
+.pbz-sc-opt.on i { color: var(--primary); }
+.pbz-sc-opt b { position: absolute; top: 4px; right: 6px; font-size: 10px; color: var(--primary); }
+.pbz-sel { max-width: 220px; height: 38px; padding: 6px 10px; }
+
+/* ── Tarjeta con foto ── */
+.bank-card.pbz-has-photo, .ps-cc.pbz-has-photo {
+  background-image: linear-gradient(135deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.25)), var(--pbz-card-photo) !important;
+  background-size: cover !important; background-position: center !important;
+}
+
+/* ── Celular ── */
+@media (max-width: 480px) {
+  .pbz-atajos { gap: 6px; }
+  .pbz-sc { min-height: 64px; font-size: 11px; border-radius: 14px; }
+  .pbz-wrapped { grid-template-columns: 1fr 1fr; }
+  .pbz-slide { min-height: 104px; padding: 12px; }
+  .pbz-slide b { font-size: 15px; }
+  .pbz-badges { grid-template-columns: 1fr 1fr; }
+  .pbz-li { flex-wrap: wrap; }
+  .pbz-due-row { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pbz-slide, .pbz-badge.new { animation: none; }
+}

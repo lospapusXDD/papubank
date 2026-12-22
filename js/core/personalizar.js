@@ -142,7 +142,8 @@
             ((!window.pbRtxAllowed || window.pbRtxAllowed()) ? '<div class="ps-rtx-prev"><div class="ps-rtx-prev-art" aria-hidden="true"><i></i><i></i><i></i></div><div class="ps-rtx-prev-txt"><b><span class="ps-rtx-chip">RTX</span>Modo RTX · solo PC</b>Nebulosa 3D en tiempo real (WebGL), partículas 3D que reaccionan al mouse, tarjetas con inclinación 3D y reflejo, saldo holográfico, relámpagos y transiciones de luz. Calidad automática según tu equipo' + ((window.pbRtx && window.pbRtx.tierName && window.pbRtx.tierName()) ? ': ahora <em class="ps-rtx-tier">' + window.pbRtx.tierName() + '</em>' : '') + '.</div></div>' : '') +
             '<p class="ps-hint"><b>Mega optimizado</b>: casi sin animaciones, sin desenfoques y con efectos mínimos; limpio y muy ligero. <b>Intermedio</b>: vidrio, animaciones y transiciones, pensado para ir fluido en celulares de gama media. <b>Máximo</b>: todo al máximo (vidrio, fondos animados, entradas, efectos al pasar o pulsar, partículas). <b>Modo RTX</b> (solo PC): lo más espectacular, con gráficos 3D en tiempo real; se ajusta solo para ir fluido. Si no eliges, se escoge solo según tu equipo. Tu elección se guarda en este dispositivo.</p>' +
             '<div class="ps-row"><span>Vidrio</span><input type="range" min="0" max="24" value="' + P.glass + '" data-range="glass"><b>' + P.glass + 'px</b></div></div>';
-        if (tab === 'tarjeta') return '<div class="ps-card"><h3><i class="fa-solid fa-credit-card"></i> Tu tarjeta</h3><p class="ps-hint">Cambia el diseño de la tarjeta del Dashboard.</p><div class="ps-cards">' +
+        if (window.PBStudioPlus && window.PBStudioPlus.has(tab)) return window.PBStudioPlus.panel(tab);
+        if (tab === 'tarjeta') return (window.PBStudioPlus ? window.PBStudioPlus.extra('tarjeta') : '') + '<div class="ps-card"><h3><i class="fa-solid fa-credit-card"></i> Tu tarjeta</h3><p class="ps-hint">Cambia el diseño de la tarjeta del Dashboard.</p><div class="ps-cards">' +
             CARDS.map((c) => '<button class="ps-cardopt ' + (P.card === c.k ? 'on' : '') + '" data-card="' + c.k + '"><span class="ps-cc" data-pb-card="' + c.k + '"><i class="ps-cc-chip"></i><b>PAPUSBANK</b><em>•••• 4242</em></span><span>' + c.n + '</span></button>').join('') + '</div></div>';
         return '';
     }
@@ -157,7 +158,7 @@
         const inner = page.querySelector('.page-inner');
         inner.innerHTML = '<div class="ps-wrap"><div class="ps-head"><div><div class="ps-kicker">Estudio</div><h2>Personaliza tu PapusBank</h2><p>Todo cambia al instante. Se guarda en este dispositivo.</p></div>' +
             '<button class="ps-ghost" id="ps-reset"><i class="fa-solid fa-rotate-left"></i> Restablecer</button></div>' +
-            '<div class="ps-tabs" role="tablist">' + [['tema', 'fa-palette', 'Tema'], ['fondo', 'fa-image', 'Fondo'], ['ambiente', 'fa-wand-magic-sparkles', 'Ambiente'], ['interfaz', 'fa-sliders', 'Interfaz'], ['tarjeta', 'fa-credit-card', 'Tarjeta']]
+            '<div class="ps-tabs" role="tablist">' + [['tema', 'fa-palette', 'Tema'], ['fondo', 'fa-image', 'Fondo'], ['ambiente', 'fa-wand-magic-sparkles', 'Ambiente'], ['interfaz', 'fa-sliders', 'Interfaz'], ['tarjeta', 'fa-credit-card', 'Tarjeta']].concat(window.PBStudioPlus ? window.PBStudioPlus.tabs() : [])
                 .map(([k, i, n]) => '<button role="tab" data-tab="' + k + '" class="' + (tab === k ? 'on' : '') + '"><i class="fa-solid ' + i + '"></i><span>' + n + '</span></button>').join('') + '<i class="ps-tab-ink"></i></div>' +
             '<div class="ps-body"><div class="ps-panel" id="ps-panel">' + panel() + '</div>' + preview() + '</div></div>';
         moveInk(); wire(inner);
@@ -165,6 +166,7 @@
     function moveInk() { const on = document.querySelector('.ps-tabs button.on'), ink = document.querySelector('.ps-tab-ink'); if (on && ink) { ink.style.width = on.offsetWidth + 'px'; ink.style.transform = 'translateX(' + on.offsetLeft + 'px)'; } }
     function refresh() { const p = E('ps-panel'); if (!p) return; const y = window.scrollY; render(); window.scrollTo(0, y); }
     function wire(el) {
+        if (window.PBStudioPlus) window.PBStudioPlus.wire(el, tab, refresh);
         el.querySelectorAll('.ps-tabs button').forEach((b) => b.onclick = () => { tab = b.dataset.tab; render(); });
         el.querySelectorAll('.ps-theme').forEach((b) => b.onclick = () => { if (typeof applyTheme === 'function') applyTheme(b.dataset.theme); P.accent = null; P.accent2 = null; save(); applyAll(); refresh(); });
         el.querySelectorAll('.ps-sw button').forEach((b) => b.onclick = () => { P[b.parentElement.dataset.acc] = b.dataset.c; save(); applyAccent(); refresh(); });
@@ -187,6 +189,15 @@
     const _load = window.loadSavedTheme;
     if (typeof _load === 'function') window.loadSavedTheme = function () { _load.apply(this, arguments); applyAccent(); applyBg(); };
     window.loadThemesPage = render;
+    // Reto 3: lo usa js/core/personalizar-plus.js (cuenta, estilos guardados, tarjeta con foto)
+    window.PBStudio = {
+        get: () => Object.assign({}, P),
+        set: (next) => { Object.assign(P, DEF, next || {}); save(); applyAll(); },
+        DEF: Object.assign({}, DEF),
+        applyAll: () => applyAll(),
+        refresh: () => refresh(),
+        cardPreviewHTML: () => preview()
+    };
     window.addEventListener('resize', moveInk);
     const _show = window.showPage;
     window.showPage = function (id) {
