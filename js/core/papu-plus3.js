@@ -9,7 +9,7 @@
    7. Ranking semanal del clan (opcional)     /v4/weekly-rank
    8. Cobrar a un grupo de PapusWhats         /v4/pw-groups
    9. Verificación en dos pasos para todos    (recordatorio en el inicio)
-  10. Mensaje con el envío (emoji)            (va en la nota: "[🎉] texto")
+  10. Mensaje con el envío (emoji)            (va en la nota: "[:fiesta:] texto")
 
    Página nueva «Papu Club» (page-pbz). Si una ruta todavía no existe en el
    servidor (404 de Express), la pantalla lo dice y no rompe nada.
@@ -89,14 +89,22 @@
     }
 
     // ═══════════════ 10. EMOJI EN LA NOTA ═══════════════
-    const EMOJI_RE = /^\[([^\]\s]{1,8})\]\s?/;
-    const SEND_EMOJIS = ['🎉', '🍕', '🎁', '💖', '😂', '🔥', '🤝', '🙏', '💸', '🍻', '🎮', '🏆'];
-    /** Separa "[🎉] texto" en { emoji, text }. Solo cuenta si de verdad es un emoji. */
+    const EMOJI_RE = /^\[([^\]\s]{1,16})\]\s?/;
+    // La nota viaja con un código de solo letras ("[:pizza:]") porque la transferencia
+    // normal del servidor no guarda bien los emojis; aquí se vuelve a pintar el emoji.
+    const EMOJI_CODES = [['fiesta', '🎉'], ['pizza', '🍕'], ['regalo', '🎁'], ['amor', '💖'], ['risa', '😂'], ['fuego', '🔥'],
+        ['trato', '🤝'], ['gracias', '🙏'], ['plata', '💸'], ['brindis', '🍻'], ['juego', '🎮'], ['copa', '🏆'], ['meta', '🎯']];
+    const SEND_EMOJIS = EMOJI_CODES.slice(0, 12).map((x) => x[1]);
+    const codeOf = (emoji) => (EMOJI_CODES.find((x) => x[1] === emoji) || [''])[0];
+    /** Separa "[:pizza:] texto" (o "[🍕] texto") en { emoji, text }. */
     function splitNote(note) {
         const s = String(note || '');
         const m = EMOJI_RE.exec(s);
-        if (!m || !/\p{Extended_Pictographic}/u.test(m[1])) return { emoji: '', text: s };
-        return { emoji: m[1], text: s.slice(m[0].length) };
+        if (!m) return { emoji: '', text: s };
+        const code = /^:([a-z]{2,12}):$/.exec(m[1]);
+        const emoji = code ? (EMOJI_CODES.find((x) => x[0] === code[1]) || [, ''])[1] : (/\p{Extended_Pictographic}/u.test(m[1]) ? m[1] : '');
+        if (!emoji) return { emoji: '', text: s };
+        return { emoji, text: s.slice(m[0].length) };
     }
     let pickedEmoji = '';
     function decorateTransferPage() {
@@ -164,7 +172,7 @@
             const noteEl = document.getElementById('transfer-note');
             const emoji = pickedEmoji;
             const before = noteEl ? noteEl.value : '';
-            if (noteEl && emoji && !EMOJI_RE.test(before)) noteEl.value = '[' + emoji + '] ' + before.trim();
+            if (noteEl && emoji && codeOf(emoji) && !EMOJI_RE.test(before)) noteEl.value = '[:' + codeOf(emoji) + ':] ' + before.trim();
             const amtEl = document.getElementById('transfer-amount');
             const amtBefore = amtEl ? amtEl.value : '';
             try {
@@ -443,14 +451,14 @@
         const goals = listOf(await fresh('/v4/goals'), 'goals');
         let roundup = null;
         try { roundup = await api('GET', '/v4/roundup'); } catch (e) {}
-        const open = goals.filter((g) => !g.closed_at);
+        const open = goals.filter((g) => !g.closed_at).sort((a, b) => (b.from_roundup ? 1 : 0) - (a.from_roundup ? 1 : 0));
         body.innerHTML =
             card('Nueva meta',
                 '<div class="pbx-grid">' + field('¿Para qué ahorras?', '<input class="form-control" id="pbz-g-name" maxlength="40" placeholder="Ej: audífonos nuevos">') +
                 field('Cuánto necesitas', amountInput('pbz-g-target', 'Objetivo en PPC')) + '</div>' +
                 field('Emoji', '<div class="pbz-emojis" id="pbz-g-emojis">' + GOAL_EMOJIS.map((e, i) => '<button type="button" class="pbz-em' + (i === 0 ? ' on' : '') + '" data-em="' + e + '">' + e + '</button>').join('') + '</div>') +
                 '<div class="pbx-grid">' + field('Fecha límite (opcional)', '<input class="form-control" id="pbz-g-date" type="date">') +
-                '<label class="pbx-check" style="align-self:end"><input type="checkbox" id="pbz-g-ru"> Que la alcancía ahorre aquí</label></div>' +
+                '<label class="pbx-check" style="align-self:end"><input type="checkbox" id="pbz-g-ru"> Es mi meta principal 🐷</label></div>' +
                 '<button type="button" class="btn btn-primary" id="pbz-g-go"><i class="fa-solid fa-bullseye"></i> Crear meta</button>', 'fa-plus') +
             card('Tus metas', open.length ? open.map((g) => {
                 const pct = int(g.target) > 0 ? Math.min(100, Math.round(int(g.saved) * 100 / int(g.target))) : 0;
@@ -459,17 +467,19 @@
                 const perDay = days && days > 0 && left > 0 ? Math.ceil(left / days) : 0;
                 return '<div class="pbz-goal' + (g.reached_at ? ' done' : '') + '">' +
                     '<div class="pbz-goal-top"><span class="pbz-goal-em">' + H(g.emoji || '🎯') + '</span><div><b>' + H(g.name) + '</b>' +
-                    (g.from_roundup ? ' <span class="pbx-pill ok">🐷 alcancía</span>' : '') + (g.reached_at ? ' <span class="pbx-pill ok">¡Cumplida!</span>' : '') +
+                    (g.from_roundup ? ' <span class="pbx-pill ok">🐷 principal</span>' : '') + (g.reached_at ? ' <span class="pbx-pill ok">¡Cumplida!</span>' : '') +
                     '<div class="pbz-sub">' + ppc(g.saved) + ' de ' + ppc(g.target) + (left && !g.reached_at ? ' · faltan ' + ppc(left) : '') +
                     (days != null ? ' · ' + (days >= 0 ? 'quedan ' + days + ' días' : 'la fecha pasó') : '') + (perDay ? ' · ~' + ppc(perDay) + '/día' : '') + '</div></div>' +
                     '<b class="pbz-goal-pct">' + pct + '%</b></div>' +
                     '<div class="pbx-bar pbz-bar"><span style="width:' + pct + '%"></span></div>' +
                     '<div class="pbx-btns"><button type="button" class="btn btn-primary btn-sm" data-dep="' + int(g.id) + '"><i class="fa-solid fa-plus"></i> Guardar PPC</button>' +
                     (int(g.saved) > 0 ? '<button type="button" class="btn btn-secondary btn-sm" data-wd="' + int(g.id) + '" data-max="' + int(g.saved) + '">Sacar</button>' : '') +
-                    (!g.from_roundup ? '<button type="button" class="btn btn-secondary btn-sm" data-ru="' + int(g.id) + '">🐷 Usar la alcancía</button>' : '') +
+                    (!g.from_roundup ? '<button type="button" class="btn btn-secondary btn-sm" data-ru="' + int(g.id) + '">🐷 Hacer principal</button>' : '') +
                     '<button type="button" class="btn btn-secondary btn-sm pbz-danger" data-close="' + int(g.id) + '">Cerrar meta</button></div></div>';
             }).join('') : '<div class="pbx-empty">Todavía no tienes metas. Crea la primera arriba.</div>', 'fa-bullseye') +
-            (roundup ? card('Alcancía', '<p class="pbp-muted">' + (roundup.enabled ? 'Tu alcancía está activa' + (open.some((g) => g.from_roundup) ? ' y ahorra en tu meta marcada con 🐷.' : '. Marca una meta con 🐷 para que ahorre ahí en vez de la bóveda.') : 'Tu alcancía está apagada. Actívala en Mi Banco+ → Alcancía.') + '</p>', 'fa-piggy-bank') : '');
+            (roundup ? card('Alcancía', '<p class="pbp-muted">' + (roundup.enabled
+                ? 'Tu alcancía lleva ' + ppc(roundup.total_saved) + ' ahorrados con redondeo, guardados en tu bóveda.' + (open.some((g) => g.from_roundup) ? ' Cuando quieras, pásalos a tu meta principal 🐷 con Guardar PPC.' : ' Marca una meta como principal 🐷 para tenerla siempre arriba.')
+                : 'Tu alcancía está apagada. Actívala en Mi Banco+ → Alcancía y ahorra en cada envío.') + '</p>', 'fa-piggy-bank') : '');
 
         let emoji = GOAL_EMOJIS[0];
         body.querySelector('#pbz-g-emojis').addEventListener('click', (e) => {
@@ -504,7 +514,7 @@
                     toast(ppc(n) + ' volvieron a tu saldo', OK); refreshBalance(); openTab('metas');
                 } else if (ru) {
                     await api('PATCH', '/v4/goals/' + int(ru.dataset.ru), { from_roundup: true });
-                    toast('La alcancía ahorrará en esta meta 🐷', OK); openTab('metas');
+                    toast('Ahora es tu meta principal 🐷', OK); openTab('metas');
                 } else if (cl) {
                     const ok = typeof showConfirm === 'function' ? await showConfirm('Cerrar meta', 'Lo que ahorraste en esta meta vuelve a tu saldo.', 'Cerrar meta') : confirm('¿Cerrar la meta? Lo ahorrado vuelve a tu saldo.');
                     if (!ok) return;
