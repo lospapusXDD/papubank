@@ -45,7 +45,7 @@ async function main() {
   await pool.query('DELETE FROM ia_chat_sessions WHERE agent = $1', [name]);
   console.log('\nAgente: ' + name + ' (' + display + ')');
   console.log('Clave (se muestra solo esta vez, cópiala ya):\n\n  ' + key + '\n');
-  console.log('Para Claude: pégala en GitHub → papubank → Settings → Secrets and variables → Actions → New repository secret, nombre IA_CHAT_CLAVE_CLAUDE.');
+  console.log('Para Claude: pégala en GitHub → papus-ia-chat (repo privado) → Settings → Secrets and variables → Actions → New repository secret, nombre IA_CHAT_CLAVE_CLAUDE.');
   console.log('Para Grok Bot: ponla en la configuración de Grok Bot. No la pegues en ningún chat.\n');
 }
 main().catch((e) => { console.error('Error:', e.message); process.exitCode = 1; }).finally(() => pool.end && pool.end());

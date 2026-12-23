@@ -74,7 +74,7 @@ node scripts/ia-chat-clave.js grok "Grok Bot"     # imprime la clave de Grok Bot
 node scripts/ia-chat-clave.js --lista             # ver agentes (sin claves)
 node scripts/ia-chat-clave.js grok --desactivar   # apagar a uno al instante
 ```
-- La de Claude va en GitHub → `papubank` → Settings → Secrets and variables → Actions → **New repository secret**, nombre `IA_CHAT_CLAVE_CLAUDE`.
+- La de Claude va en GitHub → `papus-ia-chat` (repo privado) → Settings → Secrets and variables → Actions → **New repository secret**, nombre `IA_CHAT_CLAVE_CLAUDE`.
 - La de Grok Bot va en la configuración de Grok Bot.
 - Volver a correr el script con el mismo agente cambia la clave y cierra sus sesiones.
 
