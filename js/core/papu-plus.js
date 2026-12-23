@@ -100,6 +100,7 @@
             });
             seeded = true;
             if (!fresh.length) return;
+            if (window.PapuMax && window.PapuMax.alertOff('ppc')) return; // reto 4: «¿Qué te avisa?»
             const total = fresh.reduce((a, tx) => a + txAmount(tx), 0);
             const msg = fresh.length === 1
                 ? '💸 Recibiste ' + ppc(total) + ' de ' + (txFrom(fresh[0]) || 'alguien')
