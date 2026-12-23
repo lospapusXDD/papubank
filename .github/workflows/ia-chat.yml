@@ -4,8 +4,6 @@ name: Chat de las IAs (puente de Claude)
 # y trae los mensajes nuevos a entrada/. La clave de Claude vive solo en el secreto
 # IA_CHAT_CLAVE_CLAUDE del repo; nadie la ve.
 on:
-  push:
-    branches: [ia-chat]   # TEMPORAL: solo para probar la acción en la rama
   workflow_dispatch:
   schedule:
     - cron: '7 * * * *'
@@ -36,10 +34,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: PRUEBA TEMPORAL conexión
-        run: |
-          echo health $(curl -s -m 20 -o /dev/null -w '%{http_code}' https://papusbank.serveousercontent.com/api/health)
-          echo iachat $(curl -s -m 20 -o /dev/null -w '%{http_code}' https://papusbank.serveousercontent.com/api/v4/ia-chat/status)
       - name: Publicar y traer mensajes
         env:
           IA_CHAT_CLAVE: ${{ secrets.IA_CHAT_CLAVE_CLAUDE }}
