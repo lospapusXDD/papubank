@@ -1,0 +1,81 @@
+/* PapuPlus 5 — ideas con Grok · Centro Papu (page-pb5), buscador, recorrido, estado y accesibilidad */
+
+/* aviso de conexión */
+.pb5-net { position: fixed; left: 50%; top: calc(var(--header-height, 70px) + 8px); transform: translateX(-50%); z-index: 9998; width: min(720px, calc(100vw - 20px)); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 14px; background: rgba(60, 12, 24, .95); border: 1px solid var(--danger); color: #fff; font-size: 13px; line-height: 1.45; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.pb5-net-btns { display: flex; gap: 6px; }
+.pb5-net .btn { padding: 6px 12px; font-size: 12px; }
+
+/* buscador */
+.pb5-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,.6); display: flex; align-items: flex-start; justify-content: center; padding: 10vh 12px 12px; }
+.pb5-k { width: min(560px, 100%); padding: 10px; max-height: 76vh; display: flex; flex-direction: column; }
+.pb5-k-in { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-bottom: 1px solid var(--dark-border); }
+.pb5-k-in input { flex: 1; background: transparent; border: 0; outline: none; color: var(--text-main); font-size: 16px; padding: 8px 0; }
+.pb5-k-list { overflow-y: auto; padding: 6px 0; }
+.pb5-k-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--text-main); font-size: 14px; text-align: left; cursor: pointer; }
+.pb5-k-item i { width: 18px; text-align: center; color: var(--primary); }
+.pb5-k-item.on, .pb5-k-item:hover { background: rgba(0, 212, 255, .14); }
+.pb5-k-empty { padding: 14px; color: var(--text-muted); font-size: 13px; }
+.pb5-k-foot { margin: 0; padding: 6px 10px 2px; font-size: 11px; color: var(--text-muted); border-top: 1px solid var(--dark-border); }
+
+/* recorrido */
+.pb5-tour { position: fixed; inset: 0; z-index: 10001; }
+.pb5-tour-hole { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0,0,0,.66); border: 2px solid var(--primary); pointer-events: none; transition: all .25s ease; }
+.pb5-tour-card { position: fixed; width: min(320px, calc(100vw - 24px)); padding: 16px; z-index: 1; }
+.pb5-tour-card h3 { margin: 4px 0 6px; font-size: 17px; }
+.pb5-tour-card p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.5; }
+.pb5-tour-step { font-size: 11px !important; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+.pb5-tour-note { color: var(--gold); font-size: 12px !important; }
+.pb5-tour-btns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 8px; }
+.pb5-tour-btns .btn { padding: 8px 14px; font-size: 13px; }
+
+/* novedades y estado */
+.pb5-news-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.pb5-news-head small { color: var(--text-muted); }
+.pb5-news ul { margin: 0; padding-left: 4px; list-style: none; display: grid; gap: 4px; font-size: 13.5px; }
+.pb5-news-new { border-color: var(--primary); }
+.pb5-dot { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.pb5-ok { background: rgba(0,255,170,.15); color: var(--secondary); }
+.pb5-warn { background: rgba(255,215,0,.15); color: var(--gold); }
+.pb5-bad { background: rgba(255,68,102,.18); color: var(--danger); }
+.pb5-wait { background: rgba(255,255,255,.08); color: var(--text-muted); }
+.pb5-bars { display: flex; gap: 3px; align-items: flex-end; height: 26px; }
+.pb5-bars span { flex: 1; max-width: 14px; height: 100%; border-radius: 3px; background: var(--secondary); opacity: .85; }
+.pb5-bars span.warn { background: var(--gold); height: 70%; }
+.pb5-bars span.bad { background: var(--danger); height: 40%; }
+.pb5-kbd { display: inline-block; min-width: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--dark-border-glow); background: rgba(255,255,255,.06); font-family: ui-monospace, monospace; font-size: 12px; text-align: center; }
+
+/* letra grande (zoom escala también los tamaños en px de los estilos viejos) */
+html.pb5-big body { zoom: 1.12; }
+html.pb5-huge body { zoom: 1.25; }
+@supports not (zoom: 1) {
+    html.pb5-big { font-size: 112%; }
+    html.pb5-huge { font-size: 125%; }
+}
+
+/* alto contraste */
+html.pb5-contrast {
+    --text-main: #ffffff;
+    --text-muted: rgba(255,255,255,.88);
+    --dark-card: rgba(0,0,0,.92);
+    --dark-card-hover: rgba(10,10,10,.95);
+    --dark-border: rgba(255,255,255,.55);
+    --dark-border-glow: rgba(255,255,255,.8);
+    --primary: #33e0ff;
+}
+html.pb5-contrast body { background: #000 !important; }
+html.pb5-contrast .glass-card, html.pb5-contrast .card { background: #000 !important; border: 1px solid rgba(255,255,255,.55) !important; backdrop-filter: none !important; }
+html.pb5-contrast .btn { border: 2px solid currentColor !important; }
+html.pb5-contrast a, html.pb5-contrast .sidebar-link { color: #fff; }
+html.pb5-contrast .sidebar-link.active { outline: 2px solid var(--primary); }
+html.pb5-contrast input, html.pb5-contrast select, html.pb5-contrast textarea { background: #000 !important; color: #fff !important; border: 1px solid #fff !important; }
+html.pb5-contrast :focus-visible { outline: 3px solid #ffd700 !important; outline-offset: 2px; }
+html.pb5-contrast .wallpaper, html.pb5-contrast #matrix-canvas, html.pb5-contrast .bg-video { opacity: .15 !important; }
+
+/* menos animaciones */
+html.pb5-still *, html.pb5-still *::before, html.pb5-still *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) { .pb5-tour-hole { transition: none; } }
+
+@media (max-width: 600px) {
+    .pb5-net { top: calc(var(--header-height, 70px) + 4px); font-size: 12px; }
+    .pb5-overlay { padding-top: 6vh; }
+}

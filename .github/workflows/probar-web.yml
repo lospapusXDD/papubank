@@ -1,0 +1,31 @@
+name: Pruebas de la web (antes de publicar)
+
+# Idea 20 con Grok: cada push y cada PR revisa que la web no esté rota.
+# El repo es público, así que estos minutos de GitHub no se cobran.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: probar-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Sintaxis, archivos, páginas, atajos y claves
+        run: node scripts/probar-web.mjs
+      - name: Rutas clave del servidor (solo aviso si la PC está apagada)
+        continue-on-error: true
+        run: node scripts/probar-rutas.mjs

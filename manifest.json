@@ -22,6 +22,63 @@
       "purpose": "any maskable"
     }
   ],
-  "categories": ["finance", "utilities"],
-  "lang": "es"
+  "categories": [
+    "finance",
+    "utilities"
+  ],
+  "lang": "es",
+  "shortcuts": [
+    {
+      "name": "Enviar PPC",
+      "short_name": "Enviar",
+      "description": "Mandar PPC a otro papu",
+      "url": "./index.html?go=transfer",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Historial",
+      "short_name": "Historial",
+      "description": "Tus movimientos",
+      "url": "./index.html?go=history",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Mensajes",
+      "short_name": "Mensajes",
+      "description": "Mensajes del clan",
+      "url": "./index.html?go=mensajes",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "PapuBot",
+      "short_name": "PapuBot",
+      "description": "Pregúntale al bot",
+      "url": "./index.html?go=papubot",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }

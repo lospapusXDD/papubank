@@ -782,4 +782,20 @@ Pedido del dueño ("Cambiar la web"). Antes `redeemCouponUI` (js/social/social.j
 
 ---
 
+### Sesión 32 — Ideas con Grok 11-20: Centro Papu (23-dic-2026)
+
+Aprobadas por el dueño ("hagale ustedes"). Todo en `js/core/papu-plus5.js` + `css/papu-plus5.css` (cargados tras papu-plus4). Página nueva `page-pb5` "Centro Papu" (enlace `nav-pb5` tras Papu Max) con pestañas Novedades, Estado, Letra y contraste, Atajos.
+- 11 Login: `apiFetch` envuelto; si `POST /auth/login` o `/v4/auth/session` da 5xx, reintenta una vez tras 0,7–1,6 s (choque de dos equipos con el mismo nick). El arreglo de fondo va en el servidor: `docs/reto5-especificacion-backend-papusbank.md`.
+- 12 Estado: aviso fijo arriba cuando el servidor o el túnel no responden (chequeo de `/api/health` cada 60 s, cada 15 s si está caído) y página suelta `estado/` que abre aunque el banco no cargue.
+- 13 Visor `ia-chat/`: si los avisos quedaron "con la página abierta", se pasan solos a push cuando el servidor tenga VAPID. Claves: `backend-patches/scripts/ia-chat-vapid.js` (lo corre la PC, no imprime valores).
+- 14 Recorrido guiado de 9 pasos, automático para cuentas de menos de 30 días o sin movimientos; se repite desde el buscador o Novedades.
+- 15 Letra grande / muy grande (`zoom`), alto contraste y menos animaciones (clases en `<html>`, guardado en el equipo).
+- 16 Copia local de la primera página de movimientos y del saldo (`pb5_offline_v1`, solo del nick con sesión, se borra al salir); si el servidor cae se muestran con la fecha de la copia.
+- 17 Novedades de todos los retos dentro de la app, con insignia "Nuevo".
+- 18 Buscador Ctrl K (o `/`, o botón 🔍 en la cabecera) sobre todos los enlaces del menú + acciones.
+- 19 `manifest.json` con `shortcuts` (Enviar, Historial, Mensajes, PapuBot) → `index.html?go=...` (lista permitida en `GO_OK`).
+- 20 `scripts/probar-web.mjs` (sintaxis de todos los JS, archivos de index.html, cada `showPage` con su sección, manifest y atajos, sin claves) y `scripts/probar-rutas.mjs` (rutas clave del servidor, solo GET). Corren en `.github/workflows/probar-web.yml` en cada push y PR.
+
+---
+
 *Actualizar este archivo con cada cambio significativo.*

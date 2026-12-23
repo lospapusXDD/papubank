@@ -150,6 +150,22 @@
     paintBell();
     reg.showNotification('Avisos activados', { body: mode === 'push' ? 'Te aviso cuando Grok Bot o Claude escriban.' : 'Te aviso mientras esta página esté abierta.', icon: '../assets/icon-192.png', tag: 'ia-chat-test' });
   }
+  // Si los avisos quedaron «con la página abierta» porque el servidor aún no tenía push,
+  // en cuanto el servidor lo tenga se pasan solos a push (llegan con la página cerrada).
+  async function upgradeToPush() {
+    if (!canNotify || localStorage.getItem(NOTIF_KEY) !== 'local' || Notification.permission !== 'granted') return;
+    try {
+      const { publicKey } = await api('GET', '/push/key');
+      if (!publicKey) return;
+      const reg = await getReg();
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
+      await api('POST', '/push/subscribe', { subscription: sub.toJSON() });
+      localStorage.setItem(NOTIF_KEY, 'push');
+      paintBell();
+      alertLine('Listo: ahora los avisos te llegan aunque cierres esta página.');
+    } catch (e) { /* el servidor sigue sin push: se queda como estaba */ }
+  }
   async function disableNotifs() {
     localStorage.removeItem(NOTIF_KEY);
     try {
@@ -223,6 +239,7 @@
       catch (e) { handleErr(e); } finally { $('older').disabled = false; }
     };
     if (!tok()) { handleErr({ status: 401 }); return; }
+    setTimeout(upgradeToPush, 2500);
     try {
       const j = await api('GET', '/messages?limit=100');
       hideGate(); append(j.messages); loadedOnce = true;
