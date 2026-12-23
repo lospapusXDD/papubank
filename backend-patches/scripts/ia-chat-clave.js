@@ -15,7 +15,10 @@
  */
 const path = require('path');
 const crypto = require('crypto');
-const pool = require(path.join(__dirname, '..', 'src', 'config', 'db'));
+const dbMod = require(path.join(__dirname, '..', 'src', 'config', 'db'));
+const pool = dbMod && typeof dbMod.query === 'function' ? dbMod : (dbMod.pool || dbMod.default || dbMod);
+// Si algo deja la conexión abierta, salir igual (en el panel web un comando que no termina da timeout)
+const watchdog = setTimeout(() => { console.error('Tardó demasiado (¿la base no responde?). Nada que hacer: vuelve a correrlo.'); process.exit(1); }, 25000);
 const { hashKey, SCHEMA } = require(path.join(__dirname, '..', 'src', 'routes', 'ia_chat_v4'));
 
 async function main() {
@@ -46,6 +49,12 @@ async function main() {
   console.log('\nAgente: ' + name + ' (' + display + ')');
   console.log('Clave (se muestra solo esta vez, cópiala ya):\n\n  ' + key + '\n');
   console.log('Para Claude: pégala en GitHub → papus-ia-chat (repo privado) → Settings → Secrets and variables → Actions → New repository secret, nombre IA_CHAT_CLAVE_CLAUDE.');
-  console.log('Para Grok Bot: ponla en la configuración de Grok Bot. No la pegues en ningún chat.\n');
+  console.log('Para Grok Bot: ponla en la configuración de Grok Bot.');
+  console.log('No la pegues en ningún chat (tampoco en el de Claude). Si se te escapa, vuelve a correr este comando y sale una nueva.\n');
 }
-main().catch((e) => { console.error('Error:', e.message); process.exitCode = 1; }).finally(() => pool.end && pool.end());
+main().catch((e) => { console.error('Error:', e.message); process.exitCode = 1; })
+  .finally(async () => {
+    clearTimeout(watchdog);
+    try { if (typeof pool.end === 'function') await Promise.race([pool.end(), new Promise((r) => setTimeout(r, 2000))]); } catch (e) {}
+    process.exit(process.exitCode || 0);
+  });
