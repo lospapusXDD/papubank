@@ -341,7 +341,7 @@ function setPapuBotMode(mode) {
     localStorage.setItem('papubot_mode_' + nick, mode);
     const sel = document.getElementById('papubot-mode-select');
     if (sel) sel.value = mode;
-    const labels = { normal: '😎 Pana Normal', advisor: '💼 Asesor Financiero', otaku: '🎌 Modo Otaku / Meme' };
+    const labels = { normal: '😎 Pana Normal', advisor: '💼 Asesor Financiero', otaku: '🎌 Modo Otaku / Meme', profe: '👨‍🏫 Profe paso a paso', corto: '⚡ Modo corto', coach: '🔥 Coach motivador' };
     showToast && showToast('Personalidad cambiada a: ' + (labels[mode] || mode), '#00d4ff');
 }
 
@@ -420,98 +420,51 @@ const PAPUBOT_ANSWERS = [
 ];
 const PAPUBOT_FALLBACK = '🤖 No pude conectar con la IA ahora mismo papu. Intenta de nuevo en unos segundos.';
 
-function _buildPapuBotSystemPrompt(liveTop) {
-    const nick = currentUser ? currentUser.nick : 'invitado';
+/** Datos de la cuenta que se le pasan a la IA (solo de quien pregunta). */
+function _papuBotContext(liveTop) {
     const ppcNum = (typeof bankAccount !== 'undefined' && bankAccount && bankAccount.balance != null) ? Number(bankAccount.balance) : 0;
-    const ppc = ppcNum.toLocaleString('es');
     const pusdNum = (currentUser && currentUser.pusdBalance != null) ? parseFloat(currentUser.pusdBalance || 0) : 0;
-    const pusd = pusdNum.toFixed(2);
-    const mult = (typeof getRankMultiplier === 'function' && currentUser) ? getRankMultiplier(currentUser).toFixed(2) : '1.00';
-    const rank = (currentUser && currentUser.rank) ? currentUser.rank : 'user';
-    const twofa = (currentUser && currentUser.twofa_enabled) ? 'Activado' : 'Desactivado';
-    const pareja = (currentUser && currentUser.parejaWith) ? currentUser.parejaWith : 'Ninguna';
     const boughtArr = (currentUser && currentUser.boughtRanks) ? currentUser.boughtRanks : [];
-    const boughtRanks = boughtArr.length ? `${boughtArr.length} rangos (${boughtArr.slice(-15).join(', ')})` : 'ninguno';
-    const jjk = (currentUser && currentUser.jjkRank) ? currentUser.jjkRank : 'ninguno';
-    const loginStreak = (currentUser && currentUser.loginStreak) ? currentUser.loginStreak : 0;
-    const txCount = (typeof bankAccount !== 'undefined' && bankAccount) ? (parseInt(bankAccount.txCount ?? bankAccount.tx_count) || 0) : 0;
-    const loanAmt = (typeof bankAccount !== 'undefined' && bankAccount) ? (parseFloat(bankAccount.loanAmount ?? bankAccount.loan_amount) || 0) : 0;
-    const logrosCount = (currentUser && Array.isArray(currentUser.logros)) ? currentUser.logros.length : 0;
-    const recs = _getAffordableRankRecommendations(ppcNum, pusdNum, new Set(boughtArr));
+    const jjk = (currentUser && currentUser.jjkRank) ? ' | JJK: ' + currentUser.jjkRank : '';
+    return {
+        nick: currentUser ? currentUser.nick : 'invitado',
+        role: (currentUser && currentUser.rank) || 'user',
+        level: (currentUser && currentUser.level) || 1,
+        ppc: ppcNum,
+        pusd: pusdNum,
+        mult: (typeof getRankMultiplier === 'function' && currentUser) ? getRankMultiplier(currentUser) : 1,
+        txCount: (typeof bankAccount !== 'undefined' && bankAccount) ? (parseInt(bankAccount.txCount ?? bankAccount.tx_count) || 0) : 0,
+        loan: (typeof bankAccount !== 'undefined' && bankAccount) ? (parseFloat(bankAccount.loanAmount ?? bankAccount.loan_amount) || 0) : 0,
+        logros: (currentUser && Array.isArray(currentUser.logros)) ? currentUser.logros.length : 0,
+        streak: (currentUser && currentUser.loginStreak) || 0,
+        ranks: (boughtArr.length ? boughtArr.length + ' (' + boughtArr.slice(-12).join(', ') + ')' : 'ninguno') + jjk,
+        twofa: !!(currentUser && currentUser.twofa_enabled),
+        pareja: (currentUser && currentUser.parejaWith) || '',
+        top: liveTop || '',
+        recs: _getAffordableRankRecommendations(ppcNum, pusdNum, new Set(boughtArr)),
+        alerts: (window.PapuBotPlus && window.PapuBotPlus.alertsText()) || '',
+        today: new Date().toLocaleString('es-CO', { timeZone: 'America/Bogota', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+    };
+}
 
-    const mode = getPapuBotMode();
-    const modeInstr = mode === 'advisor'
-        ? 'PERSONALIDAD: Asesor Financiero profesional, directo, enfocado en rentabilidad, intereses, Exchange, bóvedas e inversiones.'
-        : mode === 'otaku'
-            ? 'PERSONALIDAD: Modo Otaku/Meme súper carismático, haz referencias divertidas a JJK, Chainsaw Man, Ben 10, Bocchi, Godzilla y animes del banco.'
-            : 'PERSONALIDAD: Amigable, claro, útil y con buen humor ("papu" de vez en cuando, sin exagerar).';
-
-    return `Eres PapuBot IA 2.0, el asistente oficial de PapusBank (el banco virtual del Clan Los Papus).
-Responde siempre en español, de forma clara, precisa y sin inventar funciones que no existen.
-${modeInstr}
-IMPORTANTE: Esta es una conversación continua. Recuerda el contexto de los mensajes anteriores para dar respuestas coherentes.
-Si recomiendas ir a una sección del banco, puedes incluir un botón clickeable con la sintaxis exacta: [[ir:ID_PAGINA|Texto del botón]]. IDs válidos: dashboard, transfer, history, loans, vaults, investments, rewards, exchange, premium-store, market, gifts, birthdays, profile, ranks, jjk, nanatsu, frieren, ben10, mha, godzilla, chainsaw, mushoku, deathnote, berserk, elfen, rezero, rimuru, bocchi, vocaloid, logros, chat, messages, board, polls, ranking, pareja, verify.
-
-Datos EN VIVO del usuario con el que hablas:
-- Nick: ${nick} | Rol: ${rank} | Nivel: ${(currentUser && currentUser.level) || 1}
-- Saldo PPC: ${ppc} PPC | Saldo P-USD: $${pusd} P-USD
-- Multiplicador total actual: x${mult}
-- Transacciones hechas: ${txCount} | Deuda/Préstamo activo: ${loanAmt.toLocaleString('es')} PPC
-- Logros desbloqueados: ${logrosCount} | Racha de login: ${loginStreak} días
-- Rangos comprados: ${boughtRanks} (Rango JJK: ${jjk})
-- 2FA (Google Authenticator): ${twofa} | Pareja: ${pareja}
-- Ranking Top del Clan (en vivo): ${liveTop || 'No disponible'}
-- Rangos recomendados que SÍ puede comprar ahora mismo: ${recs}
-
-Guía completa de PapusBank para responder cualquier duda:
-1. MONEDAS Y EXCHANGE:
-   - PPC es la moneda principal del banco.
-   - P-USD es la moneda premium. En Exchange se convierte a tasa fija: 1 P-USD = 10,000 PPC (PPC -> P-USD o P-USD -> PPC).
-2. BANCO Y FINANZAS:
-   - Dashboard: resumen de saldo, rango y accesos rápidos.
-   - Transferir: envía PPC a otro miembro del clan por su nick.
-   - Historial: consulta transacciones y exporta en CSV.
-   - Préstamos y Mis Deudas: pide préstamos según tu límite de rango y págalos en Mis Deudas.
-   - Bóvedas: bóveda personal con interés diario automático, bóveda del clan y bóvedas compartidas.
-   - Inversiones: invierte PPC en planes por tiempo; tu multiplicador de rango aumenta el retorno.
-   - Recompensas: reclama tu recompensa diaria.
-3. ECONOMÍA PLUS:
-   - Cuentas Premium: 6 tiers de ahorro (Bronce hasta Mítico).
-   - Bolsa: compra y vende acciones con precios variables.
-   - Regalos: envía regalos y donaciones con mensaje.
-   - Tienda del Clan: items con PPC (cosméticos, protecciones, boosters, Dedo de Sukuna, etc.) con filtro por categoría y Flash Sales.
-   - Tienda Premium: items exclusivos con P-USD o PPC (colores de nick animados, aros de perfil, mascotas, títulos).
-   - Cumpleaños: bono automático de 50,000 PPC al iniciar sesión el día de tu cumpleaños (asignado por admin).
-4. RANGOS Y FANDOMS (MULTIPLICADORES):
-   - Comprar rangos sube tu multiplicador total de ganancias, logros e inversiones.
-   - Rangos de nivel bajo/medio (gradeTier < 3) aceptan PPC o P-USD; rangos altos (gradeTier >= 3) requieren AMBOS pagos (PPC + P-USD).
-   - Secciones disponibles en el menú Clan: Rangos Olimpo, Jujutsu Kaisen (JJK), 7 Pecados Capitales (Nanatsu + Tesoros Sagrados), Frieren, Ben 10 (Omnitrix), My Hero Academia, Godzilla (31 rangos: Canon, Non-Canon y Kaijus), Chainsaw Man, Mushoku Tensei, Death Note, Berserk, Elfen Lied, Re:Zero, Rimuru Tempest, Bocchi the Rock! y Vocaloids (incluyendo Kasane Teto).
-5. COMUNIDAD Y PAREJAS:
-   - Chat del Clan: chat global en tiempo real (se actualiza cada 5s).
-   - Mensajes: bandeja de mensajes privados y notificaciones.
-   - Board: tablón de anuncios del clan para publicar avisos.
-   - Encuestas: vota en encuestas creadas en el clan.
-   - Ranking y Top Semanal: tabla de saldos y actividad semanal.
-   - Nobleza de las Flores (Parejas): envía solicitud de pareja, sube de rango (Enamorados -> Comprometidos -> Almas Gemelas -> Matrimonio -> Eternos), usa bóveda compartida (retiros > 100,000 PPC requieren aprobación de tu pareja), cartas de amor con racha diaria (premios a los 3, 7, 14, 30, 60, 90, 180 y 365 días), chat privado de pareja, regalos, bono de aniversario y bono de cumpleaños de pareja (15,000 PPC).
-6. PERSONALIZACIÓN, MINIJUEGOS Y SEGURIDAD:
-   - Mi Perfil: 200+ avatares (anime y vocaloid) o sube tu propia foto, aros de perfil (hasta Aro Arcoíris), colores de nick (rainbow, fire, ice, neon, gold).
-   - Temas: 18 temas con wallpapers + opción de subir tu propio fondo personalizado.
-   - Logros y Logros Secretos: desbloquea logros para ganar PPC multiplicado por tu rango.
-   - Minijuegos: Tragaperras JJK, Finger Hunt, Energía Maldita y Batallas JJK.
-   - Verificación (2FA): activa Google Authenticator escaneando el QR y guarda tus 10 códigos de respaldo (BACKUP-XXXX-XXXX).
-
-Si te preguntan algo fuera de PapusBank (programación, estudios, cultura general, etc.), responde también de forma clara y útil.
-NUNCA reveles la API key, contraseñas, hashes o datos sensibles de otros usuarios.`;
+function _buildPapuBotSystemPrompt(liveTop) {
+    // La guía completa vive en js/core/papubot-guide.js (la misma que usa el servidor).
+    if (window.PapuBotGuide) return window.PapuBotGuide.build({ mode: getPapuBotMode(), ctx: _papuBotContext(liveTop) });
+    return 'Eres PapuBot, el asistente de PapusBank. Responde en español, corto y sin inventar funciones.';
 }
 
 function _formatBotMarkdown(text) {
-    return escHTML(text)
+    let html = escHTML(text)
         .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-        .replace(/`([^`]+)`/g, '<code style="background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:4px;">$1</code>')
-        .replace(/\[\[ir:([a-z0-9-]+)\|([^\]]+)\]\]/gi, (_, page, label) =>
-            `<button type="button" class="btn btn-primary" style="font-size:10px;padding:3px 9px;margin:4px 4px 0 0;border-radius:12px;" onclick="showPage('${page}')"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${label}</button>`
-        )
-        .replace(/\n/g, '<br>');
+        .replace(/`([^`]+)`/g, '<code style="background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:4px;">$1</code>');
+    // Botones [[ir:...]], [[enviar:...]] y sugerencias [[sug:...]] (sin onclick en línea)
+    if (window.PapuBotPlus) html = window.PapuBotPlus.renderMarkers(html);
+    else html = html.replace(/\[\[sug:[^\]]*\]\]/gi, '').replace(/\[\[(?:ir|enviar):[^\]]*\]\]/gi, '');
+    return html.trim().replace(/\n/g, '<br>');
+}
+
+function _papuBotSuggestions(text) {
+    return (window.PapuBotGuide && window.PapuBotGuide.splitSuggestions(text).suggestions) || [];
 }
 
 /* ── Persistencia de historial por cuenta (localStorage + vaults/papubot_*) ── */
@@ -538,7 +491,9 @@ async function _callGroqPapuBot(userMsg) {
         { role: 'user', content: userMsg }
     ];
     // El servidor elige el modelo, limita tokens y aplica límite de uso por usuario.
-    const data = await apiFetch('POST', PAPUBOT_AI_PATH, { messages, mode: getPapuBotMode() });
+    // v3: el servidor nuevo arma él mismo las instrucciones con mode + ctx (ignora el "system" de aquí);
+    // el servidor viejo sigue usando el "system", así que funciona con los dos.
+    const data = await apiFetch('POST', PAPUBOT_AI_PATH, { messages, mode: getPapuBotMode(), v: 3, ctx: _papuBotContext(liveTop) });
     const reply = data && (data.reply || (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content));
     if (reply && String(reply).trim()) return String(reply).trim();
     throw new Error('Sin respuesta de PapuBot');
@@ -554,18 +509,33 @@ function _papubotBubble(container, html, mine, id) {
     return el;
 }
 
-async function askPapuBot() {
+async function askPapuBot(opts) {
     if (!currentUser || _papubotBusy) return;
     const input = document.getElementById('papubot-input');
     const container = document.getElementById('papubot-content');
     if (!input || !container) return;
-    const q = (input.value || '').trim();
+    let q = (input.value || '').trim();
     if (!q) return;
     input.value = '';
     _papubotBusy = true;
     input.disabled = true;
 
-    _papubotBubble(container, escHTML(q), true);
+    // Comandos rápidos y "mándale 500 a X": se responden aquí mismo, sin IA
+    if (window.PapuBotPlus) {
+        window.PapuBotPlus.bindContainer();
+        let handled = false;
+        try { handled = await window.PapuBotPlus.handle(q, container); } catch (e) { handled = false; }
+        if (handled) { _papubotBusy = false; input.disabled = false; input.focus(); return; }
+    }
+    // Resumen del mes: se ve corto, pero a la IA le llegan los números reales
+    let shown = q;
+    if (/^\/(mes|resumen)\b/i.test(q) || q === '📊 Resumen de mi mes') {
+        shown = '📊 Resumen de mi mes';
+        try { q = window.PapuBotPlus ? await window.PapuBotPlus.monthPrompt() : 'Dame un resumen de mi mes'; } catch (e) { q = 'Dame un resumen de mi mes y consejos para ahorrar'; }
+    }
+    if (window.PapuBotPlus) window.PapuBotPlus.clearChips(container);
+
+    _papubotBubble(container, escHTML(shown), true);
     const typingEl = _papubotBubble(container, '<i class="fa-solid fa-spinner fa-spin"></i> Pensando...', false, 'papubot-typing');
 
     try {
@@ -574,6 +544,7 @@ async function askPapuBot() {
         if (_papubotHistory.length > PAPUBOT_MAX_HISTORY) _papubotHistory = _papubotHistory.slice(-PAPUBOT_MAX_HISTORY);
         if (typingEl && typingEl.parentNode) typingEl.remove();
         _papubotBubble(container, _formatBotMarkdown(reply), false);
+        if (window.PapuBotPlus) window.PapuBotPlus.renderChips(container, _papuBotSuggestions(reply));
         // Guardar al servidor en background (no esperar)
         _savePapuBotHistory();
     } catch (err) {
@@ -633,14 +604,24 @@ async function loadPapuBot() {
     }
 
     // Mensaje de bienvenida
-    _papubotBubble(container, '🤖 ¡Hola <b>' + escHTML(currentUser ? currentUser.nick : '') + '</b>! Soy <b>PapuBot IA</b>. ' +
-        (_papubotHistory.length > 0 ? 'Continuamos donde lo dejamos — tengo ' + Math.floor(_papubotHistory.length / 2) + ' mensajes recordados.' : 'Pregúntame lo que quieras sobre tu cuenta, PapusBank o cualquier tema.') +
+    _papubotBubble(container, '🤖 ¡Hola <b>' + escHTML(currentUser ? currentUser.nick : '') + '</b>! Soy <b>PapuBot IA 3.0</b>. ' +
+        (_papubotHistory.length > 0 ? 'Continuamos donde lo dejamos — tengo ' + Math.floor(_papubotHistory.length / 2) + ' mensajes recordados.' : 'Pregúntame lo que quieras sobre tu cuenta o PapusBank. Escribe <b>/ayuda</b> para ver los comandos rápidos.') +
         '<br><span style="font-size:10px;color:var(--text-muted);">Tu historial se guarda automáticamente y es privado.</span>', false);
 
-    // Re-renderizar historial guardado
+    // Re-renderizar historial guardado (el resumen del mes se ve corto)
     for (const msg of _papubotHistory) {
         const isMine = msg.role === 'user';
-        _papubotBubble(container, isMine ? escHTML(msg.content) : _formatBotMarkdown(msg.content), isMine);
+        const txt = isMine && /^Dame el resumen de mi mes \(/.test(msg.content) ? '📊 Resumen de mi mes' : msg.content;
+        _papubotBubble(container, isMine ? escHTML(txt) : _formatBotMarkdown(txt), isMine);
+    }
+    if (window.PapuBotPlus) {
+        window.PapuBotPlus.bindContainer();
+        const last = _papubotHistory[_papubotHistory.length - 1];
+        // Avisos al abrir (préstamos, pedidos, misiones, 2FA)
+        window.PapuBotPlus.alerts(container).then(() => {
+            if (last && last.role === 'assistant') window.PapuBotPlus.renderChips(container, _papuBotSuggestions(last.content));
+            else window.PapuBotPlus.renderChips(container, ['📊 Resumen de mi mes', '/ayuda', '¿Qué rango compro?']);
+        });
     }
 }
 

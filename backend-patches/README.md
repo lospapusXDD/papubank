@@ -16,7 +16,8 @@ la página vuelve al comportamiento viejo. Pero la seguridad real solo llega cua
 | Archivo de esta carpeta | Destino en la PC (dentro de `papusbank-api/`) | Para qué sirve |
 |---|---|---|
 | `routes/_v4_common.js` | `src/routes/_v4_common.js` | Funciones comunes (límite de intentos, IP, comparación segura, tokens). |
-| `routes/ai_v4.js` | `src/routes/ai_v4.js` | PapuBot: la clave de Groq vive en el servidor (`POST /api/v4/ai/papubot`). |
+| `routes/ai_v4.js` | `src/routes/ai_v4.js` | PapuBot v3: la clave de Groq vive en el servidor y las instrucciones las arma el servidor (`POST /api/v4/ai/papubot`). |
+| `routes/papubot_guide.js` | `src/routes/papubot_guide.js` | Guía del PapuBot (copia exacta de `js/core/papubot-guide.js`). Ver `docs/papubot-v3-especificacion-backend.md`. |
 | `routes/admin_gate_v4.js` | `src/routes/admin_gate_v4.js` | Clave maestra del panel admin de la app, verificada en el servidor (`/api/v4/admin-gate`). |
 | `routes/auth_v4.js` | `src/routes/auth_v4.js` | Sesión sin hash: token de renovación, cambiar contraseña, reset por admin (`/api/v4/auth`). |
 | `routes/atomic_v4.js` | `src/routes/atomic_v4.js` | Movimientos de dinero en una sola transacción SQL, con reglas y auditoría (`/api/v4/atomic`). |

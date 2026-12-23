@@ -890,28 +890,32 @@ function installPapusBankPWA() {
       <div class="page-inner">
         <div class="glass-card" style="display:flex;flex-direction:column;height:calc(100vh - 160px);min-height:420px;">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
-            <h2 class="section-title" style="margin-bottom:0;"><i class="fa-solid fa-robot" style="color:var(--secondary);"></i> PapuBot IA 2.0</h2>
+            <h2 class="section-title" style="margin-bottom:0;"><i class="fa-solid fa-robot" style="color:var(--secondary);"></i> PapuBot IA 3.0</h2>
             <div style="display:flex;align-items:center;gap:6px;">
               <select id="papubot-mode-select" class="form-control" onchange="setPapuBotMode(this.value)" style="font-size:11px;padding:4px 8px;width:auto;min-width:140px;">
                 <option value="normal">😎 Pana Normal</option>
                 <option value="advisor">💼 Asesor Financiero</option>
                 <option value="otaku">🎌 Modo Otaku / Meme</option>
+                <option value="profe">👨‍🏫 Profe paso a paso</option>
+                <option value="corto">⚡ Modo corto</option>
+                <option value="coach">🔥 Coach motivador</option>
               </select>
               <button class="btn btn-secondary" onclick="exportPapuBotChat()" style="font-size:11px;padding:4px 8px;" title="Exportar / Copiar chat"><i class="fa-solid fa-copy"></i></button>
             </div>
           </div>
           <div id="papubot-content" style="flex:1;overflow-y:auto;padding:10px 4px;"></div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+<button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='📊 Resumen de mi mes';askPapuBot();">📊 Resumen de mi mes</button>
+            <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='/avisos';askPapuBot();">🔔 Avisos</button>
             <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='Dame un resumen completo de mi cuenta';askPapuBot();">💰 Resumen cuenta</button>
             <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='¿Qué rango me recomiendas comprar con mi saldo?';askPapuBot();">🎯 ¿Qué rango compro?</button>
-            <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='¿Cómo voy en el ranking del clan?';askPapuBot();">🏆 Ranking</button>
-            <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='¿Cómo funcionan los intereses?';askPapuBot();">🏦 Intereses</button>
-            <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='¿Cómo transfiero dinero?';askPapuBot();">📤 Transferir</button>
-            <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='¿Cómo invierto?';askPapuBot();">📈 Invertir</button>
+            <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='/ranking';askPapuBot();">🏆 Ranking</button>
+            <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='Quiero mandarle PPC a alguien';askPapuBot();">💸 Mandar PPC</button>
+            <button class="btn btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="document.getElementById('papubot-input').value='/ayuda';askPapuBot();">⚡ Comandos</button>
           </div>
           <div style="display:flex;gap:8px;border-top:1px solid var(--dark-border);padding-top:10px;">
             <button class="btn btn-secondary" onclick="clearPapuBotChat()" style="font-size:11px;padding:4px 8px;" title="Borrar historial"><i class="fa-solid fa-trash"></i></button>
-            <input class="form-control" id="papubot-input" type="text" placeholder="Pregúntale algo al PapuBot..." onkeydown="if(event.key==='Enter') askPapuBot();" style="font-size:12px; flex:1;">
+            <input class="form-control" id="papubot-input" type="text" placeholder="Pregúntale algo o escribe /ayuda..." onkeydown="if(event.key==='Enter') askPapuBot();" style="font-size:12px; flex:1;">
             <button class="btn btn-primary" onclick="askPapuBot()" style="font-size:12px; white-space:nowrap;"><i class="fa-solid fa-paper-plane"></i></button>
           </div>
         </div>
@@ -2440,7 +2444,7 @@ window.resolveAvatar = function(av) {
 <script src="js/social/chat.js?v=26"></script>
   <script src="js/social/board.js?v=21"></script>
   <script src="js/social/comments.js?v=27"></script>
-  <script src="js/social/social.js?v=37"></script>
+  <script src="js/social/social.js?v=38"></script>
   <script src="js/social/logros.js?v=19"></script>
   <script src="js/fandoms/ben10.js?v=22"></script>
   <script src="js/fandoms/mha.js?v=22"></script>
@@ -2490,6 +2494,8 @@ window.resolveAvatar = function(av) {
 <script src="js/core/papu-plus3.js?v=1"></script>
 <script src="js/core/personalizar-plus.js?v=1"></script>
 <script src="js/core/papu-plus4.js?v=1"></script>
+<script src="js/core/papubot-guide.js?v=1"></script>
+<script src="js/core/papubot-plus.js?v=1"></script>
 <script src="js/core/mobile-nav.js?v=1"></script>
 
 <!-- ════════════════════════════════════════════════════════════
