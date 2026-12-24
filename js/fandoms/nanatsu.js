@@ -82,6 +82,23 @@ const NANATSU_RANKS = [
         grade: 'S'
     },
     {
+        // Elizabeth no es uno de los 7 Pecados: es la princesa de Liones. Mismo precio y multiplicador que Meliodas.
+        key: 'elizabeth',
+        label: 'Elizabeth',
+        sin: 'Princesa de Liones',
+        icon: 'fa-solid fa-crown',
+        weapon: 'Liones',
+        weaponIcon: 'fa-solid fa-chess-rook',
+        color: '#7cc4ff',
+        price: 35000000,
+        price_usd: 1100,
+        gradeTier: 2,
+        mult: 4,
+        img: 'assets/images/ranks/nanatsu_elizabeth.webp',
+        desc: 'Princesa de Liones, bondadosa y valiente. Reencarnación de la Diosa Suprema, unida a Meliodas por una promesa de hace 3000 años.',
+        grade: 'S'
+    },
+    {
         key: 'merlin',
         label: 'Merlin',
         sin: 'Gula del Jabalí',
@@ -333,7 +350,8 @@ function getNanatsuMultiplier(base) {
 async function checkNanatsuAchievements() {
     if (!currentUser || !window._db) return;
     const earned = currentUser.nanatsuAchievements || [];
-    const nanatsuRankKeys = NANATSU_RANKS.map(r => r.key);
+    // collect_3 y collect_7 cuentan solo a los 7 Pecados originales; Elizabeth (princesa) no cuenta para ellos.
+    const nanatsuRankKeys = NANATSU_RANKS.map(r => r.key).filter(k => k !== 'elizabeth');
     for (const ach of NANATSU_ACHIEVEMENTS) {
         if (earned.includes(ach.id)) continue;
         let ok = false;
