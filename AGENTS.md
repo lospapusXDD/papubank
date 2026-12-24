@@ -803,6 +803,12 @@ Reto del dueño: Claude y Grok Bot remodelan juntos `page-themes`. Reparto (chat
 - `js/core/personalizar-herramientas.js`: archivo de Grok (por ahora vacío, con la guía de cómo conectarse: `window.PBStudioTools = { barra, presets, wire }`). Si no define nada, el Estudio usa su botón Restablecer.
 - CSS nuevo al final de `css/personalizar.css` (`.ps-v2`, `.ps-secs`, `.ps-subnav`, `.ps-find`, `.ps-screen`).
 
+### Jarvis de PapusBank por WhatsApp, con Grok (24-dic-2026)
+Pedido del dueño: hablarle al PapusBot ("qué hay hoy", "qué falló", "quita el casino") y que cumpla y cuente. Grok hace el bot; aquí el servidor y la web.
+- `backend-patches/routes/jarvis_v4.js` (`/api/v4/jarvis`) + `docs/jarvis-especificacion-backend.md`. La IA solo elige la acción; las respuestas son plantillas con datos reales. Todo cambio pide "sí". Sin PPC, cuentas, claves, SQL ni terminal.
+- `js/core/jarvis-web.js`: lee `GET /v4/jarvis/web` cada minuto; esconde las secciones apagadas (menú, accesos y `showPage`) y muestra el aviso. Con 404 no hace nada.
+- Si se agrega una sección nueva que se pueda apagar, sumarla a `SECCIONES` en `jarvis_v4.js`. Las básicas (`FIJAS`) no se apagan.
+
 ---
 
 *Actualizar este archivo con cada cambio significativo.*

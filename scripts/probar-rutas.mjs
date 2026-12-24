@@ -16,6 +16,7 @@ const CHECKS = [
     { name: 'Movimientos sin sesión', method: 'GET', path: '/api/transactions?limit=1&offset=0', want: [401, 403] },
     { name: 'PapusWhats sin sesión', method: 'GET', path: '/papuwhats/me/state', want: [401, 403, 404] },
     { name: 'Chat de las IAs sin sesión', method: 'GET', path: '/api/v4/ia-chat/status', want: [401, 403, 404] },
+    { name: 'Jarvis (secciones y aviso)', method: 'GET', path: '/api/v4/jarvis/web', want: [200, 404] },
     { name: 'Música', method: 'GET', path: '/api/v4/music/health', want: [200, 404] }
 ];
 
