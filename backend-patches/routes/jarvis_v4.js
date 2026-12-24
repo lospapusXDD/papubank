@@ -93,14 +93,14 @@ function rango(cual, ahora) {
 }
 const cualRango = (t) => /\bayer\b/.test(t) ? 'ayer' : /\bsemana\b|\b7 dias\b|\bsiete dias\b/.test(t) ? 'semana' : 'hoy';
 
-const SI = /^(si|sip|sii+|dale|confirmo|confirmar|hazlo|de una|ok|okey|listo dale|si dale|si hazlo|si confirmo|claro)$/;
+const SI = /^(si|sip|sii+|dale|confirmo|confirmar|hazlo|de una|ok|okey|listo dale|si dale|si hazlo|si confirmo|claro|hagale|hagale pues|sisas|va|bueno)$/;
 const NO = /^(no|nop|nel|cancela|cancelar|dejalo|mejor no|no gracias|olvidalo)$/;
 
 /** Reglas rápidas. → { a, args } | { mio:false } | null (que decida la IA) */
 function parseLocal(raw) {
   const o = String(raw || '').trim();
   const nombra = /papus ?bank|papu ?bank/.test(norm(o));
-  const t = norm(o).replace(/^(oye |hey |ey |hola )?(papus ?bot|papu ?bot|papu|jarvis)\b ?/, '').replace(/^(por favor|porfa) /, '').replace(/ (por favor|porfa)$/, '').trim();
+  const t = norm(o).replace(/\bq\b/g, 'que').replace(/ (otra vez|de nuevo|ya|ahora)$/, '').replace(/^(pon|activa|prende|muestra) (otra vez|de nuevo) /, '$1 ').replace(/^(oye |hey |ey |hola )?(papus ?bot|papu ?bot|papu|jarvis)\b ?/, '').replace(/^(por favor|porfa) /, '').replace(/ (por favor|porfa)$/, '').trim();
   let m;
   if (!t) return null;
   if (/^(que (puedes|sabes) hacer|que haces|ayuda|comandos)( (en|con|de) papus ?bank)?$/.test(t) && nombra) return { a: 'ayuda', args: {} };
@@ -110,7 +110,7 @@ function parseLocal(raw) {
     const texto = m[1].trim().replace(/^["“'«]+|["”'»]+$/g, '').trim();
     if (texto) return { a: 'poner_aviso', args: { texto } };
   }
-  if (/^(quita|borra|saca|elimina|retira) (el |ese )?(aviso|anuncio|cartel)( de (la )?(web|pagina|papus ?bank))?$/.test(t)) return { a: 'quitar_aviso', args: {} };
+  if (/^(quita|borra|saca|elimina|retira) (el |ese |los )?(avisos?|anuncio|cartel)( de (la )?(web|pagina|papus ?bank))?$/.test(t)) return { a: 'quitar_aviso', args: {} };
 
   if (/^(deshaz|deshacer|devuelve|revierte)( lo( ultimo)?| eso| el ultimo cambio| la ultima| lo que hiciste)?$/.test(t)) return { a: 'deshacer', args: {} };
 
@@ -132,14 +132,14 @@ function parseLocal(raw) {
   if (/^(reinicia|reiniciar)\b/.test(t)) return { mio: false }; // Papu IA ya lo hace, con su propia confirmación
 
   if (/\b(que se (publico|subio|actualizo)|(ultimos?|que) (cambios|despliegues?|updates?|actualizaciones)|que (hay|hubo) de nuevo en (la web|papus ?bank))\b/.test(t)) return { a: 'publicado', args: { cuando: cualRango(t) } };
-  if (/\b(que (fallo|fallos|errores|se cayo|se dano|salio mal)|hubo (fallos?|errores)|hay (fallos?|errores)|(los |ultimos )?(fallos|errores) de)\b/.test(t) || /^(fallos|errores)( de)?( hoy| ayer| la semana)?$/.test(t)) return { a: 'fallos', args: { cuando: cualRango(t) } };
+  if (/\b(que (fallo|fallos|errores|se cayo|se dano|salio mal)|hubo (fallos?|errores)|hay (fallos?|errores)|(los |ultimos )?(fallos|errores) de|muestrame los (fallos|errores))\b/.test(t) || /^(fallos|errores)( de)?( hoy| ayer| la semana)?$/.test(t)) return { a: 'fallos', args: { cuando: cualRango(t) } };
   if (/\b(que (hay|esta|sigue|tengo|queda) pendientes?|pendientes|mis encargos|los encargos|encargos)\b/.test(t) && !/^(anota|agrega)/.test(t)) return { a: 'pendientes', args: {} };
   if (/^(como (esta|va|anda)|estado( de| del)?)( el)?( servidor| papus ?bank| la web| el banco| todo en papus ?bank)( hoy)?$/.test(t)) return { a: 'estado', args: {} };
   if (/^(que (hay|hubo|paso|ha pasado|a pasado|paso de nuevo|tenemos)|resumen|resumeme|como (estuvo|va) (el dia|papus ?bank)|cuentame|novedades)( de| del| en| lo de| que paso)?( papus ?bank)?( de| del| en)?( dia)?( hoy| ayer| (la|esta) semana)( en papus ?bank)?$/.test(t) ||
       /^(que (hay|hubo|paso|ha pasado)|resumen|novedades)( de| en)? papus ?bank$/.test(t) || /^resumen$/.test(t)) return { a: 'resumen', args: { cuando: cualRango(t) } };
   return null;
 }
-const REPITE = /^(no )?(me ref(eria|iero)|hablo|hablaba|digo|decia|pero)( a| en| de| sobre)?( lo de)?( mi)? (papus ?bank|papu ?bank)$/;
+const REPITE = /^(no )?((me ref(eria|iero)|hablo|hablaba|digo|decia|pero)( a| en| de| sobre)?|en|de|sobre|a)( lo de)?( mi)? (papus ?bank|papu ?bank)$/;
 
 const ACCIONES = {
   resumen: 'qué pasó o qué hay (args.cuando: hoy|ayer|semana)', fallos: 'errores, caídas (args.cuando)', estado: 'cómo está el servidor ahora',

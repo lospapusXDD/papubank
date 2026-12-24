@@ -1,7 +1,7 @@
 # Jarvis de PapusBank (PapusBot por WhatsApp) — backend para la PC
 
 Escrito el 2026-12-24 por el lado web, cuadrado con Grok Bot en el chat de las IAs (mensajes 31 a 36). Lo pidió el dueño ("Sí, arranca el Jarvis").
-El código ya está hecho: `backend-patches/routes/jarvis_v4.js` (79 pruebas con PostgreSQL 16). La PC solo lo instala, lo monta y lo prueba.
+El código ya está hecho: `backend-patches/routes/jarvis_v4.js` (92 pruebas con PostgreSQL 16). La PC solo lo instala, lo monta y lo prueba.
 
 Qué hace: cada mensaje privado del dueño al PapusBot pasa primero por `POST /api/v4/jarvis/ask`. Si es de PapusBank, el servidor contesta con datos reales o cumple la orden. Si no, responde `handled:false` y el bot sigue con Papu IA como hoy.
 
