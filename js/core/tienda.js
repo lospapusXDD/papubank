@@ -616,7 +616,7 @@
   function profileHTML(p, self) {
     const ri = rankInfo(p.rank); const ac = p.accent || '#22d3ee'; const bu = bannerURL(p.banner);
     const fr = Object.entries(p.fandomRanks || {}).map(([g, k]) => { const it = S.cat && S.cat.byId['rank:' + k]; return it ? `<span class="pf-chip" style="border-color:${colorOf(it)}66"><i class="${esc(it.icon || 'fa-solid fa-star')}" style="color:${colorOf(it)}"></i>${esc(it.name)}</span>` : ''; }).join('');
-    const show = (p.showcase || []).map(it => `<div class="pf-item" style="--c:${colorOf(it)}">${it.img ? `<img src="${esc(it.img)}" alt="">` : `<i class="${esc(it.icon || 'fa-solid fa-gift')}"></i>`}${esc(it.name)}</div>`).join('');
+    const show = (window.PBRankPhotos ? window.PBRankPhotos.fix(p.showcase || []) : (p.showcase || [])).map(it => `<div class="pf-item" style="--c:${colorOf(it)}">${it.img ? `<img src="${esc(it.img)}" alt="">` : `<i class="${esc(it.icon || 'fa-solid fa-gift')}"></i>`}${esc(it.name)}</div>`).join('');
     const ranks = (p.ownedRanks || []).slice(0, 24).map(r => `<span class="pf-chip"><i class="${esc(r.icon || 'fa-solid fa-medal')}" style="color:${colorOf(r)}"></i>${esc(r.name)}</span>`).join('');
     const st = p.stats || {};
     const nickStyle = p.nickColor && /^#[0-9a-f]{3,8}$/i.test(p.nickColor) ? ` style="color:${p.nickColor}"` : '';

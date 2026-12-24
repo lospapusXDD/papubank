@@ -88,7 +88,7 @@ const CHAINSAW_RANKS = [
         grade: 'S'
     },
     {
-        key: 'darkness', img: 'assets/images/ranks/chainsaw_darkness.webp',
+        key: 'darkness', img: 'assets/images/ranks/encuadre/chainsaw_darkness.webp',
         label: 'Darkness Devil',
         icon: 'fa-solid fa-moon',
         weapon: 'Darkness Blade',

@@ -4,7 +4,7 @@
 
 const RIMURU_RANKS = [
     {
-        key: 'rimuru_slime', img: 'assets/images/ranks/rimuru_rimuru_slime.jpg',
+        key: 'rimuru_slime', img: 'assets/images/ranks/encuadre/rimuru_rimuru_slime.webp',
         label: 'Rimuru (Slime)',
         icon: 'fa-solid fa-droplet',
         weapon: 'Slime',

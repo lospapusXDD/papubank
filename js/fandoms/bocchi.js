@@ -60,7 +60,7 @@ const BOCCHI_RANKS = [
         grade: 'A'
     },
     {
-        key: 'kessoku', img: 'assets/images/ranks/bocchi_kessoku.jpg',
+        key: 'kessoku', img: 'assets/images/ranks/encuadre/bocchi_kessoku.webp',
         label: 'Kessoku Band (full)',
         icon: 'fa-solid fa-music',
         weapon: 'Band',

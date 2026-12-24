@@ -74,7 +74,7 @@ const MUSHOKU_RANKS = [
         grade: 'SS'
     },
     {
-        key: 'laplace', img: 'assets/images/ranks/mushoku_laplace.jpg',
+        key: 'laplace', img: 'assets/images/ranks/encuadre/mushoku_laplace.webp',
         label: 'Laplace Demon',
         icon: 'fa-solid fa-skull-crossbones',
         weapon: 'Magia Demoníaca',

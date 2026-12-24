@@ -1,28 +1,59 @@
 /* ═══════════════════════════════════════════════════════════════════
-   Fotos de rangos — encuadre correcto
-   Las fotos de rangos son retratos verticales (2:3) y se mostraban centradas
-   en marcos anchos/redondos, cortando la cabeza. Ahora se alinean arriba
-   (donde está la cara) y el marco de las tarjetas es un poco más alto.
+   Fotos de rangos — encuadre
+   Todas las fotos de rangos se muestran en 3:2. Las que venían en otra forma
+   (carteles, retratos, cuerpo entero) ya tienen su versión 3:2 en
+   assets/images/ranks/encuadre/ (scripts/encuadrar-rangos.py).
+   Así la tarjeta las muestra completas en celular y en PC, sin caras cortadas.
    ═══════════════════════════════════════════════════════════════════ */
-.tn-art { height: 150px; overflow: hidden; }
-.tn-art img { object-position: 50% 12%; opacity: 1; max-width: 100%; }
+.tn-art { overflow: hidden; }
+.tn-art img { opacity: 1; max-width: 100%; }
+.tn-card .tn-art { height: auto; aspect-ratio: 3 / 2; }
+
+/* Ventana de compra y vista previa: antes era una franja muy ancha y baja que agrandaba la foto */
+.tn-sheet-art.tn-art:has(img[src*="assets/images/ranks/"]) { height: auto !important; aspect-ratio: 3 / 2; width: 100%; max-height: 38vh; }
+
+/* Animación de desbloqueo y vitrina del perfil: marco cuadrado */
 .tn-fx-card .ic { overflow: hidden; }
-.tn-fx-card .ic img { object-position: 50% 12%; max-width: 100%; }
-img[src*="assets/images/ranks/"] { object-position: 50% 12%; }
+.tn-fx-card .ic img { max-width: 100%; }
 
-/* Cuerpo completo sobre fondo oscuro / transparente: se muestra entero dentro del marco */
-.tn-art img[src*="/ben10_"], .tn-art img[src*="/vocaloid_"],
-.tn-fx-card .ic img[src*="/ben10_"], .tn-fx-card .ic img[src*="/vocaloid_"] { object-fit: contain; object-position: 50% 50%; }
-img[src*="assets/images/ranks/ben10_"], img[src*="assets/images/ranks/vocaloid_"] { object-fit: contain; object-position: 50% 50%; background-color: #05070f; }
-
-/* Frieren: retratos cuadrados, la cara está en el tercio superior */
-img[src*="frieren_"][src*="_img.jpg"] { object-position: 50% 20%; }
-
-@media (max-width: 640px) {
-  .tn-art { height: 128px; }
-}
-
-/* Nuevos retratos de busto (3:2): la cara ya está encuadrada, no hace falta subir tanto el recorte */
-.tn-art img[src*="assets/images/ranks/"][src$=".webp"],
-.tn-fx-card .ic img[src*="assets/images/ranks/"][src$=".webp"],
-img[src*="assets/images/ranks/"][src$=".webp"] { object-position: 50% 28%; }
+/* --rx dice hacia qué lado está la cara (50% = centro) cuando el marco es cuadrado o redondo;
+   --ry, a qué altura. Las .jpg son verticales o cuadradas y la cabeza está arriba. */
+img[src*="assets/images/ranks/"] { object-position: var(--rx, 50%) var(--ry, 28%); }
+img[src*="assets/images/ranks/"][src$=".jpg"] { --ry: 8%; }
+img[src*="/mushoku_rudeus."],
+img[src*="/godzilla_shimo."] { --rx: 0%; }
+img[src*="/bocchi_legend."],
+img[src*="/mha_aizawa."],
+img[src*="/rezero_emilia."],
+img[src*="/rezero_roswaal."],
+img[src*="/godzilla_godzilla_shin."],
+img[src*="/ben10_wildmutt."],
+img[src*="/godzilla_king_ghidorah."],
+img[src*="/mha_bakugo."] { --rx: 12%; }
+img[src*="/bocchi_kita."],
+img[src*="/berserk_skull_knight."],
+img[src*="/chainsaw_quanxi."],
+img[src*="/deathnote_light."],
+img[src*="/elfen_mariko."],
+img[src*="/rimuru_rimuru_true."] { --rx: 30%; }
+img[src*="/berserk_casca."],
+img[src*="/bocchi_bocchi."],
+img[src*="/elfen_diclonius."],
+img[src*="/nanatsu_meliodas."],
+img[src*="/mushoku_eris."],
+img[src*="/mushoku_sylphie."] { --rx: 40%; }
+img[src*="/berserk_griffith."],
+img[src*="/bocchi_nijika."],
+img[src*="/deathnote_L."],
+img[src*="/deathnote_near."],
+img[src*="/rimuru_milim."] { --rx: 66%; }
+img[src*="/mha_deku."],
+img[src*="/mushoku_orsted."],
+img[src*="/ben10_xlr8."],
+img[src*="/ben10_rippjaws."],
+img[src*="/godzilla_skar_king."],
+img[src*="/godzilla_godzilla_2014."],
+img[src*="/godzilla_godzilla_evo."] { --rx: 80%; }
+img[src*="/deathnote_ryuk."],
+img[src*="/rimuru_shion."] { --rx: 92%; }
+img[src*="/godzilla_godzilla_suit."] { --rx: 88%; }

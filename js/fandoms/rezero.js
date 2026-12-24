@@ -88,7 +88,7 @@ const REZERO_RANKS = [
         grade: 'S'
     },
     {
-        key: 'witch', img: 'assets/images/ranks/rezero_witch.jpg',
+        key: 'witch', img: 'assets/images/ranks/encuadre/rezero_witch.webp',
         label: 'Brucha del Odio',
         icon: 'fa-solid fa-hat-wizard',
         weapon: 'Witch',

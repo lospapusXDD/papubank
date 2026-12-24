@@ -18,7 +18,7 @@ const ELFEN_RANKS = [
         grade: 'E'
     },
     {
-        key: 'nana', img: 'assets/images/ranks/elfen_nana.jpg',
+        key: 'nana', img: 'assets/images/ranks/encuadre/elfen_nana.webp',
         label: 'Nana',
         icon: 'fa-solid fa-paw',
         weapon: 'Vectors',
@@ -60,7 +60,7 @@ const ELFEN_RANKS = [
         grade: 'A'
     },
     {
-        key: 'bando', img: 'assets/images/ranks/elfen_bando.webp',
+        key: 'bando', img: 'assets/images/ranks/encuadre/elfen_bando.webp',
         label: 'Bando',
         icon: 'fa-solid fa-gun',
         weapon: 'Gun',

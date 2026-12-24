@@ -809,6 +809,13 @@ Pedido del dueño: hablarle al PapusBot ("qué hay hoy", "qué falló", "quita e
 - `js/core/jarvis-web.js`: lee `GET /v4/jarvis/web` cada minuto; esconde las secciones apagadas (menú, accesos y `showPage`) y muestra el aviso. Con 404 no hace nada.
 - Si se agrega una sección nueva que se pueda apagar, sumarla a `SECCIONES` en `jarvis_v4.js`. Las básicas (`FIJAS`) no se apagan.
 
+### Fotos de rangos encuadradas (24-dic-2026)
+Pedido del dueño: algunas fotos de rangos se veían muy grandes o raras.
+- Todas las fotos de rangos se muestran en 3:2 (`css/rank-photos.css`), también en la ventana de compra, que antes era una franja baja y ancha. `--rx` / `--ry` dicen dónde está la cara cuando el marco es cuadrado o redondo.
+- 55 fotos usan una versión 3:2 en `assets/images/ranks/encuadre/`, hecha con `scripts/encuadrar-rangos.py` (Pillow). Las originales no se tocan. Para cambiar un encuadre: editar la tabla del script, correrlo y subir.
+- `PBRankPhotos.url()` cambia la ruta que da el servidor por la foto que toca (si se agrega una foto a `encuadre/`, sumarla a `ENC`). La vitrina del perfil también pasa por ahí.
+- Merlin, Iida, Endeavor y Darkness usan la foto que tenían antes (`ranks/originales/`), porque la otra salía cortada o casi negra. `frieren_stark_img.jpg` y `frieren_himmel_img.jpg` tienen el nombre cruzado; el encuadre ya lo corrige.
+
 ---
 
 *Actualizar este archivo con cada cambio significativo.*

@@ -74,7 +74,7 @@ const DEATHNOTE_RANKS = [
         grade: 'A'
     },
     {
-        key: 'kira', img: 'assets/images/ranks/deathnote_kira.jpg',
+        key: 'kira', img: 'assets/images/ranks/encuadre/deathnote_kira.webp',
         label: 'Kira',
         icon: 'fa-solid fa-crown',
         weapon: 'Death Note',

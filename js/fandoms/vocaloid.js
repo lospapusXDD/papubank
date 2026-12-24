@@ -4,7 +4,7 @@
 
 const VOCALOID_RANKS = [
     {
-        key: 'luka', img: 'assets/images/ranks/vocaloid_luka.jpg',
+        key: 'luka', img: 'assets/images/ranks/encuadre/vocaloid_luka.webp',
         label: 'Megurine Luka',
         icon: 'fa-solid fa-music',
         weapon: 'Mic',
@@ -18,7 +18,7 @@ const VOCALOID_RANKS = [
         grade: 'E'
     },
     {
-        key: 'kaito', img: 'assets/images/ranks/vocaloid_kaito.jpg',
+        key: 'kaito', img: 'assets/images/ranks/encuadre/vocaloid_kaito.webp',
         label: 'KAITO',
         icon: 'fa-solid fa-microphone',
         weapon: 'Scarf',
@@ -32,7 +32,7 @@ const VOCALOID_RANKS = [
         grade: 'D'
     },
     {
-        key: 'meiko', img: 'assets/images/ranks/vocaloid_meiko.jpg',
+        key: 'meiko', img: 'assets/images/ranks/encuadre/vocaloid_meiko.webp',
         label: 'MEIKO',
         icon: 'fa-solid fa-martini-glass-citrus',
         weapon: 'Bottle',
@@ -46,7 +46,7 @@ const VOCALOID_RANKS = [
         grade: 'B'
     },
     {
-        key: 'rin', img: 'assets/images/ranks/vocaloid_rin.jpg',
+        key: 'rin', img: 'assets/images/ranks/encuadre/vocaloid_rin.webp',
         label: 'Kagamine Rin',
         icon: 'fa-solid fa-bow',
         weapon: 'Ribbon',
@@ -60,7 +60,7 @@ const VOCALOID_RANKS = [
         grade: 'A'
     },
     {
-        key: 'len', img: 'assets/images/ranks/vocaloid_len.jpg',
+        key: 'len', img: 'assets/images/ranks/encuadre/vocaloid_len.webp',
         label: 'Kagamine Len',
         icon: 'fa-solid fa-bow',
         weapon: 'Ribbon',
@@ -74,7 +74,7 @@ const VOCALOID_RANKS = [
         grade: 'A'
     },
     {
-        key: 'teto', img: 'assets/images/ranks/vocaloid_teto.jpg',
+        key: 'teto', img: 'assets/images/ranks/encuadre/vocaloid_teto.webp',
         label: 'Kasane Teto',
         icon: 'fa-solid fa-bolt',
         weapon: 'Twin Drills',
@@ -88,7 +88,7 @@ const VOCALOID_RANKS = [
         grade: 'A'
     },
     {
-        key: 'miku', img: 'assets/images/ranks/vocaloid_miku.jpg',
+        key: 'miku', img: 'assets/images/ranks/encuadre/vocaloid_miku.webp',
         label: 'Hatsune Miku',
         icon: 'fa-solid fa-headphones',
         weapon: 'Leek',
@@ -102,7 +102,7 @@ const VOCALOID_RANKS = [
         grade: 'S'
     },
     {
-        key: 'virtual', img: 'assets/images/ranks/vocaloid_virtual.jpg',
+        key: 'virtual', img: 'assets/images/ranks/encuadre/vocaloid_virtual.webp',
         label: 'Virtual Diva Suprema',
         icon: 'fa-solid fa-crown',
         weapon: 'Concert',
