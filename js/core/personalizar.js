@@ -6,7 +6,20 @@
     const DEF = { accent: null, accent2: null, dim: 78, fx: 'none', fxAmount: 2, radius: 'soft', density: 'normal', font: 'orbitron', motion: 'full', glass: 10, card: 'cyber' };
     const P = Object.assign({}, DEF, safeParse(localStorage.getItem(KEY)));
     function safeParse(s) { try { return JSON.parse(s) || {}; } catch (e) { return {}; } }
-    function save() { localStorage.setItem(KEY, JSON.stringify(P)); }
+    function save() { localStorage.setItem(KEY, JSON.stringify(P)); emitChange('estudio'); }
+    // Remodelación: cada cambio guardado avisa con pb-studio-change {antes, despues, origen} (lo usa el deshacer de Grok).
+    let lastSnap = null, quiet = 0;
+    function fullSnap() {
+        try { if (window.PBStudioPlus && window.PBStudioPlus.snapshot) return JSON.parse(JSON.stringify(window.PBStudioPlus.snapshot())); } catch (e) {}
+        return { style: Object.assign({}, P), theme: localStorage.getItem('papubank_theme') || '' };
+    }
+    function emitChange(origen) {
+        const despues = fullSnap();
+        const antes = lastSnap;
+        lastSnap = despues;
+        if (quiet || !antes || JSON.stringify(antes) === JSON.stringify(despues)) return;
+        try { window.dispatchEvent(new CustomEvent('pb-studio-change', { detail: { antes, despues, origen } })); } catch (e) {}
+    }
     const E = (id) => document.getElementById(id);
     const root = document.documentElement;
 
@@ -120,7 +133,7 @@
             '<span class="ps-theme-n">' + t.label + '</span></button>').join('');
     }
     function seg(name, opts, val) { return '<div class="ps-seg" data-pref="' + name + '">' + opts.map(([k, l]) => '<button data-v="' + k + '" class="' + (String(val) === String(k) ? 'on' : '') + '">' + l + '</button>').join('') + '</div>'; }
-    function panel() {
+    function panel(tab) {
         if (tab === 'tema') return '<div class="ps-card"><h3><i class="fa-solid fa-swatchbook"></i> Temas</h3><div class="ps-themes">' + themeCards() + '</div></div>' +
             '<div class="ps-card"><h3><i class="fa-solid fa-eye-dropper"></i> Tu color</h3><p class="ps-hint">Pisa el color del tema con uno tuyo.</p>' +
             '<div class="ps-row"><span>Principal</span><div class="ps-sw" data-acc="accent">' + SWATCHES.map((c) => '<button style="--c:' + c + '" data-c="' + c + '" class="' + (P.accent === c ? 'on' : '') + '"></button>').join('') + '<label class="ps-pick"><input type="color" data-acc="accent" value="' + (P.accent || '#00d4ff') + '"><i class="fa-solid fa-plus"></i></label></div></div>' +
@@ -147,27 +160,112 @@
             CARDS.map((c) => '<button class="ps-cardopt ' + (P.card === c.k ? 'on' : '') + '" data-card="' + c.k + '"><span class="ps-cc" data-pb-card="' + c.k + '"><i class="ps-cc-chip"></i><b>PAPUSBANK</b><em>•••• 4242</em></span><span>' + c.n + '</span></button>').join('') + '</div></div>';
         return '';
     }
+    // ── Remodelación (dic 2026): 4 secciones, buscador, vista previa de celular/PC y huecos para las herramientas de Grok ──
+    const SECTIONS = [
+        { k: 'aspecto', i: 'fa-palette', n: 'Aspecto', d: 'Tema, colores, fondo y ambiente', subs: [['tema', 'fa-swatchbook', 'Tema y color'], ['fondo', 'fa-image', 'Fondo'], ['ambiente', 'fa-wand-magic-sparkles', 'Ambiente']] },
+        { k: 'pantalla', i: 'fa-table-columns', n: 'Pantalla', d: 'Interfaz, inicio y menú', subs: [['interfaz', 'fa-sliders', 'Interfaz'], ['inicio', 'fa-house', 'Inicio'], ['menu', 'fa-bars', 'Menú']] },
+        { k: 'tarjeta', i: 'fa-credit-card', n: 'Tarjeta', d: 'Diseño, foto y nombre', subs: [['tarjeta', 'fa-credit-card', 'Tu tarjeta']] },
+        { k: 'mas', i: 'fa-bolt', n: 'Más', d: 'Sonidos, efectos y estilos guardados', subs: [['extras', 'fa-bolt', 'Extras'], ['estilos', 'fa-floppy-disk', 'Estilos']] }
+    ];
+    // Palabras para el buscador: cada ajuste lleva a su apartado.
+    const FIND = [
+        ['tema', 'Temas', 'tema temas colores cyber ice'], ['tema', 'Color principal y secundario', 'color principal secundario acento propio'],
+        ['fondo', 'Fondo de pantalla', 'fondo wallpaper imagen subir oscurecer'], ['ambiente', 'Ambiente animado', 'ambiente particulas estrellas sakura nieve luciernagas lluvia'],
+        ['interfaz', 'Esquinas', 'esquinas bordes redondas rectas'], ['interfaz', 'Densidad', 'densidad compacta comoda espacio'],
+        ['interfaz', 'Letra de los títulos', 'titulos letra fuente futurista limpia hacker'], ['interfaz', 'Animaciones', 'animaciones movimiento apagar'],
+        ['interfaz', 'Rendimiento y modo RTX', 'rendimiento rtx optimizado lento rapido celular pc'], ['interfaz', 'Vidrio', 'vidrio desenfoque blur'],
+        ['inicio', 'Bloques del inicio', 'inicio bloques ordenar ocultar fijar dashboard'], ['inicio', 'Accesos rápidos', 'accesos rapidos atajos'],
+        ['menu', 'Orden del menú', 'menu ordenar ocultar secciones barra lateral'], ['tarjeta', 'Diseño de la tarjeta', 'tarjeta diseño aurora oro holografica carbono'],
+        ['tarjeta', 'Foto y nombre en la tarjeta', 'foto nombre grabado tarjeta'], ['extras', 'Tamaño de letra', 'tamaño letra grande chica'],
+        ['extras', 'Efectos al enviar y recibir', 'efectos enviar recibir monedas confeti rayo'], ['extras', 'Sonidos', 'sonidos volumen caja moneda campana laser'],
+        ['extras', 'Tema de día y de noche', 'dia noche automatico horario'], ['estilos', 'Estilos guardados', 'estilos guardar compartir codigo sincronizar cuenta']
+    ];
+    const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const secOf = (sub) => SECTIONS.find((s) => s.subs.some((x) => x[0] === sub)) || SECTIONS[0];
+    let sec = (function () { try { const v = sessionStorage.getItem('pb_studio_sec'); return SECTIONS.some((s) => s.k === v) ? v : 'aspecto'; } catch (e) { return 'aspecto'; } })();
+    let subIO = null;
+    let device = innerWidth < 700 ? 'cel' : 'pc', peek = false, pendingJump = null;
+    const tools = () => (window.PBStudioTools && typeof window.PBStudioTools === 'object' ? window.PBStudioTools : null);
+    function safeTool(fn) { try { const t = tools(); return t && typeof t[fn] === 'function' ? String(t[fn]() || '') : ''; } catch (e) { return ''; } }
+    function subHTML(k) {
+        const s = secOf(k).subs.find((x) => x[0] === k);
+        let body = '';
+        try { body = panel(k); } catch (e) { body = ''; }
+        if (!body) return '';
+        return '<section class="ps-sub" id="ps-sub-' + k + '" data-sub="' + k + '"><div class="ps-sub-t"><i class="fa-solid ' + s[1] + '"></i> ' + s[2] + '</div>' + body + '</section>';
+    }
     function preview() {
-        const nick = (typeof currentUser !== 'undefined' && currentUser && currentUser.nick) || 'Papu';
+        const nick = String((typeof currentUser !== 'undefined' && currentUser && currentUser.nick) || 'Papu').toUpperCase().replace(/[<>&"']/g, '');
         const bal = (typeof bankAccount !== 'undefined' && bankAccount && bankAccount.balance) || 0;
-        return '<div class="ps-live"><div class="ps-live-t">Vista previa</div><div class="ps-cc ps-cc-big" data-pb-card="' + P.card + '"><i class="ps-cc-chip"></i><b>PAPUSBANK</b><strong>' + (typeof formatMoney === 'function' ? formatMoney(bal) : bal + ' PPC') + '</strong><em>' + String(nick).toUpperCase().replace(/[<>&"]/g, '') + '</em></div>' +
-            '<div class="ps-live-ui"><span class="ps-l-btn">Botón</span><span class="ps-l-chip">Etiqueta</span><span class="ps-l-bar"><i></i></span></div></div>';
+        const money = typeof formatMoney === 'function' ? formatMoney(bal) : bal + ' PPC';
+        const t = (typeof THEMES !== 'undefined' ? THEMES : []).find((x) => x.key === (localStorage.getItem('papubank_theme') || 'cyber'));
+        return '<div class="ps-live' + (peek ? ' open' : '') + '"><div class="ps-live-top"><div class="ps-live-t">Vista previa</div>' +
+            '<div class="ps-dev" role="group" aria-label="Ver como"><button data-dev="cel" class="' + (device === 'cel' ? 'on' : '') + '" aria-label="Celular"><i class="fa-solid fa-mobile-screen"></i></button><button data-dev="pc" class="' + (device === 'pc' ? 'on' : '') + '" aria-label="PC"><i class="fa-solid fa-desktop"></i></button></div>' +
+            '<button class="ps-peek" aria-expanded="' + peek + '"><i class="fa-solid fa-chevron-down"></i></button></div>' +
+            '<div class="ps-screen ps-screen-' + device + '"><div class="ps-scr-bg" style="background-image:linear-gradient(rgba(4,10,22,' + (P.dim / 100) + '),rgba(4,10,22,' + (P.dim / 100) + ')),url(\'' + currentWallpaper() + '\')"></div>' +
+            (device === 'pc' ? '<div class="ps-scr-sb"><i class="on"></i><i></i><i></i><i></i><i></i></div>' : '') +
+            '<div class="ps-scr-main"><div class="ps-scr-head"><span>Inicio</span><i></i></div>' +
+            '<div class="ps-cc ps-cc-big" data-pb-card="' + P.card + '"><i class="ps-cc-chip"></i><b>PAPUSBANK</b><strong>' + money + '</strong><em>' + nick + '</em></div>' +
+            '<div class="ps-live-ui"><span class="ps-l-btn">Enviar</span><span class="ps-l-chip">Etiqueta</span><span class="ps-l-bar"><i></i></span></div>' +
+            '<div class="ps-scr-rows"><i></i><i></i></div></div></div>' +
+            '<div class="ps-live-meta"><span><i class="ps-dot" style="background:var(--primary)"></i><i class="ps-dot" style="background:var(--secondary)"></i> ' + (t ? t.label : 'Tema') + '</span><span>' + ({ none: 'Sin ambiente', stars: 'Estrellas', sakura: 'Sakura', snow: 'Nieve', fireflies: 'Luciérnagas', rain: 'Lluvia neón' }[P.fx] || '') + '</span></div></div>';
     }
     function render() {
         const page = E('page-themes'); if (!page) return;
         const inner = page.querySelector('.page-inner');
-        inner.innerHTML = '<div class="ps-wrap"><div class="ps-head"><div><div class="ps-kicker">Estudio</div><h2>Personaliza tu PapusBank</h2><p>Todo cambia al instante. Se guarda en este dispositivo.</p></div>' +
-            '<button class="ps-ghost" id="ps-reset"><i class="fa-solid fa-rotate-left"></i> Restablecer</button></div>' +
-            '<div class="ps-tabs" role="tablist">' + [['tema', 'fa-palette', 'Tema'], ['fondo', 'fa-image', 'Fondo'], ['ambiente', 'fa-wand-magic-sparkles', 'Ambiente'], ['interfaz', 'fa-sliders', 'Interfaz'], ['tarjeta', 'fa-credit-card', 'Tarjeta']].concat(window.PBStudioPlus ? window.PBStudioPlus.tabs() : [])
-                .map(([k, i, n]) => '<button role="tab" data-tab="' + k + '" class="' + (tab === k ? 'on' : '') + '"><i class="fa-solid ' + i + '"></i><span>' + n + '</span></button>').join('') + '<i class="ps-tab-ink"></i></div>' +
-            '<div class="ps-body"><div class="ps-panel" id="ps-panel">' + panel() + '</div>' + preview() + '</div></div>';
-        moveInk(); wire(inner);
+        const S = SECTIONS.find((s) => s.k === sec) || SECTIONS[0];
+        const bar = safeTool('barra');
+        const presets = S.k === 'aspecto' ? safeTool('presets') : '';
+        inner.innerHTML = '<div class="ps-wrap ps-v2"><div class="ps-head"><div class="ps-head-txt"><div class="ps-kicker">Estudio</div><h2>Personaliza tu PapusBank</h2><p>Todo cambia al instante y se guarda en este dispositivo y en tu cuenta.</p></div>' +
+            '<div class="ps-head-side"><label class="ps-find"><i class="fa-solid fa-magnifying-glass"></i><input id="ps-find" type="search" placeholder="Buscar un ajuste…" autocomplete="off" aria-label="Buscar un ajuste"><div class="ps-find-res" id="ps-find-res" role="listbox" hidden></div></label>' +
+            '<div class="ps-tools" id="ps-tools">' + (bar || '<button class="ps-ghost" id="ps-reset"><i class="fa-solid fa-rotate-left"></i> Restablecer</button>') + '</div></div></div>' +
+            '<nav class="ps-secs" role="tablist" aria-label="Secciones">' + SECTIONS.map((s) => '<button role="tab" aria-selected="' + (s.k === S.k) + '" data-sec="' + s.k + '" class="' + (s.k === S.k ? 'on' : '') + '"><i class="fa-solid ' + s.i + '"></i><span><b>' + s.n + '</b><small>' + s.d + '</small></span></button>').join('') + '</nav>' +
+            '<div class="ps-body"><div class="ps-panel" id="ps-panel">' +
+            (S.subs.length > 1 ? '<div class="ps-subnav">' + S.subs.map((x, i) => '<button data-jump="' + x[0] + '" class="' + (i === 0 ? 'on' : '') + '"><i class="fa-solid ' + x[1] + '"></i> ' + x[2] + '</button>').join('') + '</div>' : '') +
+            (presets ? '<div class="ps-presets" id="ps-presets">' + presets + '</div>' : '') +
+            S.subs.map((x) => subHTML(x[0])).join('') + '</div>' + preview() + '</div></div>';
+        tab = S.subs[0][0];
+        wire(inner, S);
+        if (pendingJump) { const j = pendingJump; pendingJump = null; requestAnimationFrame(() => jump(j, true)); }
     }
-    function moveInk() { const on = document.querySelector('.ps-tabs button.on'), ink = document.querySelector('.ps-tab-ink'); if (on && ink) { ink.style.width = on.offsetWidth + 'px'; ink.style.transform = 'translateX(' + on.offsetLeft + 'px)'; } }
+    function jump(k, flash) {
+        const el = E('ps-sub-' + k); if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.querySelectorAll('.ps-subnav button').forEach((b) => b.classList.toggle('on', b.dataset.jump === k));
+        if (flash) { el.classList.remove('ps-flash'); void el.offsetWidth; el.classList.add('ps-flash'); }
+    }
+    function goTo(k) {
+        const S = secOf(k);
+        if (S.k !== sec) { sec = S.k; try { sessionStorage.setItem('pb_studio_sec', sec); } catch (e) {} pendingJump = k; render(); }
+        else jump(k, true);
+    }
+    function moveInk() {}
     function refresh() { const p = E('ps-panel'); if (!p) return; const y = window.scrollY; render(); window.scrollTo(0, y); }
-    function wire(el) {
-        if (window.PBStudioPlus) window.PBStudioPlus.wire(el, tab, refresh);
-        el.querySelectorAll('.ps-tabs button').forEach((b) => b.onclick = () => { tab = b.dataset.tab; render(); });
+    function wireShell(el) {
+        el.querySelectorAll('.ps-secs button').forEach((b) => b.onclick = () => { sec = b.dataset.sec; try { sessionStorage.setItem('pb_studio_sec', sec); } catch (e) {} render(); const s = el.querySelector('.ps-secs'); if (s && s.getBoundingClientRect().top < 0) s.scrollIntoView({ block: 'start' }); });
+        el.querySelectorAll('.ps-subnav button').forEach((b) => b.onclick = () => jump(b.dataset.jump));
+        el.querySelectorAll('.ps-dev button').forEach((b) => b.onclick = () => { device = b.dataset.dev; refresh(); });
+        const pk = el.querySelector('.ps-peek'); if (pk) pk.onclick = () => { peek = !peek; const l = el.querySelector('.ps-live'); if (l) l.classList.toggle('open', peek); pk.setAttribute('aria-expanded', String(peek)); };
+        const f = E('ps-find'), res = E('ps-find-res');
+        if (f && res) {
+            let sel = 0, hits = [];
+            const paint = () => { res.innerHTML = hits.map((h, i) => '<button type="button" role="option" data-go="' + h[0] + '" class="' + (i === sel ? 'on' : '') + '"><b>' + h[1] + '</b><small>' + (secOf(h[0]).n) + '</small></button>').join('') || '<div class="ps-find-none">No encontré ese ajuste</div>'; res.hidden = false; };
+            f.oninput = () => { const q = norm(f.value.trim()); if (!q) { res.hidden = true; return; } hits = FIND.filter((x) => norm(x[1] + ' ' + x[2]).includes(q)).slice(0, 6); sel = 0; paint(); };
+            f.onkeydown = (e) => { if (res.hidden) return; if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, hits.length - 1); paint(); e.preventDefault(); } else if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); paint(); e.preventDefault(); } else if (e.key === 'Enter' && hits[sel]) { e.preventDefault(); goTo(hits[sel][0]); } else if (e.key === 'Escape') { res.hidden = true; } };
+            res.onmousedown = (e) => { const b = e.target.closest('[data-go]'); if (b) { e.preventDefault(); goTo(b.dataset.go); } };
+            f.onblur = () => setTimeout(() => { res.hidden = true; }, 150);
+        }
+        // Sub-navegación sigue al scroll
+        if (window.IntersectionObserver && el.querySelectorAll('.ps-sub').length > 1) {
+            if (subIO) subIO.disconnect();
+            const io = subIO = new IntersectionObserver((ents) => { ents.forEach((en) => { if (en.isIntersecting) el.querySelectorAll('.ps-subnav button').forEach((b) => b.classList.toggle('on', b.dataset.jump === en.target.dataset.sub)); }); }, { rootMargin: '-30% 0px -60% 0px' });
+            el.querySelectorAll('.ps-sub').forEach((s) => io.observe(s));
+        }
+        const t = tools(); if (t && typeof t.wire === 'function') { try { t.wire(el, refresh); } catch (e) { console.warn('PBStudioTools.wire', e); } }
+    }
+    function wire(el, S) {
+        wireShell(el);
+        if (window.PBStudioPlus) S.subs.forEach((x) => { try { window.PBStudioPlus.wire(el, x[0], refresh); } catch (e) { console.warn('PBStudioPlus.wire', x[0], e); } });
         el.querySelectorAll('.ps-theme').forEach((b) => b.onclick = () => { if (typeof applyTheme === 'function') applyTheme(b.dataset.theme); P.accent = null; P.accent2 = null; save(); applyAll(); refresh(); });
         el.querySelectorAll('.ps-sw button').forEach((b) => b.onclick = () => { P[b.parentElement.dataset.acc] = b.dataset.c; save(); applyAccent(); refresh(); });
         el.querySelectorAll('.ps-pick input').forEach((i) => i.oninput = () => { P[i.dataset.acc] = i.value; save(); applyAccent(); });
@@ -196,13 +294,27 @@
         DEF: Object.assign({}, DEF),
         applyAll: () => applyAll(),
         refresh: () => refresh(),
-        cardPreviewHTML: () => preview()
+        cardPreviewHTML: () => preview(),
+        // Remodelación: foto completa (estudio + inicio/menú/extras + tema) y restaurarla sin lanzar pb-studio-change.
+        snapshot: () => fullSnap(),
+        restore: (snap) => {
+            if (!snap || typeof snap !== 'object') return false;
+            quiet++;
+            try { if ('theme' in snap && !snap.theme && localStorage.getItem('papubank_theme')) { localStorage.removeItem('papubank_theme'); ['--primary', '--secondary', '--primary-glow', '--secondary-glow', '--dark-border', '--dark-bg'].forEach((v) => root.style.removeProperty(v)); if (typeof loadSavedTheme === 'function') loadSavedTheme(); }
+                if (window.PBStudioPlus && window.PBStudioPlus.restore) window.PBStudioPlus.restore(snap); else { if (snap.theme && typeof applyTheme === 'function') applyTheme(snap.theme); if (snap.style) { Object.assign(P, DEF, snap.style); save(); applyAll(); } } }
+            finally { quiet--; lastSnap = fullSnap(); }
+            refresh();
+            return true;
+        },
+        emit: (origen) => emitChange(origen || 'estudio'),
+        goTo: (k) => goTo(k),
+        sections: () => SECTIONS.map((s) => ({ k: s.k, n: s.n, subs: s.subs.map((x) => x[0]) }))
     };
-    window.addEventListener('resize', moveInk);
     const _show = window.showPage;
     window.showPage = function (id) {
         _show.apply(this, arguments);
         if (id === 'themes') { const t = E('page-header-title'); if (t) t.innerHTML = '<i class="fa-solid fa-palette"></i> Personalizar'; }
     };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyAll); else applyAll();
+    const boot = () => { applyAll(); lastSnap = fullSnap(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

@@ -76,6 +76,7 @@
         at = Date.now();
         try { localStorage.setItem(KEY, JSON.stringify(X)); localStorage.setItem(KEY + '_at', String(at)); } catch (e) {}
         if (sync !== false) schedulePush();
+        if (window.PBStudio && window.PBStudio.emit) window.PBStudio.emit(sync === false ? 'cuenta' : 'estudio');
     }
 
     // ── Aplicar ──
@@ -426,7 +427,7 @@
         }
     }
 
-    window.PBStudioPlus = { has: (t) => TABS.some((x) => x[0] === t), tabs: () => TABS, panel, extra, wire, celebrate, clean, applyAll, playSound };
+    window.PBStudioPlus = { snapshot: () => snapshot(), restore: (snap) => { applySnapshot(snap); persist(); }, has: (t) => TABS.some((x) => x[0] === t), tabs: () => TABS, panel, extra, wire, celebrate, clean, applyAll, playSound };
 
     // ── Arranque ──
     function wrapAfter(name, after) {

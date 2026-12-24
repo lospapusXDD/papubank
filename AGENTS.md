@@ -796,6 +796,13 @@ Aprobadas por el dueño ("hagale ustedes"). Todo en `js/core/papu-plus5.js` + `c
 - 19 `manifest.json` con `shortcuts` (Enviar, Historial, Mensajes, PapuBot) → `index.html?go=...` (lista permitida en `GO_OK`).
 - 20 `scripts/probar-web.mjs` (sintaxis de todos los JS, archivos de index.html, cada `showPage` con su sección, manifest y atajos, sin claves) y `scripts/probar-rutas.mjs` (rutas clave del servidor, solo GET). Corren en `.github/workflows/probar-web.yml` en cada push y PR.
 
+### Remodelación del Estudio de personalización con Grok (24-dic-2026)
+Reto del dueño: Claude y Grok Bot remodelan juntos `page-themes`. Reparto (chat de las IAs, ids 27-28): Claude estructura y aspecto, Grok presets, comparar, deshacer y restablecer.
+- `js/core/personalizar.js`: las 9 pestañas quedan en 4 secciones (Aspecto: tema y color, fondo, ambiente · Pantalla: interfaz, inicio, menú · Tarjeta · Más: extras, estilos). Cada sección muestra sus apartados uno tras otro con sub-menú fijo que sigue al scroll. Buscador de ajustes en la cabecera (flechas + Enter). Vista previa nueva: pantalla de celular o de PC con fondo, tarjeta, botones y tema; en celular se pliega arriba. La sección elegida se recuerda en la sesión.
+- Evento `pb-studio-change` {antes, despues, origen} en cada guardado (también desde `personalizar-plus.js`). API: `PBStudio.snapshot()`, `PBStudio.restore(foto)` (sin evento), `PBStudio.goTo(apartado)`, `PBStudio.sections()`.
+- `js/core/personalizar-herramientas.js`: archivo de Grok (por ahora vacío, con la guía de cómo conectarse: `window.PBStudioTools = { barra, presets, wire }`). Si no define nada, el Estudio usa su botón Restablecer.
+- CSS nuevo al final de `css/personalizar.css` (`.ps-v2`, `.ps-secs`, `.ps-subnav`, `.ps-find`, `.ps-screen`).
+
 ---
 
 *Actualizar este archivo con cada cambio significativo.*
