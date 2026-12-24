@@ -17,7 +17,7 @@
  *    plantillas con datos leídos de la base. Lo que devuelva la IA se valida otra vez aquí.
  *  - Toda orden que cambia algo pide "sí" (2 minutos, un solo uso, y cualquier otro mensaje la cancela).
  *  - No hay acciones de PPC, cuentas, claves, SQL ni terminal.
- * Variables: JARVIS_OWNERS (obligatoria), JARVIS_AVISAR_CAIDAS=1, GROQ_API_KEY (la que ya existe), JARVIS_MODELS, JARVIS_PUBLIC_URL, JARVIS_REPO.
+ * Variables: JARVIS_OWNERS (obligatoria), JARVIS_AVISAR_CAIDAS=0, GROQ_API_KEY (la que ya existe), JARVIS_MODELS, JARVIS_PUBLIC_URL, JARVIS_REPO.
  */
 'use strict';
 const express = require('express');
@@ -177,7 +177,7 @@ module.exports = function crear(deps = {}) {
   }
 
   // ── vigilancia: latido (para saber cuánto estuvo apagado) y enlace público ──
-  const AVISAR_CAIDAS = env.JARVIS_AVISAR_CAIDAS === '1'; // el bot ya tiene su propio aviso de caídas; con 1 los manda /avisos
+  const AVISAR_CAIDAS = env.JARVIS_AVISAR_CAIDAS !== '0'; // con 0 se callan (si el bot vuelve a tener su propio aviso de caídas)
   const durar = (ms) => { const m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? plural(m, 'minuto', 'minutos') : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
   async function latido() {
     await pool.query("INSERT INTO jarvis_web (clave, valor) VALUES ('latido', $1) ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor, updated_at = now()", [JSON.stringify({ t: now() })]);

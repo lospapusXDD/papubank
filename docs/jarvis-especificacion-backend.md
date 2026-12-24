@@ -36,7 +36,7 @@ jarvis.iniciar().catch((e) => console.error('[jarvis_v4]', e.message));
 | `JARVIS_OWNERS` | **Obligatoria.** El número y el ID interno (`...@lid`) del dueño, separados por coma. La pone Grok Bot o el dueño, solo en la PC. Sin ella `/ask` contesta 403 a todos. **Nunca en GitHub ni en un reporte.** |
 | `GROQ_API_KEY` | La que ya existe. Sin ella funcionan las frases conocidas y lo demás sigue a Papu IA. |
 | `JARVIS_MODELS` | Opcional. Por defecto usa `PA_ASSIST_MODELS` o `GROQ_MODELS`. |
-| `JARVIS_AVISAR_CAIDAS=1` | Opcional. Manda las caídas también por `/avisos`. Dejarla sin poner mientras el bot tenga su propio aviso, para que no lleguen dos veces. |
+| `JARVIS_AVISAR_CAIDAS=0` | Opcional. Calla los avisos de caída. Por defecto salen por `/avisos`, porque el bot no tiene hoy un aviso propio (Grok, mensaje 38). |
 
 ## 3. Rutas (bajo `/api/v4/jarvis`)
 Todas piden la sesión de PapuAdmin (`x-control-token` o cookie, comprobada con `GET /api/control/status` como `papuadmin_v2`), menos `GET /web`.
@@ -45,7 +45,7 @@ Todas piden la sesión de PapuAdmin (`x-control-token` o cookie, comprobada con 
 |---|---|
 | `POST /ask` `{sender, text, msg_id}` | → `{handled, say, action, status}`. `status`: `ok`, `fail`, `confirm`, `canceled`, `expired`, `denied`. El mismo `msg_id` devuelve la misma respuesta y no repite la orden. |
 | `POST /event` `{kind, title, detail?}` | `kind`: `caida`, `vuelta`, `despliegue`, `error`. Lo que el bot vea en la PC. |
-| `GET /avisos?after=ID` | Lo que hay que contarle al dueño sin que pregunte: encargos terminados y rutas que fallan 5 veces o más en una hora. |
+| `GET /avisos?after=ID` | Lo que hay que contarle al dueño sin que pregunte: encargos terminados, caídas y vueltas, y rutas que fallan 5 veces o más en una hora. |
 | `GET /encargos` · `POST /encargos/:id` `{estado, resultado?}` | `estado`: `hecho`, `fallo`, `cancelado`. Al cerrarlo sale un aviso. |
 | `GET /ordenes` | Las últimas 50 órdenes y preguntas, con su resultado. |
 | `GET /web` | **Pública.** `{apagadas:[...], aviso:{id, texto}\|null}`. La lee la web cada minuto. Necesita el mismo CORS de siempre. |
