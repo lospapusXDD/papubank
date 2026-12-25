@@ -21,6 +21,7 @@
     if (now() >= END) return;
 
     const KEY = 'papu_navidad_2026', KEY_PB = 'papu_navidad_pb';
+    const PW_LISTO = false; // true cuando las esferas de PapusWhats estén publicadas
     const PW_URL = 'https://lospapusxdd.github.io/papuwhats-web/';
     const root = document.documentElement;
     const calm = () => root.classList.contains('pb-lite') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -134,7 +135,7 @@
     function headline() {
         const d = today(), t = now();
         if (t < NAVIDAD) return { h: 'Hoy es Nochebuena', c: NAVIDAD, s: 'para Navidad' };
-        if (d === '2026-12-25') return { h: '¡Feliz Navidad, papus!', s: 'Hay esferas escondidas en las dos webs.' };
+        if (d === '2026-12-25') return { h: '¡Feliz Navidad, papus!', s: PW_LISTO ? 'Hay esferas escondidas en las dos webs.' : 'Hay esferas escondidas por todo el banco.' };
         if (d === '2026-12-31') return { h: 'Último día del año', c: ANO, s: 'para 2027' };
         if (d === '2027-01-01') return { h: '¡Feliz 2027, papus!', s: 'Las esferas siguen escondidas hasta el 6 de enero.' };
         const left = Math.ceil((END - t) / 86400000);
@@ -196,10 +197,10 @@
         const got = found(), n = got.length, h = headline(), t = today();
         renderTree(); renderGift(); syncSwitch();
         $('nv-head').innerHTML = '<h2>' + h.h + '</h2>' + (h.c ? '<p class="nv-faltan">Faltan <b data-nv-clock></b> ' + h.s + '</p>' : '') +
-            '<p>' + (n === 12 ? '¡Encontraste las 12! La estrella de tu árbol quedó encendida.' : 'Hay 12 esferas escondidas, 6 aquí y 6 en PapusWhats. Llevas <b>' + n + '</b>. Con todas se enciende la estrella.') + '</p>';
+            '<p>' + (n === 12 ? '¡Encontraste las 12! La estrella de tu árbol quedó encendida.' : (PW_LISTO ? 'Hay 12 esferas escondidas, 6 aquí y 6 en PapusWhats.' : 'Hay 6 esferas escondidas aquí, y otras 6 llegan pronto a PapusWhats.') + ' Llevas <b>' + n + '</b>. Con las 12 se enciende la estrella.') + '</p>';
         $('nv-cajas').innerHTML = DAYS.map((d) => { const o = opened(d), f = d > t; return '<button type="button" class="nv-caja' + (o ? ' nv-o' : '') + (d === t ? ' nv-hoy' : '') + '" data-nv-day="' + d + '"' + (f ? ' disabled' : '') + ' aria-label="' + label(d) + (f ? ', todavía no se abre' : o ? ', abierto' : ', sin abrir') + '"><b>' + Number(d.slice(8)) + '</b><span>' + (d < '2027' ? 'dic' : 'ene') + '</span></button>'; }).join('');
         $('nv-pistas').innerHTML = Object.keys(ESF).map((id) => row(id, got.includes(id), ESF[id].tip)).join('') +
-            '<li class="nv-pw"><span>' + got.filter((i) => i[1] === 'w').length + ' de 6 en PapusWhats</span><a class="nv-btn nv-btn2" href="' + PW_URL + '" target="_blank" rel="noopener">Buscar allá</a></li>';
+            '<li class="nv-pw"><span>' + got.filter((i) => i[1] === 'w').length + ' de 6 en PapusWhats</span>' + (PW_LISTO ? '<a class="nv-btn nv-btn2" href="' + PW_URL + '" target="_blank" rel="noopener">Buscar allá</a>' : '<span>Muy pronto</span>') + '</li>';
         tickClocks();
     }
     const row = (id, ok, tip) => '<li class="' + (ok ? 'nv-ok' : '') + '"><svg viewBox="0 0 34 38" aria-hidden="true">' + (ok ? ball(id, 17, 21, 13) : '<circle class="nv-hueco" cx="17" cy="21" r="12"/>') + '</svg><span>' + tip + (ok ? '<em>Encontrada</em>' : '') + '</span></li>';
