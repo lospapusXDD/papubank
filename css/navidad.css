@@ -46,6 +46,11 @@ html.pb-lite #nv-luces i, html.pb-lite .nv-l, html.pb-lite .nv-esfera svg { anim
 #nv-head h2 { margin: 0 0 8px; font-size: clamp(27px, 3.4vw, 36px) !important; line-height: 1.12; color: #fff; text-wrap: balance; }
 #nv-head p { margin: 0 0 10px; font-size: 15px; line-height: 1.55; max-width: 44ch; }
 #nv-gift { margin-top: 18px; }
+.nv-premio { max-width: 400px; margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: rgba(240, 189, 74, .16); font-size: 14px; line-height: 1.5; }
+.nv-premio > b { display: block; font-size: 15.5px; color: #ffd374; }
+.nv-premio span b { font-variant-numeric: tabular-nums; color: #ffd374; }
+.nv-premio .nv-btn { margin-top: 10px; }
+.nv-premio .nv-btn:disabled { opacity: .6; cursor: default; }
 .nv-caja-big { position: relative; width: 100%; max-width: 360px; min-height: 124px; padding: 44px 16px 16px; border: 0; border-radius: 14px; background: linear-gradient(90deg, transparent calc(50% - 13px), #f0bd4a 0 calc(50% + 13px), transparent 0) 0 0 / 100% 34px no-repeat, linear-gradient(#a91624, #a91624) 0 0 / 100% 34px no-repeat, #c8202f; color: #fff; font: inherit; cursor: pointer; }
 .nv-caja-big:hover { background-color: #d92c3c; }
 .nv-caja-big b { display: block; font-size: 18px; }
@@ -101,7 +106,7 @@ html.pb-lite #nv-luces i, html.pb-lite .nv-l, html.pb-lite .nv-esfera svg { anim
     .nv-hero { grid-template-columns: 1fr; gap: 14px; padding: 18px 16px 20px; }
     .nv-hero-side { order: -1; }
     #nv-tree svg { max-width: 300px; }
-    .nv-caja-big, .nv-abierto { max-width: none; }
+    .nv-caja-big, .nv-abierto, .nv-premio { max-width: none; }
     .nv-cajas { gap: 7px; } .nv-caja { min-height: 54px; } .nv-caja b { font-size: 17px; }
     .nv-pistas { grid-template-columns: 1fr; }
     .nv-aviso { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px 16px; }

@@ -2,7 +2,7 @@
    Evento compartido con PapusWhats (allá lo lleva Grok). Se apaga solo el 7 de enero.
    PARA QUITARLO: borrar js/navidad.js y css/navidad.css y sus 2 líneas en index.html.
 
-   Solo apariencia: no llama al servidor, no mueve PPC y no guarda nada fuera de este navegador.
+   La web no mueve PPC: el premio por las 12 lo valida y lo paga el servidor (/api/v4/navidad).
    Compartido con PapusWhats (mismo dominio, mismo localStorage):
      papu_navidad_2026 = { "esferas": ["pb1","pw3"], "nieve": true }
        · pb1–pb6 se esconden aquí, pw1–pw6 en PapusWhats. Cada web agrega las suyas sin borrar las otras.
@@ -122,6 +122,52 @@
         return { sync };
     })();
 
+    // ── premio por las 12 esferas: lo decide y lo paga el servidor (/api/v4/navidad) ──
+    // Si esa ruta todavía no existe, la web no muestra ni promete ningún premio.
+    let srv = null, srvBusy = false, srvNext = 0, claiming = false;
+    async function syncServer(force) {
+        if (srvBusy || !me() || typeof apiFetch !== 'function' || (!force && now() < srvNext)) return;
+        srvBusy = true; srvNext = now() + 5 * 60000;
+        try {
+            let v = await apiFetch('GET', '/v4/navidad');
+            const has = Array.isArray(v && v.esferas) ? v.esferas : null;
+            if (!has || !v.premio) { srv = null; srvNext = now() + 15 * 60000; return; }
+            const miss = found().filter((i) => !has.includes(i));
+            if (miss.length && v.activo) v = await apiFetch('POST', '/v4/navidad/esferas', { ids: miss });
+            const cur = found(), all = IDS.filter((i) => cur.includes(i) || (v.esferas || []).includes(i));
+            if (all.length > cur.length) { const l = read(KEY).esferas; patch(KEY, { esferas: [...new Set((Array.isArray(l) ? l : []).concat(all))] }); }
+            srv = v;
+        } catch (e) { if (e && e.status === 404) { srv = null; srvNext = now() + 15 * 60000; } }
+        finally { srvBusy = false; banner(); if ($('page-navidad') && $('page-navidad').classList.contains('active')) renderPage(); }
+    }
+    const num = (n) => Number(n || 0).toLocaleString('es-CO');
+    function prizeHtml() {
+        if (!srv || !srv.premio) return '';
+        const p = srv.premio, what = num(p.ppc) + ' PPC y x' + Number(p.mult) + ' por ' + Number(p.horas) + ' horas';
+        const on = srv.boost && Date.parse(srv.boost.ends_at) > now();
+        let t;
+        if (srv.estado === 'pagado') t = '<b>Premio cobrado: +' + num(p.ppc) + ' PPC</b>' + (on ? '<span>Tu x' + Number(srv.boost.mult) + ' sigue activo <b data-nv-boost></b>. Vale en la recompensa diaria, las misiones y los logros.</span>' : '<span>Tu x' + Number(p.mult) + ' ya terminó.</span>');
+        else if (srv.estado === 'revision') t = '<b>Tu premio está en revisión</b><span>Un admin lo mira y te llega aquí.</span>';
+        else if (srv.estado === 'rechazado') t = '<b>Este premio no fue aprobado</b><span>Si crees que es un error, habla con un admin del clan.</span>';
+        else if (found().length === 12) t = '<b>Ganaste ' + what + '</b><button type="button" class="nv-btn" data-nv-premio' + (claiming ? ' disabled' : '') + '>' + (claiming ? 'Cobrando…' : 'Reclamar mi premio') + '</button>';
+        else t = '<b>Premio por las 12</b><span>' + what + ', una vez por cuenta.</span>';
+        return '<div class="nv-premio">' + t + '</div>';
+    }
+    async function claim() {
+        if (claiming) return; claiming = true; renderPage();
+        const say = (m, bad) => typeof showToast === 'function' && showToast(m, bad ? 'var(--danger)' : 'var(--secondary)');
+        try {
+            await syncServer(true);
+            const v = await apiFetch('POST', '/v4/navidad/reclamar', {});
+            srv = Object.assign({}, srv, { estado: v.estado, boost: v.boost || null });
+            if (v.estado === 'pagado') { fireworks(4000); say('¡+' + num(v.ppc) + ' PPC! Tu multiplicador ya está activo'); if (typeof refreshBankAccount === 'function') refreshBankAccount(); }
+        } catch (e) {
+            const st = e && e.status;
+            say(st === 410 ? 'El evento ya terminó' : st === 423 ? 'Tu cuenta está congelada, no se puede cobrar' : st === 403 ? 'Al servidor le faltan esferas tuyas. Espera un momento y toca otra vez' : st === 409 ? 'Este premio ya se cobró' : 'No se pudo cobrar. Intenta en un momento', true);
+            srvNext = 0; await syncServer(true);
+        } finally { claiming = false; renderPage(); }
+    }
+
     // ── fuegos y lluvia (usa canvas-confetti, que la web ya trae) ──
     const RGY = ['#d3263a', '#f0bd4a', '#2fa87a', '#fff1d6'];
     function fireworks(ms) {
@@ -169,7 +215,7 @@
         }
         tickClocks();
     }
-    function tickClocks() { const h = headline(); if (h.c) document.querySelectorAll('[data-nv-clock]').forEach((e) => { e.textContent = clock(h.c); }); }
+    function tickClocks() { const h = headline(); if (h.c) document.querySelectorAll('[data-nv-clock]').forEach((e) => { e.textContent = clock(h.c); }); if (srv && srv.boost) document.querySelectorAll('[data-nv-boost]').forEach((e) => { e.textContent = clock(Date.parse(srv.boost.ends_at)); }); }
 
     // ── la página del árbol ──
     function mountPage() {
@@ -206,7 +252,8 @@
         const got = found(), n = got.length, h = headline(), t = today();
         renderTree(); renderGift(); syncSwitch();
         $('nv-head').innerHTML = '<h2>' + h.h + '</h2>' + (h.c ? '<p class="nv-faltan">Faltan <b data-nv-clock></b> ' + h.s + '</p>' : '') +
-            '<p>' + (n === 12 ? '¡Encontraste las 12! La estrella de tu árbol quedó encendida.' : (PW_LISTO ? 'Hay 12 esferas escondidas, 6 aquí y 6 en PapusWhats.' : 'Hay 6 esferas escondidas aquí, y otras 6 llegan pronto a PapusWhats.') + ' Llevas <b>' + n + '</b>. Con las 12 se enciende la estrella.') + '</p>';
+            '<p>' + (n === 12 ? '¡Encontraste las 12! La estrella de tu árbol quedó encendida.' : (PW_LISTO ? 'Hay 12 esferas escondidas, 6 aquí y 6 en PapusWhats.' : 'Hay 6 esferas escondidas aquí, y otras 6 llegan pronto a PapusWhats.') + ' Llevas <b>' + n + '</b>. Con las 12 se enciende la estrella.') + '</p>' + prizeHtml();
+        const note = document.querySelector('.nv-pie p'); if (note) note.textContent = srv ? 'Las esferas se guardan en tu cuenta. Los regalos abiertos, en este navegador.' : 'Las esferas y los regalos se guardan en este navegador. Si entras desde otro equipo, empiezas otro árbol.';
         $('nv-cajas').innerHTML = DAYS.map((d) => { const o = opened(d), f = d > t; return '<button type="button" class="nv-caja' + (o ? ' nv-o' : '') + (d === t ? ' nv-hoy' : '') + '" data-nv-day="' + d + '"' + (f ? ' disabled' : '') + ' aria-label="' + label(d) + (f ? ', todavía no se abre' : o ? ', abierto' : ', sin abrir') + '"><b>' + Number(d.slice(8)) + '</b><span>' + (d < '2027' ? 'dic' : 'ene') + '</span></button>'; }).join('');
         $('nv-pistas').innerHTML = Object.keys(ESF).map((id) => row(id, got.includes(id), ESF[id].tip)).join('') +
             (PW_LISTO ? Object.keys(ESF_PW).map((id) => row(id, got.includes(id), ESF_PW[id])).join('') : '') +
@@ -238,6 +285,7 @@
         const n = found().length;
         pop('Esfera ' + n + ' de 12', n === 12 ? 'Era la última. Mira tu árbol.' : 'Ya cuelga en tu árbol.');
         if (n === 12) fireworks(3500);
+        if (srv) syncServer(true);
         banner(); if ($('page-navidad') && $('page-navidad').classList.contains('active')) renderPage();
     }
     let popT = 0;
@@ -285,6 +333,7 @@
             shown = d; renderPage(); hats(); banner();
             if (window.confetti) { const r = $('nv-gift').getBoundingClientRect(); window.confetti({ particleCount: 60, spread: 80, startVelocity: 28, colors: RGY, zIndex: 100001, disableForReducedMotion: true, origin: { x: (r.left + r.width / 2) / innerWidth, y: Math.min(0.9, (r.top + r.height / 2) / innerHeight) } }); }
         } else if ((b = c('[data-nv-do]'))) GIFTS[b.dataset.nvDo].f();
+        else if (c('[data-nv-premio]')) claim();
         else if ((b = c('[data-nv-uva]'))) {
             b.setAttribute('aria-pressed', 'true');
             if (!document.querySelector('[data-nv-uva][aria-pressed="false"]')) { fireworks(2400); b.closest('.nv-abierto').querySelector('p').textContent = 'Doce deseos pedidos. ¡Que se cumplan!'; }
@@ -298,7 +347,7 @@
             $('page-navidad').classList.add('active');
             const nav = $('nav-navidad'); if (nav) nav.classList.add('active');
             const t = $('page-header-title'); if (t) t.innerHTML = '<i class="fa-solid fa-tree"></i> Navidad Papu';
-            renderPage();
+            renderPage(); syncServer();
         } else shown = null;
         if (id === 'dashboard') banner();
     }
@@ -314,9 +363,9 @@
     function start() { // con sesión abierta y dentro de las fechas
         started = true; root.classList.add('nv-on'); mountPage(); hats(); snow.sync(); banner();
         const p = document.querySelector('.page.active'); if (p) hang(p.id.replace(/^page-/, ''));
-        setTimeout(fromHash, 1200); setTimeout(party, 2500);
+        setTimeout(fromHash, 1200); setTimeout(party, 2500); setTimeout(() => syncServer(true), 4000);
     }
-    function stop() { started = false; root.classList.remove('nv-on'); snow.sync(); ['nv-aviso', 'nv-luces', 'nv-pop', 'nav-navidad'].concat(Object.keys(ESF).map((i) => 'nv-' + i)).forEach((i) => { const e = $(i); if (e) e.remove(); }); document.querySelectorAll('.nv-hat').forEach((e) => e.remove()); const p = $('page-navidad'); if (p) { const on = p.classList.contains('active'); p.remove(); if (on && me() && window.showPage) window.showPage('dashboard'); } }
+    function stop() { started = false; srv = null; srvNext = 0; root.classList.remove('nv-on'); snow.sync(); ['nv-aviso', 'nv-luces', 'nv-pop', 'nav-navidad'].concat(Object.keys(ESF).map((i) => 'nv-' + i)).forEach((i) => { const e = $(i); if (e) e.remove(); }); document.querySelectorAll('.nv-hat').forEach((e) => e.remove()); const p = $('page-navidad'); if (p) { const on = p.classList.contains('active'); p.remove(); if (on && me() && window.showPage) window.showPage('dashboard'); } }
     function beat() {
         const want = active() && !!me();
         if (want && !started) start(); else if (!want && started) stop();
@@ -328,7 +377,7 @@
         wrap(); document.addEventListener('click', clicks); addEventListener('hashchange', fromHash);
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeParty(); });
         // si se encontró una esfera o se apagó la nieve en la pestaña de PapusWhats
-        addEventListener('storage', (e) => { if (e.key !== KEY || !started) return; snow.sync(); banner(); if ($('page-navidad').classList.contains('active')) renderPage(); });
+        addEventListener('storage', (e) => { if (e.key !== KEY || !started) return; snow.sync(); if (srv) syncServer(true); banner(); if ($('page-navidad').classList.contains('active')) renderPage(); });
         document.addEventListener('visibilitychange', () => { if (!document.hidden && started) { snow.sync(); party(); } });
         beat(); setInterval(beat, 1000); setInterval(() => started && snow.sync(), 5000);
     }
