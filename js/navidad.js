@@ -146,11 +146,11 @@
         const p = srv.premio, what = num(p.ppc) + ' PPC y x' + Number(p.mult) + ' por ' + Number(p.horas) + ' horas';
         const on = srv.boost && Date.parse(srv.boost.ends_at) > now();
         let t;
-        if (srv.estado === 'pagado') t = '<b>Premio cobrado: +' + num(p.ppc) + ' PPC</b>' + (on ? '<span>Tu x' + Number(srv.boost.mult) + ' sigue activo <b data-nv-boost></b>. Vale en la recompensa diaria, las misiones y los logros.</span>' : '<span>Tu x' + Number(p.mult) + ' ya terminó.</span>');
+        if (srv.estado === 'pagado') t = '<b>Premio cobrado: +' + num(p.ppc) + ' PPC</b>' + (on ? '<span>Tu x' + Number(srv.boost.mult) + ' sigue activo <b data-nv-boost></b>. Vale en las misiones y los logros.</span>' : '<span>Tu x' + Number(p.mult) + ' ya terminó.</span>');
         else if (srv.estado === 'revision') t = '<b>Tu premio está en revisión</b><span>Un admin lo mira y te llega aquí.</span>';
         else if (srv.estado === 'rechazado') t = '<b>Este premio no fue aprobado</b><span>Si crees que es un error, habla con un admin del clan.</span>';
         else if (found().length === 12) t = '<b>Ganaste ' + what + '</b><button type="button" class="nv-btn" data-nv-premio' + (claiming ? ' disabled' : '') + '>' + (claiming ? 'Cobrando…' : 'Reclamar mi premio') + '</button>';
-        else t = '<b>Premio por las 12</b><span>' + what + ', una vez por cuenta.</span>';
+        else t = '<b>Premio por las 12</b><span>' + what + ' en misiones y logros. Una vez por cuenta.</span>';
         return '<div class="nv-premio">' + t + '</div>';
     }
     async function claim() {
