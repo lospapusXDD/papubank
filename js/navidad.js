@@ -21,7 +21,7 @@
     if (now() >= END) return;
 
     const KEY = 'papu_navidad_2026', KEY_PB = 'papu_navidad_pb';
-    const PW_LISTO = false; // true cuando las esferas de PapusWhats estén publicadas
+    const PW_LISTO = true; // esferas de PapusWhats publicadas por Grok (b08378d)
     const PW_URL = 'https://lospapusxdd.github.io/papuwhats-web/';
     const root = document.documentElement;
     const calm = () => root.classList.contains('pb-lite') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -49,6 +49,15 @@
         pb4: { page: 'papubot', pos: 'ini', tip: 'Se la dimos a un robot para que la cuidara.' },
         pb5: { page: 'birthdays', pos: 'fin', tip: 'Aquí también hay fiesta, pero con torta y velas.' },
         pb6: { page: 'rangos', pos: 'ini', tip: 'En lo más alto del Olimpo.' }
+    };
+
+    const ESF_PW = {
+        pw1: 'En la pantalla de entrada, arriba. Cierra sesión en PapusWhats para verla.',
+        pw2: 'En la misma pantalla de entrada, abajo.',
+        pw3: 'Pegada al título de tus chats.',
+        pw4: 'Donde buscas una conversación.',
+        pw5: 'Entre las Novedades de los papus.',
+        pw6: 'En Ajustes, donde cambias el estilo de la app.'
     };
 
     // ── un regalo por día ──
@@ -200,6 +209,7 @@
             '<p>' + (n === 12 ? '¡Encontraste las 12! La estrella de tu árbol quedó encendida.' : (PW_LISTO ? 'Hay 12 esferas escondidas, 6 aquí y 6 en PapusWhats.' : 'Hay 6 esferas escondidas aquí, y otras 6 llegan pronto a PapusWhats.') + ' Llevas <b>' + n + '</b>. Con las 12 se enciende la estrella.') + '</p>';
         $('nv-cajas').innerHTML = DAYS.map((d) => { const o = opened(d), f = d > t; return '<button type="button" class="nv-caja' + (o ? ' nv-o' : '') + (d === t ? ' nv-hoy' : '') + '" data-nv-day="' + d + '"' + (f ? ' disabled' : '') + ' aria-label="' + label(d) + (f ? ', todavía no se abre' : o ? ', abierto' : ', sin abrir') + '"><b>' + Number(d.slice(8)) + '</b><span>' + (d < '2027' ? 'dic' : 'ene') + '</span></button>'; }).join('');
         $('nv-pistas').innerHTML = Object.keys(ESF).map((id) => row(id, got.includes(id), ESF[id].tip)).join('') +
+            (PW_LISTO ? Object.keys(ESF_PW).map((id) => row(id, got.includes(id), ESF_PW[id])).join('') : '') +
             '<li class="nv-pw"><span>' + got.filter((i) => i[1] === 'w').length + ' de 6 en PapusWhats</span>' + (PW_LISTO ? '<a class="nv-btn nv-btn2" href="' + PW_URL + '" target="_blank" rel="noopener">Buscar allá</a>' : '<span>Muy pronto</span>') + '</li>';
         tickClocks();
     }
