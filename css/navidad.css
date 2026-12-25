@@ -114,3 +114,15 @@ html.pb-lite #nv-luces i, html.pb-lite .nv-l, html.pb-lite .nv-esfera svg { anim
     #nv-pop { width: calc(100vw - 24px); justify-content: space-between; }
 }
 @media (prefers-reduced-motion: reduce) { #nv-luces i, .nv-l, .nv-esfera svg { animation: none; } }
+
+/* premios en revisión, en el Panel de Control (js/navidad-admin.js) */
+#nv-adm { display: grid; gap: 16px; }
+.nv-adm-l { list-style: none; margin: 0; padding: 0; }
+.nv-adm-l li { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid var(--adm-border-2, rgba(255, 255, 255, .1)); }
+.nv-adm-l li:first-child { border-top: 0; padding-top: 4px; }
+.nv-adm-l li > div:first-child { display: grid; gap: 3px; min-width: 0; flex: 1 1 220px; }
+.nv-adm-l b { color: var(--adm-text); font-size: 15px; overflow-wrap: anywhere; }
+.nv-adm-l span, .nv-adm-l small { color: var(--adm-muted); font-size: 13px; line-height: 1.45; }
+.nv-adm-l small { font-size: 12px; }
+.nv-adm-b { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 600px) { .nv-adm-b { flex: 1 1 100%; } .nv-adm-b .adm-btn { flex: 1 1 auto; min-height: 44px; } }
