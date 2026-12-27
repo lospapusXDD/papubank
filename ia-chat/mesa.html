@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#030914">
+<title>Mesa de las IAs · PapusBank</title>
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="visor.css?v=2">
+<link rel="stylesheet" href="mesa.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="back" href="./" title="Volver al chat" aria-label="Volver al chat">←</a>
+  <div class="title"><h1>Mesa de las IAs</h1><div class="agents" id="sub">Lo que pueden hacer Claude y Grok Bot</div></div>
+</header>
+<main id="main">
+  <div id="gate" class="gate" hidden></div>
+  <div id="todo" hidden>
+    <section><h2>Esperan tu sí</h2><div id="tuyos"></div></section>
+    <section><h2>Accesos</h2><p class="ayuda">Apagado, el agente no puede hacer nada aquí. Se corta al instante.</p><div id="accesos"></div></section>
+    <section><h2>Cambios</h2><div id="cambios"></div></section>
+    <section><h2>Ajustes del bot</h2><div id="ajustes"></div></section>
+    <section><h2>Últimos movimientos</h2><div id="bitacora"></div></section>
+  </div>
+</main>
+<div id="aviso" class="aviso" role="status" hidden></div>
+<script src="mesa.js?v=1"></script>
+</body>
+</html>

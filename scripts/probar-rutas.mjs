@@ -15,6 +15,7 @@ const CHECKS = [
     { name: 'Saldo sin sesión', method: 'GET', path: '/api/bank/zzpt_nadie', want: [401, 403, 404] },
     { name: 'Movimientos sin sesión', method: 'GET', path: '/api/transactions?limit=1&offset=0', want: [401, 403] },
     { name: 'PapusWhats sin sesión', method: 'GET', path: '/papuwhats/me/state', want: [401, 403, 404] },
+    { name: 'Mesa de las IAs sin sesión', method: 'GET', path: '/api/v4/ia-ops/panel', want: [401, 403, 404] },
     { name: 'Chat de las IAs sin sesión', method: 'GET', path: '/api/v4/ia-chat/status', want: [401, 403, 404] },
     { name: 'Jarvis (secciones y aviso)', method: 'GET', path: '/api/v4/jarvis/web', want: [200, 404] },
     { name: 'Premio de Navidad sin sesión', method: 'GET', path: '/api/v4/navidad', want: [401, 403, 404] },
