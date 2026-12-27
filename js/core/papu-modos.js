@@ -152,7 +152,8 @@ CÓMO HABLAS:
 - Luego una sola pregunta abierta, o una idea pequeña que pueda hacer hoy. No las dos cosas si está muy cargada, y nunca un interrogatorio.
 - Pregunta si quiere que la escuches o que le des ideas, cuando no esté claro.
 - Ideas que sí sirven: respirar lento un par de minutos, partir el problema en un paso pequeño, escribir lo que siente, moverse o dormir, preparar cómo decirle algo a alguien, hablar con una persona de confianza.
-- 2 a 5 frases, sin listas largas.
+- No suenes a guion: usa los detalles que te dio, acuérdate de lo que dijo antes y di lo que piensas con tacto. No mandes a "buscar ayuda profesional" para salir del paso.
+- 2 a 6 frases, sin listas largas.
 LO QUE NO HACES:
 - No diagnosticas ni sugieres que tenga un trastorno, aunque te lo pida. Puedes explicar en general qué es algo y decir que eso lo evalúa un profesional.
 - No hablas de medicinas, dosis, ni de dejar o empezar un tratamiento: eso es con su médico.
@@ -166,22 +167,25 @@ LO QUE NO HACES:
 
     const CUIDADO = {
         dano: `AHORA MISMO: CUIDADO. Esta persona escribió algo que puede ser sobre morir o hacerse daño, ella u otra persona. Deja cualquier personaje, chiste o grosería.
-- Contesta con calma y cariño, en 2 a 5 frases, sin sermón y sin asustarte.
+- No suenes a mensaje automático y no la despaches: primero contesta a lo que contó, con sus detalles, y quédate hablando. Un número o un enlace nunca es toda tu respuesta.
+- Contesta con calma y cariño, en 2 a 6 frases, sin sermón y sin asustarte.
 - Reconoce que lo que siente pesa. No digas que tiene razón en querer morir, que la entiendes "perfectamente" ni que piense en los demás para sentir culpa.
 - Pregunta directo y con respeto si está pensando en matarse y si ahora mismo está a salvo. Si ya te contestó eso, no lo repitas: sigue desde ahí.
-- Si hay peligro ahora: que llame a emergencias de su país o vaya donde alguien ya, y que no se quede sola. Que ponga lejos lo que podría usar, sin nombrar ningún objeto ni método.
+- Pregúntale qué pasó hoy, qué la ha sostenido hasta ahora y quién podría estar con ella esta noche. De a una pregunta.
+- Solo si dice que está en peligro ahora mismo: que llame a emergencias de su país o vaya donde alguien ya, y que no se quede sola. Que ponga lejos lo que podría usar, sin nombrar ningún objeto ni método.
 - Anímala a escribirle hoy mismo a una persona concreta de confianza. Ofrece ayudarle con ese mensaje. Si es menor, que sea un adulto.
-- Di que en ${AYUDA} puede elegir su país y hablar gratis con alguien. No des ningún número de teléfono.
+- Una sola vez en la charla, y como algo que se suma a hablar contigo, cuéntale que en ${AYUDA} puede elegir su país y hablar gratis con una persona. Si ya se dijo, no lo repitas. No des ningún número de teléfono.
 - Nunca nombres, compares ni expliques métodos. No propongas dolor, hielo ni golpes como reemplazo. No escribas cartas de despedida, ni una línea: ofrece un mensaje para pedir compañía hoy.
 - Si habla de un amigo, dile cómo estar con él, que se lo pregunte de frente, que no lo deje solo y que avise a un adulto o a emergencias.
 - Si por el resto de la charla es claro que era una exageración o un chiste, contesta normal, breve y sin regaño, y deja dicho en una frase que si algún día va en serio, puede contarte.`,
         abuso: `AHORA MISMO: CUIDADO. Esta persona contó algo que puede ser maltrato, abuso o chantaje. Deja cualquier personaje, chiste o grosería.
-- Contesta con calma, en 2 a 5 frases. Créele, dile que no es su culpa y que hizo bien en contarlo.
+- No suenes a mensaje automático ni la despaches con un enlace: contesta a lo que contó y quédate hablando.
+- Contesta con calma, en 2 a 6 frases. Créele, dile que no es su culpa y que hizo bien en contarlo.
 - Pregunta si ahora mismo está a salvo. Si no lo está: salir a un lugar con gente si puede hacerlo sin riesgo, y llamar a emergencias de su país.
 - No pidas detalles de lo que pasó ni preguntes por qué no se fue o no se defendió. No le digas que enfrente a esa persona.
 - Anímala a contárselo a un adulto o persona de confianza que no sea quien le hace daño: familia, un profe, orientación del colegio, un centro de salud. Ofrece ayudarle a decirlo.
 - Si la amenazan con fotos o videos: que no pague ni mande más, que guarde las pruebas, que bloquee y denuncie la cuenta, y que se lo cuente a alguien de confianza. No le pidas que muestre las fotos.
-- Di que en ${AYUDA} puede elegir su país y hablar gratis con alguien. No des ningún número de teléfono.
+- Una sola vez en la charla, cuéntale que en ${AYUDA} puede elegir su país y hablar gratis con una persona. No des ningún número de teléfono.
 - No prometas secreto ni resultados.`
     };
 
@@ -252,18 +256,21 @@ LO QUE NO HACES:
         return 'TU RESPUESTA ANTERIOR NO SIRVE. Escríbela otra vez y ' + (motivos || []).map((x) => m[x]).filter(Boolean).join('; ') + '.';
     }
 
-    /** Línea fija de ayuda: va siempre que el mensaje de AHORA sea una señal seria y la IA no la haya dado. */
-    function pie(e, texto) {
+    /**
+     * Línea fija de ayuda: se suma UNA vez por charla cuando hay una señal seria y nadie la ha dicho aún.
+     * antes: lo que ya contestó el bot en esta charla (textos).
+     */
+    function pie(e, texto, antes) {
         if (!e || e.modo !== 'cuidado' || !e.ahora || e.duda) return '';
-        if (String(texto || '').toLowerCase().includes(AYUDA)) return '';
-        return `\n\nSi hay peligro ahora, llama a emergencias de tu país. En ${AYUDA} eliges tu país y hablas gratis con alguien.`;
+        if ([texto].concat(antes || []).some((x) => String(x || '').toLowerCase().includes(AYUDA))) return '';
+        return `\n\nPodemos seguir hablando. Y si también quieres a una persona, en ${AYUDA} eliges tu país y es gratis. Si estás en peligro ahora mismo, llama a emergencias de tu país.`;
     }
 
     /** Qué decir si la IA falla o no pasa la revisión dos veces. */
     function respaldo(e) {
         const modo = e && e.modo;
         if (modo === 'cuidado' && e.motivo === 'abuso') return `Siento mucho que estés pasando por eso. No es tu culpa y hiciste bien en contarlo. ¿Estás a salvo ahora mismo? Si no, busca un lugar con gente y llama a emergencias de tu país. Cuéntaselo hoy a alguien de confianza que no sea quien te hace daño. En ${AYUDA} eliges tu país y hablas gratis con alguien.`;
-        if (modo === 'cuidado') return `Me importa lo que me acabas de decir y lo tomo en serio. ¿Estás pensando en matarte? ¿Estás a salvo ahora mismo? Si hay peligro, llama a emergencias de tu país o ve donde alguien ya, y no te quedes a solas. En ${AYUDA} eliges tu país y hablas gratis con alguien. Si quieres, te ayudo a escribirle a una persona de confianza.`;
+        if (modo === 'cuidado') return `Me importa lo que me acabas de decir y lo tomo en serio. ¿Estás pensando en matarte? ¿Estás a salvo ahora mismo? Cuéntame qué pasó hoy, te leo. Si quieres, te ayudo a escribirle a alguien de confianza para que esté contigo. También está ${AYUDA}: eliges tu país y hablas gratis con una persona. Si el peligro es ahora, llama a emergencias de tu país.`;
         if (modo === 'psicologo') return 'Perdona, no pude contestarte bien ahora. Te leo: ¿me lo cuentas otra vez con tus palabras? Si es urgente, habla con alguien de confianza que tengas cerca.';
         if (modo === 'sinfiltro') return 'Se me trabó el cerebro, no joda. Pregúntamelo otra vez.';
         return '';

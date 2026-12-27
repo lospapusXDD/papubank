@@ -103,7 +103,7 @@ router.post('/papubot', requireAuth, async (req, res) => {
         if (!reply) break; // respuesta vacía: siguiente modelo
         if (!especial) return res.json({ reply, model, v: Guide.VERSION, modo: eleccion.modo });
         const rev = Modos.revisar(reply, eleccion.modo);
-        if (rev.ok) return res.json({ reply: reply + Modos.pie(eleccion, reply), model, v: Guide.VERSION, modo: eleccion.modo });
+        if (rev.ok) return res.json({ reply: reply + Modos.pie(eleccion, reply, chat.filter((m) => m.role === 'assistant').map((m) => m.content)), model, v: Guide.VERSION, modo: eleccion.modo });
         extra = '\n\n' + Modos.correccion(rev.motivos);
         lastErr = new Error('no pasó la revisión: ' + rev.motivos.join(', '));
       } catch (e) { lastErr = e; break; }
