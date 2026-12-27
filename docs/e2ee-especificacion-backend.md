@@ -71,6 +71,8 @@ En `/papuwhats/media` (plus2.js:338-376):
 
 Cuando funcione: `UPDATE e2ee_config SET medios = true WHERE id = 1;` en las dos bases.
 
+Sunlit hoy no tiene web con este código: allá las tablas solo quedan listas y apagadas.
+
 ## Paso 5 · Probar
 
 ```bash

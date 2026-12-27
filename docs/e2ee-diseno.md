@@ -38,6 +38,7 @@ papusbank y PapusWhats, diciembre de 2026. **Está en ramas aparte (`e2ee-papusb
 
 - Las dos webs viven en `lospapusxdd.github.io`, así que comparten la clave del equipo.
 - **El código tiene 125 bits**: probar todos no es viable aunque alguien tenga la copia.
+- **Sunlit:** estas dos webs solo entran con cuentas de Papus. Si algún día la web de Sunlit usa este cifrado en el mismo dominio, hay que darle su propio almacén (`almacenIndexedDB`), porque una cuenta de allá puede llamarse igual.
 - Safari puede borrar lo guardado en el equipo tras 7 días sin entrar. Ahí se usa el código.
 - **Se pierden el código y todos los equipos:** se crea una clave nueva y los mensajes cifrados de antes no se pueden abrir. Nadie puede: ni el dueño, ni un admin.
 - **Si la clave de un contacto cambia**, el chat se pausa hasta que la persona acepte. Las dos personas pueden comparar sus huellas por otro medio.
