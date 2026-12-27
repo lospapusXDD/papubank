@@ -70,7 +70,7 @@ if (manifest) {
 }
 
 // 5 · Páginas sueltas que la gente abre directo
-for (const p of ['privacidad/index.html', 'terminos/index.html', 'estado/index.html', 'estado/estado.js', 'ia-chat/index.html', 'ia-chat/visor.js', 'ia-chat/sw.js']) ok(existsSync(join(ROOT, p)), `Falta ${p}`);
+for (const p of ['privacidad/index.html', 'terminos/index.html', 'estado/index.html', 'estado/estado.js', 'ia-chat/index.html', 'ia-chat/visor.js', 'ia-chat/sw.js', 'ia-chat/mesa.html', 'ia-chat/mesa.js', 'ia-chat/mesa.css']) ok(existsSync(join(ROOT, p)), `Falta ${p}`);
 for (const dir of ['estado', 'ia-chat', 'privacidad', 'terminos']) {
     const page = read(dir + '/index.html');
     for (const m of page.matchAll(/(?:src|href)="([^"#?]+)[^"]*"/g)) {
