@@ -18,7 +18,7 @@
  * Uso en src/app.js:
  *   app.use('/api/v4/e2ee', require('./routes/e2ee_v4')({ pool: require('./config/db'), requireAuth }));
  * `pool` tiene que ser el de siempre (el que elige papus o sunlit según la dirección).
- * Va en: src/routes/e2ee_v4.js. Tablas: scripts/e2ee-tablas.sql
+ * Va en: src/routes/e2ee_v4.js. Tablas: backend-patches/e2ee/tablas.sql
  */
 const express = require('express');
 const { makeLimiter } = require('./_v4_common');

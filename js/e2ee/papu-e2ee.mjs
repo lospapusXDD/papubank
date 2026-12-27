@@ -434,7 +434,7 @@ export function crearCifrado({ openpgp, almacen, api, ahora = () => Date.now() }
   // ── leer ──
   const fallo = (estadoMsg, texto) => ({ texto, estado: estadoMsg });
   /**
-   * fila = { id, de, texto, creado (ms) }. Devuelve { texto, estado, t }:
+   * fila = { id, de, texto, creado (ms), suelto? }. Devuelve { texto, estado, t }:
    *   'normal'  texto sin cifrar de un chat que no lo está
    *   'ok'      cifrado, firmado por quien dice y de este chat
    *   'clave_nueva' igual que ok, pero firmado con una clave que aún no aceptas
@@ -460,7 +460,8 @@ export function crearCifrado({ openpgp, almacen, api, ahora = () => Date.now() }
         if (r.creadoChat !== false) await marcarChat(k, Math.min(fila.creado || ahora(), ahora()));
       }
     }
-    if (r.i) {
+    // `suelto`: vistas previas, fijados, destacados y programados, que repiten a propósito un mensaje del chat.
+    if (r.i && !fila.suelto) {
       const vistos = repetidos.get(k) || new Map();
       repetidos.set(k, vistos);
       const antes = vistos.get(r.i);
