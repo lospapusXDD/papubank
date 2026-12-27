@@ -26,6 +26,8 @@ jobs:
           node-version: 20
       - name: Sintaxis, archivos, páginas, atajos y claves
         run: node scripts/probar-web.mjs
+      - name: Modos del PapuBot (sin llamar a la IA)
+        run: node scripts/probar-modos.mjs && node scripts/probar-ai-servidor.mjs
       - name: Rutas clave del servidor (solo aviso si la PC está apagada)
         continue-on-error: true
         run: node scripts/probar-rutas.mjs

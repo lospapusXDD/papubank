@@ -834,6 +834,15 @@ Pedido del dueño: remodelar las políticas y el botón de aceptar términos, po
 - Los términos solo juntan reglas que ya estaban en la app (Exchange, Deshacer, reembolsos, préstamos, cupones, reportes, congelar y banear). **Si una cambia, actualizar la página y su fecha.** Si se prende el cifrado de los chats, cambiar la línea de "Tus mensajes" en `privacidad/`.
 - PapusWhats crea cuentas en el mismo servidor y muestra el mismo sello, con enlaces a estas dos páginas (`src/components/papu/pacto.tsx` de papuwhats-web).
 
+### PapuBot: modos "Sin filtros" y "Psicólogo", con Grok (26-dic-2026)
+Pedido del dueño: los dos modos en la IA del bot-extra y en la del PapuBot.
+- `js/core/papu-modos.js`: instrucciones, límites, detector de señales serias, revisión de respuestas y textos fijos. Es el mismo archivo en la web, en el servidor (`src/routes/papu_modos.js`) y en bot-extra (`src/papu_modos.cjs`). **Si cambia uno, se copian los tres.**
+- `papubot-guide.js` v4 arma el texto. En Psicólogo no se mandan datos de la cuenta ni la guía del banco.
+- Si alguien escribe en serio sobre hacerse daño o sobre abuso, en cualquier modo se contesta con "cuidado", aunque se pase del límite o la IA falle. La única referencia es findahelpline.com (elige país): **no poner teléfonos sin comprobarlos en su sitio oficial**.
+- `backend-patches/routes/ai_v4.js` v4 y `GET /api/v4/ai/modos`. La web solo ofrece los dos modos si el servidor los trae en esa lista.
+- Lo que se habla con el Psicólogo no pasa a los otros modos ni al revés (`_papuBotHistorialPara` en `social.js`).
+- Pruebas: `scripts/probar-modos.mjs` y `scripts/probar-ai-servidor.mjs` (en `probar-web.yml`). La prueba con la IA real está en el repo privado, rama `modos-ia`.
+
 ---
 
 *Actualizar este archivo con cada cambio significativo.*

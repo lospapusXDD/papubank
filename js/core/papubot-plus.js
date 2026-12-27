@@ -272,7 +272,7 @@
         ['/deudas', 'tus préstamos y pagos por vencer'],
         ['/ranking', 'el top del clan y tu puesto'],
         ['/enviar 500 juan', 'deja listo un envío (lo confirmas tú)'],
-        ['/modo profe', 'cambia la personalidad (normal, advisor, otaku, profe, corto, coach)'],
+        ['/modo profe', 'cambia la personalidad (normal, advisor, otaku, profe, corto, coach, sinfiltro, psicologo)'],
         ['/limpiar', 'borra la conversación']
     ];
 
@@ -347,9 +347,10 @@
                 const G = Guide();
                 const key = arg.toLowerCase().trim();
                 const alias = { asesor: 'advisor', financiero: 'advisor', meme: 'otaku', profesor: 'profe', breve: 'corto', motivador: 'coach', pana: 'normal' };
-                const k = (G && G.MODES[key]) ? key : alias[key];
+                const especial = window.PapuModos ? window.PapuModos.clave(key) : null;
+                const k = especial || ((G && G.MODES[key]) ? key : alias[key]);
                 if (!k) { bubble(container, 'Modos: ' + (G ? Object.keys(G.MODES).join(', ') : 'normal, advisor, otaku') + '. Ejemplo: <code>/modo profe</code>'); return true; }
-                if (typeof setPapuBotMode === 'function') setPapuBotMode(k);
+                if (typeof setPapuBotMode === 'function' && (await setPapuBotMode(k)) === false) { bubble(container, 'Sigo como estaba.'); return true; }
                 bubble(container, '✅ Listo, ahora hablo en modo <b>' + H(G ? G.MODES[k].label : k) + '</b>.');
                 return true;
             }

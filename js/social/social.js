@@ -331,18 +331,52 @@ const PAPUBOT_MAX_HISTORY = 50;    // Max mensajes guardados por usuario
 const PAPUBOT_CONTEXT_WINDOW = 14; // Últimos N mensajes enviados a la IA
 let _papubotLiveCache = { ts: 0, text: '' };
 
-function getPapuBotMode() {
-    const nick = currentUser ? currentUser.nick : 'guest';
-    return localStorage.getItem('papubot_mode_' + nick) || 'normal';
+/* "Sin filtros" y "Psicólogo" solo se ofrecen si el servidor ya los sabe usar (GET /v4/ai/modos). */
+let _papubotModosListos = false;
+async function _papuBotRevisarModos() {
+    if (!_papubotModosListos && window.PapuModos) {
+        try {
+            const d = await apiFetch('GET', '/v4/ai/modos');
+            _papubotModosListos = !!(d && Array.isArray(d.modos) && Object.keys(window.PapuModos.MODOS).every(k => d.modos.includes(k)));
+        } catch (e) { _papubotModosListos = false; }
+    }
+    const sel = document.getElementById('papubot-mode-select');
+    if (sel && _papubotModosListos) {
+        for (const [k, m] of Object.entries(window.PapuModos.MODOS)) {
+            if (!sel.querySelector('option[value="' + k + '"]')) sel.add(new Option(m.label, k));
+        }
+    }
+    if (sel) sel.value = getPapuBotMode();
+    return _papubotModosListos;
 }
 
-function setPapuBotMode(mode) {
+function getPapuBotMode() {
     const nick = currentUser ? currentUser.nick : 'guest';
+    const m = localStorage.getItem('papubot_mode_' + nick) || 'normal';
+    return (window.PapuModos && window.PapuModos.MODOS[m] && !_papubotModosListos) ? 'normal' : m;
+}
+
+async function setPapuBotMode(mode) {
+    const nick = currentUser ? currentUser.nick : 'guest';
+    const especial = window.PapuModos && window.PapuModos.MODOS[mode];
+    if (especial) {
+        const visto = 'papubot_modo_visto_' + mode + '_' + nick;
+        const listo = await _papuBotRevisarModos();
+        const si = listo && (localStorage.getItem(visto) || await showConfirm(especial.label, especial.aviso));
+        if (!si) {
+            const s = document.getElementById('papubot-mode-select');
+            if (s) s.value = getPapuBotMode();
+            if (!listo && showToast) showToast('Ese modo todavía no está listo en el servidor', '#ffaa00');
+            return false;
+        }
+        localStorage.setItem(visto, '1');
+    }
     localStorage.setItem('papubot_mode_' + nick, mode);
     const sel = document.getElementById('papubot-mode-select');
     if (sel) sel.value = mode;
-    const labels = { normal: '😎 Pana Normal', advisor: '💼 Asesor Financiero', otaku: '🎌 Modo Otaku / Meme', profe: '👨‍🏫 Profe paso a paso', corto: '⚡ Modo corto', coach: '🔥 Coach motivador' };
+    const labels = { normal: '😎 Pana Normal', advisor: '💼 Asesor Financiero', otaku: '🎌 Modo Otaku / Meme', profe: '👨‍🏫 Profe paso a paso', corto: '⚡ Modo corto', coach: '🔥 Coach motivador', sinfiltro: '🤬 Sin filtros', psicologo: '🫂 Psicólogo' };
     showToast && showToast('Personalidad cambiada a: ' + (labels[mode] || mode), '#00d4ff');
+    return true;
 }
 
 function _getAffordableRankRecommendations(ppcBal, pusdBal, ownedSet) {
@@ -483,17 +517,32 @@ async function _loadPapuBotHistory() {
     } catch (e) { return []; }
 }
 
+/** Lo que se habló con el Psicólogo no pasa a los otros modos, ni al revés. Si hay una señal seria, va todo. */
+function _papuBotHistorialPara(modo, userMsg) {
+    const limpio = (l) => l.slice(-PAPUBOT_CONTEXT_WINDOW).map(m => ({ role: m.role, content: m.content }));
+    const M = window.PapuModos;
+    if (M && M.elegir(modo, [..._papubotHistory, { role: 'user', content: userMsg }]).modo === 'cuidado') return limpio(_papubotHistory);
+    return limpio(_papubotHistory.filter(m => (m.modo === 'psicologo') === (modo === 'psicologo')));
+}
+
 async function _callGroqPapuBot(userMsg) {
+    const modo = getPapuBotMode();
+    if (modo === 'psicologo') {
+        // Sin datos de la cuenta: el servidor arma las instrucciones.
+        const d = await apiFetch('POST', PAPUBOT_AI_PATH, { messages: [..._papuBotHistorialPara(modo, userMsg), { role: 'user', content: userMsg }], mode: modo, v: 4, ctx: {} });
+        if (d && d.reply && String(d.reply).trim()) return String(d.reply).trim();
+        throw new Error('Sin respuesta de PapuBot');
+    }
     const liveTop = await _getPapuBotLiveContext();
     const messages = [
         { role: 'system', content: _buildPapuBotSystemPrompt(liveTop) },
-        ..._papubotHistory.slice(-PAPUBOT_CONTEXT_WINDOW),
+        ..._papuBotHistorialPara(modo, userMsg),
         { role: 'user', content: userMsg }
     ];
     // El servidor elige el modelo, limita tokens y aplica límite de uso por usuario.
     // v3: el servidor nuevo arma él mismo las instrucciones con mode + ctx (ignora el "system" de aquí);
     // el servidor viejo sigue usando el "system", así que funciona con los dos.
-    const data = await apiFetch('POST', PAPUBOT_AI_PATH, { messages, mode: getPapuBotMode(), v: 3, ctx: _papuBotContext(liveTop) });
+    const data = await apiFetch('POST', PAPUBOT_AI_PATH, { messages, mode: modo, v: 4, ctx: _papuBotContext(liveTop) });
     const reply = data && (data.reply || (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content));
     if (reply && String(reply).trim()) return String(reply).trim();
     throw new Error('Sin respuesta de PapuBot');
@@ -539,8 +588,9 @@ async function askPapuBot(opts) {
     const typingEl = _papubotBubble(container, '<i class="fa-solid fa-spinner fa-spin"></i> Pensando...', false, 'papubot-typing');
 
     try {
+        const modo = getPapuBotMode();
         const reply = await _callGroqPapuBot(q);
-        _papubotHistory.push({ role: 'user', content: q }, { role: 'assistant', content: reply });
+        _papubotHistory.push({ role: 'user', content: q, modo }, { role: 'assistant', content: reply, modo });
         if (_papubotHistory.length > PAPUBOT_MAX_HISTORY) _papubotHistory = _papubotHistory.slice(-PAPUBOT_MAX_HISTORY);
         if (typingEl && typingEl.parentNode) typingEl.remove();
         _papubotBubble(container, _formatBotMarkdown(reply), false);
@@ -550,10 +600,14 @@ async function askPapuBot(opts) {
     } catch (err) {
         if (typingEl && typingEl.parentNode) typingEl.remove();
         const lower = q.toLowerCase();
-        const found = PAPUBOT_ANSWERS.find(a => a.keys.some(k => lower.includes(k)));
-        _papubotBubble(container, found ? found.answer : PAPUBOT_FALLBACK, false);
+        const modo = getPapuBotMode();
+        const M = window.PapuModos;
+        const eleccion = M ? M.elegir(modo, [..._papubotHistory, { role: 'user', content: q }]) : { modo };
+        const cuida = M && (eleccion.modo === 'cuidado' || eleccion.modo === 'psicologo');
+        const found = cuida ? null : PAPUBOT_ANSWERS.find(a => a.keys.some(k => lower.includes(k)));
+        _papubotBubble(container, cuida ? escHTML(M.respaldo(eleccion)) : (found ? found.answer : PAPUBOT_FALLBACK), false);
         // Guardar aunque sea el mensaje del user
-        _papubotHistory.push({ role: 'user', content: q });
+        _papubotHistory.push({ role: 'user', content: q, modo });
         _savePapuBotHistory();
     } finally {
         _papubotBusy = false;
@@ -592,6 +646,7 @@ async function loadPapuBot() {
     if (!container) return;
     const modeSel = document.getElementById('papubot-mode-select');
     if (modeSel) modeSel.value = getPapuBotMode();
+    _papuBotRevisarModos();
     container.innerHTML = '';
 
     // Cargar historial guardado del usuario
@@ -606,7 +661,7 @@ async function loadPapuBot() {
     // Mensaje de bienvenida
     _papubotBubble(container, '🤖 ¡Hola <b>' + escHTML(currentUser ? currentUser.nick : '') + '</b>! Soy <b>PapuBot IA 3.0</b>. ' +
         (_papubotHistory.length > 0 ? 'Continuamos donde lo dejamos — tengo ' + Math.floor(_papubotHistory.length / 2) + ' mensajes recordados.' : 'Pregúntame lo que quieras sobre tu cuenta o PapusBank. Escribe <b>/ayuda</b> para ver los comandos rápidos.') +
-        '<br><span style="font-size:10px;color:var(--text-muted);">Tu historial se guarda automáticamente y es privado.</span>', false);
+        '<br><span style="font-size:10px;color:var(--text-muted);">Tu historial se guarda en este navegador. Lo que escribes lo contesta un servicio de IA.</span>', false);
 
     // Re-renderizar historial guardado (el resumen del mes se ve corto)
     for (const msg of _papubotHistory) {

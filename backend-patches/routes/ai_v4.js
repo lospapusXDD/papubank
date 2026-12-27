@@ -1,6 +1,14 @@
 /**
- * PapusBank — PapuBot por el servidor  ·  montado en /api/v4/ai   (versión 3, dic-2026)
- *   POST /api/v4/ai/papubot  { messages:[{role,content}], mode, v, ctx }  →  { reply, model, v: 3 }
+ * PapusBank — PapuBot por el servidor  ·  montado en /api/v4/ai   (versión 4, dic-2026)
+ *   POST /api/v4/ai/papubot  { messages:[{role,content}], mode, v, ctx }  →  { reply, model, v: 4, modo }
+ *   GET  /api/v4/ai/modos    (sin sesión)                          →  { v: 4, modos: [...] }
+ *
+ * Qué cambió en la v4: modos "sinfiltro" y "psicologo" (src/routes/papu_modos.js).
+ *   - Si la persona escribe en serio sobre hacerse daño o sobre abuso, en CUALQUIER modo
+ *     se contesta con las instrucciones de "cuidado", aunque se pase del límite o la IA falle.
+ *   - En esos modos la respuesta se revisa antes de salir (insultos de odio, teléfonos, dosis…):
+ *     si no pasa se pide otra, y si tampoco, sale un texto fijo.
+ *   - No se guarda ni se registra lo que escribe nadie.
  *
  * Qué cambió en la v3 (seguridad):
  *   - Las instrucciones de la IA las arma ESTE servidor con src/routes/papubot_guide.js
@@ -19,6 +27,7 @@ const router = require('express').Router();
 const { requireAuth } = require('../middleware/auth');
 const { makeLimiter } = require('./_v4_common');
 const Guide = require('./papubot_guide');
+const Modos = require('./papu_modos');
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const MODELS = String(process.env.GROQ_MODELS || 'openai/gpt-oss-20b,qwen/qwen3.8-27b').split(',').map((s) => s.trim()).filter(Boolean);
@@ -44,40 +53,64 @@ function cleanMessages(list) {
   return last;
 }
 
-router.post('/papubot', requireAuth, async (req, res) => {
-  const key = process.env.GROQ_API_KEY;
-  if (!key) return res.status(503).json({ error: 'PapuBot no está configurado en el servidor' });
-  const nick = req.user.nick;
-  const a = perMin(nick), b = perDay(nick);
-  if (!a.ok || !b.ok) return res.status(429).json({ error: 'Muchas preguntas seguidas, espera un momento papu' });
+/** Una llamada a la IA. Devuelve el texto o lanza el error. */
+async function preguntar(key, model, messages, temperature) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 25000);
+  try {
+    const r = await fetch(GROQ_URL, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, messages, temperature, max_tokens: 700 }),
+      signal: ctrl.signal
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + r.status));
+    const reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    return String(reply || '').trim();
+  } finally { clearTimeout(t); }
+}
 
+/** La web solo ofrece los modos que este servidor ya sabe usar. */
+router.get('/modos', (req, res) => res.json({ v: Guide.VERSION, modos: Object.keys(Guide.MODES) }));
+
+router.post('/papubot', requireAuth, async (req, res) => {
   const body = req.body || {};
   const chat = cleanMessages(body.messages);
+  const mode = Guide.modeKey(String(body.mode || 'normal'));
+  const eleccion = Modos.elegir(mode, chat);
+  const enCuidado = eleccion.modo === 'cuidado';
+  const especial = enCuidado || mode === 'sinfiltro' || mode === 'psicologo';
+  const fijo = () => res.json({ reply: Modos.respaldo(eleccion), model: 'fijo', v: Guide.VERSION, modo: eleccion.modo });
+
+  const key = process.env.GROQ_API_KEY;
+  if (!key) return enCuidado ? fijo() : res.status(503).json({ error: 'PapuBot no está configurado en el servidor' });
+  const nick = req.user.nick;
+  const a = perMin(nick), b = perDay(nick);
+  // A quien la está pasando mal no se le contesta "espera un momento".
+  if (!a.ok || !b.ok) return enCuidado ? fijo() : res.status(429).json({ error: 'Muchas preguntas seguidas, espera un momento papu' });
   if (!chat.length) return res.status(400).json({ error: 'Mensaje vacío' });
 
   const ctx = Object.assign({}, body.ctx && typeof body.ctx === 'object' ? body.ctx : {}, { nick });
-  const system = Guide.build({ mode: Guide.modeKey(String(body.mode || 'normal')), ctx });
-  const messages = [{ role: 'system', content: system }].concat(chat);
+  const system = Guide.build({ mode, ctx, eleccion });
+  const temperature = Modos.temperatura(eleccion.modo);
 
-  let lastErr = null;
+  let lastErr = null, extra = '';
   for (const model of MODELS) {
-    try {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 25000);
-      const r = await fetch(GROQ_URL, {
-        method: 'POST',
-        headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model, messages, temperature: 0.6, max_tokens: 700 }),
-        signal: ctrl.signal
-      });
-      clearTimeout(t);
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + r.status));
-      const reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-      if (reply && reply.trim()) return res.json({ reply: reply.trim(), model, v: Guide.VERSION });
-    } catch (e) { lastErr = e; }
+    for (let intento = 0; intento < 2; intento++) {
+      try {
+        const reply = await preguntar(key, model, [{ role: 'system', content: system + extra }].concat(chat), temperature);
+        if (!reply) break; // respuesta vacía: siguiente modelo
+        if (!especial) return res.json({ reply, model, v: Guide.VERSION, modo: eleccion.modo });
+        const rev = Modos.revisar(reply, eleccion.modo);
+        if (rev.ok) return res.json({ reply: reply + Modos.pie(eleccion, reply), model, v: Guide.VERSION, modo: eleccion.modo });
+        extra = '\n\n' + Modos.correccion(rev.motivos);
+        lastErr = new Error('no pasó la revisión: ' + rev.motivos.join(', '));
+      } catch (e) { lastErr = e; break; }
+    }
   }
   console.error('[ai_v4] sin respuesta:', lastErr && lastErr.message);
+  if (especial) return fijo();
   res.status(502).json({ error: 'La IA no respondió, intenta de nuevo' });
 });
 

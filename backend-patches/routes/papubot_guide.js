@@ -13,7 +13,13 @@
 })(typeof self !== 'undefined' ? self : this, function () {
     'use strict';
 
-    const VERSION = 3;
+    const VERSION = 4;
+
+    /** "Sin filtros" y "Psicólogo" viven en papu-modos.js (el mismo archivo que usa bot-extra). */
+    function modos() {
+        if (typeof window !== 'undefined' && window.PapuModos) return window.PapuModos;
+        try { return typeof require === 'function' ? require('./papu_modos') : null; } catch (e) { return null; }
+    }
 
     /** Páginas que existen de verdad (id de showPage → nombre que ve la gente). */
     const PAGES = {
@@ -96,7 +102,9 @@
         otaku: { label: '🎌 Modo Otaku / Meme', text: 'Muy carismático y meme. Haz referencias cortas a JJK, Chainsaw Man, Ben 10, Bocchi, Godzilla y los animes del banco, pero la respuesta útil va primero.' },
         profe: { label: '👨‍🏫 Profe paso a paso', text: 'Profesor paciente. Explica con pasos numerados (1., 2., 3.), una acción por paso, y al final una sola pregunta para ver si quedó claro.' },
         corto: { label: '⚡ Modo corto', text: 'Ultra breve: máximo 2 frases y un botón. Nada de introducciones.' },
-        coach: { label: '🔥 Coach motivador', text: 'Coach motivador con energía. Celebra los avances del usuario y propone un reto pequeño y concreto de ahorro o de racha.' }
+        coach: { label: '🔥 Coach motivador', text: 'Coach motivador con energía. Celebra los avances del usuario y propone un reto pequeño y concreto de ahorro o de racha.' },
+        sinfiltro: { label: '🤬 Sin filtros', text: '', especial: true },
+        psicologo: { label: '🫂 Psicólogo', text: '', especial: true }
     };
 
     function modeKey(m) { return Object.prototype.hasOwnProperty.call(MODES, m) ? m : 'normal'; }
@@ -163,11 +171,23 @@ PAPUSWHATS: la app de mensajes del clan, con el mismo nick.`;
         };
     }
 
-    /** Arma las instrucciones completas para la IA. */
+    /**
+     * Arma las instrucciones completas para la IA.
+     * opts.eleccion = PapuModos.elegir(...): si dice "cuidado", manda sobre la personalidad.
+     */
     function build(opts) {
         const o = opts || {};
-        const m = MODES[modeKey(o.mode)];
+        const M = modos();
         const c = cleanCtx(o.ctx);
+        let key = modeKey(o.mode);
+        const e = o.eleccion && o.eleccion.modo === 'cuidado' ? o.eleccion : null;
+        if (MODES[key].especial && !M) key = 'normal';
+        // Psicólogo y cuidado van solos: sin reglas de botones, sin guía del banco y SIN datos de la cuenta.
+        if (M && (e || key === 'psicologo')) {
+            return M.instrucciones(e ? { modo: 'cuidado', motivo: e.motivo, nombre: c.nick } : { modo: 'psicologo', nombre: c.nick }) +
+                (e ? '' : '\n\nEstás dentro de PapusBank, el banco virtual del clan. Si te pregunta por su cuenta o el banco, dile que para eso cambie la personalidad arriba, en el selector.\nPuedes terminar con 1 o 2 frases cortas que la persona podría querer decirte después, cada una así: [[sug:texto]] (máx. 40 letras).');
+        }
+        const m = key === 'sinfiltro' ? { text: M.bloque({ modo: 'sinfiltro' }).replace(/^PERSONALIDAD: /, '') } : MODES[key];
         return `Eres PapuBot IA 3.0, el asistente oficial de PapusBank, el banco virtual del Clan Los Papus.
 PERSONALIDAD: ${m.text}
 ${RULES}
