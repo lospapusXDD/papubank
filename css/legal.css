@@ -1,0 +1,86 @@
+/* PapusBank · Páginas del clan: terminos/ y privacidad/ (css/legal.css)
+   La portada es la tarjeta del banco; las reglas van numeradas y los datos como un extracto. */
+:root { color-scheme: dark; --fondo: #030914; --tinta: #d1f0ff; --suave: #a3bdce; --cian: #00d4ff; --menta: #00ffaa; --oro: #f2c230; --raya: rgba(140, 200, 255, .16);
+    --titulo: 'Orbitron', system-ui, sans-serif; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { min-height: 100vh; color: var(--tinta); font: 16px/1.6 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: radial-gradient(900px 480px at 85% -8%, rgba(0, 255, 170, .1), transparent 65%), radial-gradient(900px 520px at 0% 0%, rgba(0, 140, 255, .16), transparent 62%), var(--fondo); }
+a { color: var(--cian); text-underline-offset: 3px; }
+a:focus-visible { outline: 3px solid var(--cian); outline-offset: 3px; border-radius: 6px; }
+.hoja { max-width: 1080px; margin: 0 auto; padding: 18px 16px 48px; }
+
+/* Barra de arriba */
+.barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.marca { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--cian); text-decoration: none; font: 900 16px/1 var(--titulo); }
+.marca svg { width: 24px; height: 24px; fill: currentColor; }
+.pestanas { display: flex; border: 1px solid var(--raya); border-radius: 12px; overflow: hidden; }
+.pestanas a { display: grid; place-items: center; min-height: 44px; padding: 0 16px; color: var(--suave); text-decoration: none; font-weight: 600; font-size: 14px; }
+.pestanas a[aria-current] { background: rgba(0, 212, 255, .14); color: #fff; }
+.pestanas a:hover { color: #fff; }
+
+/* Portada: la tarjeta del banco */
+.tarjeta { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; padding: 22px; border-radius: 24px; border: 1px solid rgba(120, 220, 255, .28);
+    background: radial-gradient(520px 320px at 100% 0%, rgba(0, 255, 170, .22), transparent 60%), radial-gradient(420px 300px at 0% 100%, rgba(0, 140, 255, .32), transparent 62%), linear-gradient(135deg, #0b2147 0%, #071230 55%, #04101f 100%); }
+.tarjeta::before { content: ''; position: absolute; right: -120px; top: -140px; width: 340px; height: 340px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 0 0 46px rgba(255, 255, 255, .02), 0 0 0 92px rgba(255, 255, 255, .015); }
+.tarjeta > * { position: relative; }
+.tarjeta-alto { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.tarjeta h1 { font: 900 clamp(27px, 8vw, 38px)/1.12 var(--titulo); color: #fff; text-wrap: balance; }
+.tarjeta .formal { margin-top: 8px; color: #cfeeff; font-size: 15px; }
+.tarjeta .sello { flex: 0 0 auto; width: 92px; height: 92px; transform: rotate(-12deg); }
+.tarjeta .foto { flex: 0 0 auto; width: 92px; height: 92px; border-radius: 50%; object-fit: cover; border: 3px solid var(--oro); }
+.tarjeta .lema { max-width: 34ch; color: #e6f7ff; font-size: 17px; line-height: 1.5; }
+.tarjeta .fecha { color: #b7d3e4; font-size: 13px; }
+
+h2 { font: 700 19px/1.3 var(--titulo); color: #fff; margin: 34px 0 6px; }
+h2 + p { color: var(--suave); }
+
+/* Reglas numeradas */
+.reglas { list-style: none; counter-reset: r; margin-top: 10px; }
+.reglas li { counter-increment: r; display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 4px 12px; padding: 20px 0; border-bottom: 1px solid var(--raya); }
+.reglas li:last-child { border-bottom: 0; }
+.reglas li::before { content: counter(r); grid-row: span 2; font: 900 32px/1 var(--titulo); color: var(--cian); }
+.reglas h3 { font-size: 18px; line-height: 1.35; color: #fff; }
+.reglas p { color: var(--tinta); max-width: 62ch; }
+.reglas .ojo { color: #ffd968; font-weight: 600; }
+
+/* Extracto de datos */
+.extracto { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.extracto th, .extracto td { text-align: left; vertical-align: top; padding: 14px 14px 14px 0; border-bottom: 1px solid var(--raya); }
+.extracto thead th { color: var(--suave); font-size: 13px; font-weight: 600; padding-top: 6px; padding-bottom: 8px; }
+.extracto tbody th { width: 25%; color: #fff; font-weight: 700; }
+.extracto td:last-child { width: 24%; padding-right: 0; }
+.donde { display: inline-block; padding: 2px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.donde.banco { background: rgba(0, 212, 255, .14); color: #8be9ff; }
+.donde.tuyo { background: rgba(0, 255, 170, .13); color: #7dffd3; }
+.donde.fuera { background: rgba(242, 194, 48, .15); color: #ffd968; }
+
+.lista { list-style: none; margin-top: 8px; }
+.lista li { padding: 12px 0; border-bottom: 1px solid var(--raya); max-width: 70ch; }
+.lista li:last-child { border-bottom: 0; }
+.lista b { color: #fff; }
+
+.pie { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--raya); display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; }
+.pie a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (min-width: 900px) {
+    .hoja { padding-top: 26px; }
+    .cuerpo { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 48px; align-items: start; }
+    .tarjeta { position: sticky; top: 24px; min-height: 420px; padding: 28px; }
+    .tarjeta-alto { flex-direction: column; }
+    .tarjeta .sello, .tarjeta .foto { width: 124px; height: 124px; }
+    .contenido > h2:first-child { margin-top: 4px; }
+}
+@media (max-width: 640px) {
+    .marca span { font-size: 14px; }
+    .pestanas a { padding: 0 12px; }
+    /* El extracto pasa a renglones: dato arriba, dónde queda al lado */
+    .extracto thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .extracto, .extracto tbody { display: block; }
+    .extracto tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--raya); }
+    .extracto tbody th, .extracto td, .extracto td:last-child { width: auto; padding: 0; border: 0; }
+    .extracto td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 380px) { .tarjeta .sello, .tarjeta .foto { width: 72px; height: 72px; } .marca span { display: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { body { background: #fff; color: #000; } .barra, .pie { display: none; } }

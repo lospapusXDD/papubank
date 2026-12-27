@@ -39,7 +39,7 @@
 <link rel="stylesheet" href="css/admin.css?v=1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/motion.css?v=2">
 <link rel="stylesheet" href="css/twofa.css?v=1" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/ui-refresh.css?v=3">
+<link rel="stylesheet" href="css/ui-refresh.css?v=4">
 <link rel="stylesheet" href="css/redesign.css?v=2">
 <link rel="stylesheet" href="css/parejas.css?v=2" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/tienda.css?v=8" media="print" onload="this.media='all'">
@@ -60,6 +60,7 @@
 <link rel="stylesheet" href="css/papu-plus4.css?v=1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/papu-plus5.css?v=1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/e2ee.css?v=1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/pacto.css?v=1">
 <link rel="stylesheet" href="css/mobile.css?v=1">
 <link rel="stylesheet" href="css/navidad.css?v=2"><!-- Navidad Papu: quitar después del 6 de enero -->
 <script>
@@ -138,7 +139,7 @@ function installPapusBankPWA() {
           <button type="button" class="btn-submit" id="login-btn" onclick="doLogin()">
             <i class="fa-solid fa-right-to-bracket"></i> INGRESAR AL BANCO
           </button>
-          <footer class="auth-legal"><a href="privacidad/">Política de privacidad</a></footer>
+          <footer class="auth-legal"><a href="terminos/">Términos</a> <span aria-hidden="true">·</span> <a href="privacidad/">Política de privacidad</a></footer>
         </div>
       </div>
 
@@ -170,12 +171,20 @@ function installPapusBankPWA() {
               onkeydown="if(event.key==='Enter') doRegister();">
           </div>
           
-          <div id="register-error" style="color:var(--danger);font-size:11px;min-height:18px;margin-bottom:10px;text-align:center;"></div>
+          <!-- Pacto Papu: aceptar los términos. Nunca viene marcado. -->
+          <div class="pacto" id="register-pacto">
+            <span class="pacto-hueco"><input type="checkbox" id="register-terms" required aria-describedby="register-terms-txt"><span class="sello" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><circle class="sello-borde" cx="50" cy="50" r="45"/><circle class="sello-oro" cx="50" cy="50" r="44"/><circle class="sello-aro" cx="50" cy="50" r="36"/><g class="sello-banco" transform="translate(24.8 23.5) scale(2.1)"><path d="M12 2 2 7.2V9h20V7.2L12 2zM4 10.5h2.8v7H4zm4.4 0h2.8v7H8.4zm4.4 0h2.8v7h-2.8zm4.4 0H20v7h-2.8zM2 19h20v2.6H2z"/></g></svg></span></span>
+            <div>
+              <label for="register-terms">Acepto el Pacto Papu</label>
+              <p id="register-terms-txt">Son los <a href="terminos/" target="_blank" rel="noopener">términos y condiciones</a> y la <a href="privacidad/" target="_blank" rel="noopener">política de privacidad</a>.</p>
+            </div>
+          </div>
+
+          <div id="register-error" role="alert" style="color:#ff8098;font-size:12px;min-height:18px;margin-bottom:8px;text-align:center;"></div>
           
           <button type="button" class="btn-submit" id="register-btn" onclick="doRegister()" style="background: linear-gradient(135deg, #00ffaa 0%, #00d4ff 100%); box-shadow: 0 4px 15px rgba(0, 255, 170, 0.4);">
             <i class="fa-solid fa-user-plus"></i> CREAR CUENTA
           </button>
-          <p class="auth-legal"><a href="privacidad/">Política de privacidad</a></p>
         </div>
       </div>
 
@@ -402,7 +411,7 @@ function installPapusBankPWA() {
       <button class="btn btn-danger btn-full" onclick="doLogout()">
         <i class="fa-solid fa-right-from-bracket"></i> <span>Cerrar Sesión</span>
       </button>
-      <a class="sidebar-legal" href="privacidad/">Política de privacidad</a>
+      <div class="sidebar-legal"><a href="terminos/">Términos</a> · <a href="privacidad/">Privacidad</a></div>
     </div>
   </aside>
 
@@ -2485,7 +2494,7 @@ window.resolveAvatar = function(av) {
   <script defer src="js/social/extras.js?v=26"></script>
   <script defer src="js/social/minigames.js?v=20"></script>
 <script defer src="js/social/media-player.js?v=25"></script>
-<script defer src="js/core/app.js?v=39"></script>
+<script defer src="js/core/app.js?v=40"></script>
 <script defer src="js/core/twofa.js?v=2"></script>
 <script defer src="js/core/ui-refresh.js?v=3"></script>
 <script defer src="js/core/redesign.js?v=4"></script>
@@ -2520,6 +2529,6 @@ window.resolveAvatar = function(av) {
 <script defer src="js/navidad.js?v=3"></script><!-- Navidad Papu: quitar después del 6 de enero -->
 
 <!-- Ayudas pequeñas (ojo de la clave, filtros, admin…): antes iban aquí mismo -->
-<script defer src="js/core/ayudas.js?v=1"></script>
+<script defer src="js/core/ayudas.js?v=2"></script>
 </body>
 </html>

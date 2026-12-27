@@ -3,105 +3,85 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Qué datos guarda PapusBank, para qué los usa y qué servicios externos participan.">
+<meta name="description" content="Qué datos guarda PapusBank, para qué los usa, dónde quedan y quién puede verlos.">
 <meta name="theme-color" content="#030914">
 <link rel="canonical" href="https://lospapusxdd.github.io/papubank/privacidad/">
 <title>Política de privacidad · PapusBank</title>
 <link rel="icon" href="../favicon.ico">
-<!-- Si cambia lo que la web guarda o envía, actualizar esta página y su fecha. -->
-<style>
-  :root { color-scheme: dark; --bg:#030914; --card:#0a162c; --line:rgba(0,212,255,.18); --text:#d1f0ff; --mute:#9bb6c9; --pri:#00d4ff; }
-  * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at top, #0b2040, var(--bg) 60%); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main, footer { max-width: 680px; margin: 0 auto; padding: 24px 16px; }
-  footer { padding-top: 0; padding-bottom: 40px; color: var(--mute); font-size: 14px; }
-  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 4px; }
-  h2 { font-size: 18px; margin: 0 0 8px; }
-  p { margin: 0 0 10px; } ul { margin: 0; padding-left: 20px; } li { margin: 6px 0; }
-  .sub { color: var(--mute); font-size: 14px; margin-bottom: 18px; }
-  section { padding: 16px; margin-bottom: 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); }
-  section > :last-child { margin-bottom: 0; }
-  a { color: var(--pri); }
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../css/pacto.css?v=1">
+<link rel="stylesheet" href="../css/legal.css?v=1">
+<!-- Solo dice lo que la web y el servidor hacen de verdad. Si eso cambia, actualizar esta página y su fecha. -->
 </head>
 <body>
-<main>
-  <h1>Política de privacidad de PapusBank</h1>
-  <p class="sub">Última actualización: 26 de diciembre de 2026</p>
-
-  <section>
-    <h2>En pocas palabras</h2>
-    <p>PapusBank es el banco virtual del Clan Papus. Los PPC y P-USD son monedas virtuales del clan, y la web no te pide tarjetas ni cuentas bancarias.</p>
-    <p>La web no tiene anuncios, ni analítica, ni cookies de rastreo.</p>
-  </section>
-
-  <section>
-    <h2>Qué se guarda en el servidor</h2>
-    <ul>
-      <li><b>Tu cuenta:</b> tu nick y un código calculado a partir de tu contraseña (hash), no la contraseña escrita.</li>
-      <li><b>Tu correo:</b> solo si eliges recibir por correo el código de verificación en 2 pasos.</li>
-      <li><b>Tu actividad en el banco:</b> saldo, transferencias, préstamos, bóvedas, compras, rangos y logros.</li>
-      <li><b>Tu perfil:</b> avatar, colores, títulos y lo que decidas poner en él.</li>
-      <li><b>Lo que escribes:</b> chat, mensajes, comentarios, publicaciones y encuestas.</li>
-      <li><b>Tus sesiones:</b> qué navegador y sistema usas al entrar, para que veas tus sesiones abiertas y puedas cerrarlas. Como en cualquier web, tu dirección IP llega al servidor cuando te conectas y se usa para frenar intentos de entrar a la fuerza.</li>
-    </ul>
-  </section>
-
-  <section>
-    <h2>Quién puede verlo</h2>
-    <ul>
-      <li>Otros miembros con cuenta ven tu perfil, tu lugar y tu saldo en el ranking, y lo que publicas en el chat y el tablón.</li>
-      <li>Los administradores del banco pueden ver y gestionar las cuentas y sus saldos.</li>
-      <li>Los mensajes no tienen cifrado de extremo a extremo. No mandes por ahí contraseñas ni datos delicados.</li>
-    </ul>
-  </section>
-
-  <section>
-    <h2>Qué se guarda en tu navegador</h2>
-    <ul>
-      <li>La sesión, para no pedirte la contraseña cada vez.</li>
-      <li>Una copia de tu saldo, tu perfil y tus últimos movimientos, para que la app abra rápido o sin conexión.</li>
-      <li>Tus gustos: tema, fondo, volumen, favoritos y ajustes de rendimiento.</li>
-      <li>La conversación con PapuBot y archivos de la web para que cargue más rápido.</li>
-    </ul>
-    <p style="margin-top:10px">Al cerrar sesión se borran la sesión y la copia del saldo. Para quitar todo lo demás, borra los datos de este sitio en los ajustes de tu navegador.</p>
-  </section>
-
-  <section>
-    <h2>PapuBot (inteligencia artificial)</h2>
-    <p>Cuando le escribes a PapuBot, el servidor envía a <b>Groq</b>, la empresa que da la IA, los últimos mensajes de esa conversación y un resumen de tu cuenta: nick, saldo, nivel, logros, racha, rangos, préstamo, avisos pendientes, si tienes pareja en la app y si usas verificación en 2 pasos. Si no usas PapuBot, no se envía nada de esto.</p>
-  </section>
-
-  <section>
-    <h2>Otros servicios que participan</h2>
-    <p>Al abrir la web, tu navegador se conecta con estos servicios, que reciben tu dirección IP como en cualquier visita:</p>
-    <ul>
-      <li><b>GitHub Pages:</b> aloja la web.</li>
-      <li><b>serveousercontent.com:</b> el túnel que une la web con el servidor del banco.</li>
-      <li><b>Google Fonts, cdnjs (Cloudflare) y jsDelivr:</b> las letras, los iconos y el generador de códigos QR.</li>
-      <li><b>mc-heads.net:</b> las cabezas de Minecraft del ranking, si alguien puso su usuario de Minecraft.</li>
-      <li><b>Otras páginas de imágenes:</b> si alguien usa como avatar un enlace de internet, la foto se carga desde esa página.</li>
-    </ul>
-    <p style="margin-top:10px">Si el código QR de la verificación en 2 pasos no carga, aparece un enlace para verlo en una página de Google. Ese enlace lleva tu clave de verificación, así que es mejor copiar la clave a mano.</p>
-  </section>
-
-  <section>
-    <h2>Avisos</h2>
-    <p>Las notificaciones del navegador solo se activan si las permites. Puedes quitarlas cuando quieras en los ajustes de tu navegador.</p>
-  </section>
-
-  <section>
-    <h2>Lo que puedes hacer tú</h2>
-    <ul>
-      <li>Cambiar tu avatar y tu contraseña en <b>Mi Perfil</b>.</li>
-      <li>Ver y cerrar tus sesiones en <b>Mi Banco+</b>.</li>
-      <li>Activar o quitar la verificación en 2 pasos.</li>
-    </ul>
-    <p style="margin-top:10px">Todavía no hay un botón para borrar la cuenta desde la web.</p>
-  </section>
-</main>
-<footer>
-  <a href="../">Volver a PapusBank</a> · <a href="../estado/">Estado del servidor</a>
-</footer>
+<div class="hoja">
+  <nav class="barra" aria-label="Páginas">
+    <a class="marca" href="../" aria-label="Volver a PapusBank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 7.2V9h20V7.2L12 2zM4 10.5h2.8v7H4zm4.4 0h2.8v7H8.4zm4.4 0h2.8v7h-2.8zm4.4 0H20v7h-2.8zM2 19h20v2.6H2z"/></svg><span>PAPUSBANK</span></a>
+    <div class="pestanas"><a href="../terminos/">Términos</a><a href="../privacidad/" aria-current="page">Privacidad</a></div>
+  </nav>
+  <main class="cuerpo">
+    <header class="tarjeta">
+      <div class="tarjeta-alto">
+        <div>
+          <h1>Lo que el banco sabe de ti</h1>
+          <p class="formal">Política de privacidad de PapusBank</p>
+        </div>
+        <img class="foto" src="../assets/avatars/avt_l.jpg" alt="L de Death Note" width="92" height="92">
+      </div>
+      <p class="lema">No hace falta ser L para averiguarlo: aquí está todo, sin letra pequeña.</p>
+      <p class="fecha">Última actualización: 26 de diciembre de 2026</p>
+    </header>
+    <div class="contenido">
+      <h2>El extracto de tus datos</h2>
+      <p>Cada dato, para qué sirve y dónde queda.</p>
+      <table class="extracto">
+        <thead><tr><th scope="col">Dato</th><th scope="col">Para qué</th><th scope="col">Dónde queda</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Tu nick y tu clave</th><td>Para entrar. De la clave se guarda un código calculado (hash), no la clave escrita.</td><td><span class="donde banco">Servidor del banco</span></td></tr>
+          <tr><th scope="row">Tu correo</th><td>Solo si lo pones: para la verificación en 2 pasos o al registrarte desde PapusWhats.</td><td><span class="donde banco">Servidor del banco</span></td></tr>
+          <tr><th scope="row">Tus movimientos</th><td>Saldo, transferencias, préstamos, bóvedas, compras, rangos y logros.</td><td><span class="donde banco">Servidor del banco</span></td></tr>
+          <tr><th scope="row">Tu perfil</th><td>Avatar, colores, títulos y lo que decidas poner.</td><td><span class="donde banco">Servidor del banco</span></td></tr>
+          <tr><th scope="row">Lo que escribes</th><td>Chat, mensajes, comentarios, publicaciones y encuestas.</td><td><span class="donde banco">Servidor del banco</span></td></tr>
+          <tr><th scope="row">Tus sesiones</th><td>Qué navegador y sistema usas, para que puedas verlas y cerrarlas. Tu dirección IP llega al servidor, como en cualquier web, y sirve para frenar a quien intenta entrar a la fuerza.</td><td><span class="donde banco">Servidor del banco</span></td></tr>
+          <tr><th scope="row">Tu sesión abierta</th><td>Para no pedirte la clave cada vez. Se borra al cerrar sesión.</td><td><span class="donde tuyo">Tu navegador</span></td></tr>
+          <tr><th scope="row">Una copia rápida</th><td>Tu saldo, tu perfil y tus últimos movimientos, para abrir rápido o sin internet. La copia del saldo se borra al cerrar sesión.</td><td><span class="donde tuyo">Tu navegador</span></td></tr>
+          <tr><th scope="row">Tus gustos</th><td>Tema, fondo, volumen, favoritos y rendimiento, tu charla con PapuBot y archivos de la web.</td><td><span class="donde tuyo">Tu navegador</span></td></tr>
+          <tr><th scope="row">Lo que le escribes a PapuBot</th><td>Van los últimos mensajes de la charla y un resumen de tu cuenta: nick, saldo, nivel, logros, racha, rangos, préstamo, avisos, si tienes pareja en la app y si usas 2 pasos. Si no usas PapuBot, no se manda nada.</td><td><span class="donde fuera">Groq, la IA</span></td></tr>
+        </tbody>
+      </table>
+      <h2>Lo que no hay</h2>
+      <p>Ni anuncios, ni analítica, ni cookies de rastreo. Tampoco te pedimos tarjetas ni cuentas bancarias.</p>
+      <h2>Quién puede ver lo tuyo</h2>
+      <ul class="lista">
+        <li><b>El clan:</b> tu perfil, tu lugar y tu saldo en el ranking, y lo que publicas en el chat y el tablón.</li>
+        <li><b>Los admins:</b> pueden ver y gestionar las cuentas y sus saldos.</li>
+        <li><b>Tus mensajes:</b> no tienen cifrado de extremo a extremo. No mandes por ahí claves ni datos delicados.</li>
+      </ul>
+      <h2>Con quién se conecta tu navegador</h2>
+      <p>Estos servicios reciben tu dirección IP al abrir la web, como en cualquier visita.</p>
+      <ul class="lista">
+        <li><b>GitHub Pages:</b> aloja la web.</li>
+        <li><b>serveousercontent.com:</b> el túnel que la une con el servidor del banco.</li>
+        <li><b>Google Fonts, cdnjs (Cloudflare) y jsDelivr:</b> las letras, los iconos y los códigos QR.</li>
+        <li><b>mc-heads.net:</b> las cabezas de Minecraft del ranking, si alguien puso su usuario.</li>
+        <li><b>Otras páginas de imágenes:</b> si alguien usa como avatar un enlace de internet, la foto se carga desde ahí.</li>
+      </ul>
+      <h2>Lo que controlas tú</h2>
+      <ul class="lista">
+        <li><b>Mi Perfil:</b> cambia tu avatar y tu clave.</li>
+        <li><b>Mi Banco+:</b> mira tus sesiones abiertas y ciérralas.</li>
+        <li><b>Papu Max:</b> descarga tus datos o congela tu cuenta si alguien sabe tu clave.</li>
+        <li><b>Verificación:</b> activa o quita los 2 pasos. Si el código QR no carga, copia la clave a mano: el enlace que aparece se la manda a una página de Google.</li>
+        <li><b>Tu navegador:</b> quita los avisos cuando quieras, y borra los datos de este sitio para limpiar todo lo guardado ahí.</li>
+      </ul>
+      <p>Todavía no hay un botón para borrar la cuenta desde la web.</p>
+    </div>
+  </main>
+  <footer class="pie">
+    <a href="../">Volver a PapusBank</a>
+    <a href="../estado/">Estado del servidor</a>
+  </footer>
+</div>
 </body>
 </html>

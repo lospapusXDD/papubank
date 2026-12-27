@@ -827,6 +827,13 @@ Pedido del dueño ("Sí, arréglalos"): carga en celular, imágenes y botón sin
 - `privacidad/`: página suelta, enlazada en login, registro y menú. **Si cambia lo que la web guarda o envía, actualizarla con su fecha.**
 - `sitemap.xml` y `robots.txt` viven en `/papubank/`, pero los buscadores leen el `robots.txt` solo en la raíz del dominio (`lospapusxdd.github.io/robots.txt`), que sería de un repo `lospapusXDD.github.io` que hoy no existe. Mientras tanto, el mapa se puede enviar a mano en Google Search Console.
 
+### Pacto Papu: términos y privacidad con estilo del clan (26-dic-2026)
+Pedido del dueño: remodelar las políticas y el botón de aceptar términos, porque se veían genéricos.
+- `terminos/` (nuevo) y `privacidad/` comparten `css/legal.css`. La portada es la tarjeta del banco; las reglas van numeradas y los datos en un extracto (dato, para qué, dónde queda).
+- **Sello**: `css/pacto.css`. En el registro es una casilla normal (`#register-terms`), nunca marcada de antemano; `doRegister()` no crea la cuenta sin ella. El servidor no guarda quién aceptó, y las cuentas que ya existían no ven nada nuevo.
+- Los términos solo juntan reglas que ya estaban en la app (Exchange, Deshacer, reembolsos, préstamos, cupones, reportes, congelar y banear). **Si una cambia, actualizar la página y su fecha.** Si se prende el cifrado de los chats, cambiar la línea de "Tus mensajes" en `privacidad/`.
+- PapusWhats crea cuentas en el mismo servidor y muestra el mismo sello, con enlaces a estas dos páginas (`src/components/papu/pacto.tsx` de papuwhats-web).
+
 ---
 
 *Actualizar este archivo con cada cambio significativo.*
