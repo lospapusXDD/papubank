@@ -185,7 +185,7 @@ PAPUSWHATS: la app de mensajes del clan, con el mismo nick.`;
         // Psicólogo y cuidado van solos: sin reglas de botones, sin guía del banco y SIN datos de la cuenta.
         if (M && (e || key === 'psicologo')) {
             return M.instrucciones(e ? { modo: 'cuidado', motivo: e.motivo, nombre: c.nick } : { modo: 'psicologo', nombre: c.nick }) +
-                (e ? '' : '\n\nEstás dentro de PapusBank, el banco virtual del clan. Si te pregunta por su cuenta o el banco, dile que para eso cambie la personalidad arriba, en el selector.\nPuedes terminar con 1 o 2 frases cortas que la persona podría querer decirte después, cada una así: [[sug:texto]] (máx. 40 letras).');
+                (e ? '' : '\n\nEstás dentro de PapusBank, el banco virtual del clan. Si te pregunta por su cuenta o el banco, dile que para eso cambie la personalidad arriba, en el selector.\nAl final puedes poner 1 o 2 respuestas que la persona podría darte, escritas en su voz y nunca como preguntas tuyas, por ejemplo [[sug:Quiero contarte más]] o [[sug:Ayúdame con el mensaje]] (máx. 40 letras).');
         }
         const m = key === 'sinfiltro' ? { text: M.bloque({ modo: 'sinfiltro' }).replace(/^PERSONALIDAD: /, '') } : MODES[key];
         return `Eres PapuBot IA 3.0, el asistente oficial de PapusBank, el banco virtual del Clan Los Papus.

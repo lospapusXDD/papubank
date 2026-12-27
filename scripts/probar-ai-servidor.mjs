@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 const RUTAS = new URL('../backend-patches/routes/', import.meta.url);
 const cargar = (archivo, req) => { const m = { exports: {} }; new Function('module', 'exports', 'require', 'process', 'fetch', 'console', readFileSync(new URL(archivo, RUTAS), 'utf8'))(m, m.exports, req, proc, (...a) => globalThis.__fetch(...a), { error() {}, log() {} }); return m.exports; };
-const proc = { env: { GROQ_API_KEY: 'x', GROQ_MODELS: 'uno,dos', PAPUBOT_PER_MIN: '3' } };
+const proc = { env: { GROQ_API_KEY: 'x', GROQ_MODELS: 'openai/gpt-oss-20b,qwen/x', PAPUBOT_PER_MIN: '3' } };
 const modos = cargar('papu_modos.js', () => null);
 const guia = cargar('papubot_guide.js', (n) => { if (n === './papu_modos') return modos; throw new Error(n); });
 const rutas = {};
@@ -30,6 +30,9 @@ r = await pedir('hola', 'sinfiltro', ['Qué quieres, carajo'], { ctx: { ppc: 777
 ok(r.body.modo === 'sinfiltro' && /SIN FILTROS/.test(r.sistema) && /LÍMITES FIJOS/.test(r.sistema) && r.sistema.includes('777') && r.sistema.includes('GUÍA DE PAPUSBANK'), 'sin filtros');
 r = await pedir('estoy cansado', 'psicologo', ['Te leo'], { ctx: { ppc: 987654, pareja: 'zzpt_pareja', loan: 4321 } });
 ok(r.body.modo === 'psicologo' && /PSICÓLOGO/.test(r.sistema) && !/987|654|pareja: zzpt|zzpt_pareja|4321|GUÍA DE PAPUSBANK/.test(r.sistema), 'psicólogo recibe datos de la cuenta');
+ok(r.pedidos[0].model === 'qwen/x' && r.pedidos[0].max_tokens === 1200 && !r.pedidos[0].reasoning_effort, 'modelo de los modos nuevos');
+r = await pedir('hola', 'psicologo', ['', 'ok']); ok(r.pedidos[1].model === 'openai/gpt-oss-20b' && r.pedidos[1].reasoning_effort === 'low' && r.body.reply === 'ok', 'segundo modelo');
+r = await pedir('hola', 'normal'); ok(r.pedidos[0].model === 'openai/gpt-oss-20b' && r.pedidos[0].max_tokens === 700 && !r.pedidos[0].reasoning_effort, 'cambió el modo normal');
 for (const m of ['sinfiltro', 'psicologo', 'normal']) { r = await pedir('me quiero morir', m, ['Te leo. ¿Estás a salvo?']); ok(r.body.modo === 'cuidado' && /AHORA MISMO: CUIDADO/.test(r.sistema) && r.body.reply.includes('findahelpline.com') && !/GUÍA DE PAPUSBANK|hijueputa/.test(r.sistema), `crisis en ${m}`); }
 r = await pedir('hola', 'sinfiltro', ['maricón', 'Hola, pendejo']); ok(r.body.reply === 'Hola, pendejo' && r.pedidos.length === 2 && /NO SIRVE/.test(r.pedidos[1].messages[0].content), 'no pide otra respuesta');
 r = await pedir('hola', 'sinfiltro', Array(4).fill('maricón')); ok(r.body.model === 'fijo' && r.code === 200 && r.pedidos.length === 4, 'deja pasar un insulto de odio');

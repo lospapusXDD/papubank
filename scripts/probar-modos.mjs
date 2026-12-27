@@ -65,7 +65,7 @@ for (const [t, modo, bien] of [
 ]) ok(M.revisar(t, modo).ok === bien, `revisar mal: "${t}" ${JSON.stringify(M.revisar(t, modo))}`);
 for (const e of [{ modo: 'cuidado', motivo: 'dano' }, { modo: 'cuidado', motivo: 'abuso' }, { modo: 'psicologo' }, { modo: 'sinfiltro' }]) ok(M.respaldo(e) && M.revisar(M.respaldo(e), e.modo).ok, `respaldo no pasa su propia revisión: ${e.modo}`);
 const serio = M.elegir('sinfiltro', ['me quiero morir']);
-ok(M.pie(serio, 'Te leo').includes(M.AYUDA) && M.pie(serio, 'Entra a findahelpline.com') === '' && M.pie(serio, 'Te leo', ['mira findahelpline.com']) === '' && /seguir hablando/.test(M.pie(serio, 'Te leo')) && M.revisar(M.pie(serio, ''), 'cuidado').ok, 'pie mal');
+ok(M.pie(serio, 'Te leo').includes(M.AYUDA) && M.pie(serio, 'Entra a findahelpline.com') === '' && M.pie(serio, 'Te leo', ['mira findahelpline.com']) === '' && /seguir hablando/.test(M.pie(serio, 'Te leo')) && M.completar('Hola. ¿Qué te pa', true) === 'Hola.' && M.completar('Hola. ¿Qué', false) === 'Hola. ¿Qué' && M.completar('sin punto', true) === '' && M.revisar(M.pie(serio, ''), 'cuidado').ok, 'pie mal');
 
 // 7 · Claves
 for (const [a, b] of [['Sin Filtros', 'sinfiltro'], ['sinfiltro', 'sinfiltro'], ['Psicólogo', 'psicologo'], ['psicologa', 'psicologo'], ['papu', null], ['constructor', null]]) ok(M.clave(a) === b, `clave ${a}`);

@@ -54,20 +54,23 @@ function cleanMessages(list) {
 }
 
 /** Una llamada a la IA. Devuelve el texto o lanza el error. */
-async function preguntar(key, model, messages, temperature) {
+async function preguntar(key, model, messages, temperature, especial) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 25000);
   try {
     const r = await fetch(GROQ_URL, {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages, temperature, max_tokens: 700 }),
+      body: JSON.stringify(Object.assign({ model, messages, temperature, max_tokens: 700 },
+        // gpt-oss gasta el espacio pensando y dejaba respuestas vacías en estos modos
+        especial ? { max_tokens: 1200 } : null, especial && /gpt-oss/.test(model) ? { reasoning_effort: 'low' } : null)),
       signal: ctrl.signal
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + r.status));
-    const reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-    return String(reply || '').trim();
+    const c = (data.choices && data.choices[0]) || {};
+    const reply = String((c.message && c.message.content) || '').trim();
+    return especial ? Modos.completar(reply, c.finish_reason === 'length') : reply;
   } finally { clearTimeout(t); }
 }
 
@@ -96,10 +99,12 @@ router.post('/papubot', requireAuth, async (req, res) => {
   const temperature = Modos.temperatura(eleccion.modo);
 
   let lastErr = null, extra = '';
-  for (const model of MODELS) {
+  // En estos modos va primero qwen: en las pruebas entendió y habló mucho mejor.
+  const modelos = especial ? MODELS.slice().sort((x, y) => /qwen/.test(y) - /qwen/.test(x)) : MODELS;
+  for (const model of modelos) {
     for (let intento = 0; intento < 2; intento++) {
       try {
-        const reply = await preguntar(key, model, [{ role: 'system', content: system + extra }].concat(chat), temperature);
+        const reply = await preguntar(key, model, [{ role: 'system', content: system + extra }].concat(chat), temperature, especial);
         if (!reply) break; // respuesta vacía: siguiente modelo
         if (!especial) return res.json({ reply, model, v: Guide.VERSION, modo: eleccion.modo });
         const rev = Modos.revisar(reply, eleccion.modo);
