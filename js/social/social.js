@@ -4,6 +4,14 @@
 ═══════════════════════════════════════════════ */
 
 /* ─────────────── MENSAJES PRIVADOS ─────────────── */
+/* Abre los mensajes cifrados (js/e2ee). Los que no lo están quedan igual. */
+async function _abrirPrivados(msgs) {
+    if (!window.PBCifrado) return msgs;
+    const ab = await PBCifrado.abrir(msgs.map(m => ({ id: m.id, de: m.from, para: m.to, texto: String(m.text || m.msg || ''), creado: msgTime(m.timestamp || m.created_at) })));
+    return msgs.map((m, i) => ab[i].cifrado ? { ...m, text: PBCifrado.legible(ab[i].texto), _marca: PBCifrado.marca(ab[i].estado), _oculto: ab[i].estado === 'repetido' } : { ...m, _marca: PBCifrado.marca(ab[i].estado) })
+        .filter(m => !m._oculto);
+}
+
 async function loadInbox() {
     if (!currentUser || !window._db) return;
     const container = document.getElementById('inbox-content');
@@ -20,8 +28,9 @@ async function loadInbox() {
 
     try {
         const snap = await window._fbGetDocs(window._fbCollection(window._db, 'messages'));
-        const msgs = [];
+        let msgs = [];
         snap.forEach(d => msgs.push({ id: d.id, ...d.data() }));
+        msgs = await _abrirPrivados(msgs.filter(m => m.from === currentUser.nick || m.to === currentUser.nick));
 
         const convos = {};
         msgs.forEach(m => {
@@ -80,7 +89,9 @@ async function openConversation(partner) {
         const msgs = [];
         snap.forEach(d => msgs.push({ id: d.id, ...d.data() }));
         msgs.sort((a, b) => msgTime(a.timestamp) - msgTime(b.timestamp));
-        const conv = msgs.filter(m => (m.from === currentUser.nick && m.to === partner) || (m.from === partner && m.to === currentUser.nick));
+        const conv = await _abrirPrivados(msgs.filter(m => (m.from === currentUser.nick && m.to === partner) || (m.from === partner && m.to === currentUser.nick)));
+        if (window._pmPartner !== partner) return;
+        if (window.PBCifrado) PBCifrado.pintarChatAbierto();
 
         // Marcar como leídos
         conv.filter(m => m.to === currentUser.nick && !m.read).forEach(m => {
@@ -101,6 +112,7 @@ async function openConversation(partner) {
             el.innerHTML = `
                 <div style="max-width:75%;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.5;background:${mine ? 'rgba(0,212,255,0.15)' : 'rgba(255,255,255,0.06)'};border:1px solid ${mine ? 'rgba(0,212,255,0.3)' : 'var(--dark-border)'};">
                     <div style="color:var(--text-main);">${escHTML(m.text || '')}</div>
+                    ${m._marca ? `<span class="e2-marca">${escHTML(m._marca)}</span>` : ''}
                     <div style="font-size:9px;color:var(--text-muted);margin-top:3px;">${dateStr}</div>
                 </div>
             `;
@@ -125,10 +137,12 @@ async function sendPM() {
 
     try {
         const participants = [currentUser.nick, partner].sort();
+        // Si los dos activaron el cifrado, al servidor solo le llega el sobre. Si algo no cuadra, no se manda.
+        const cuerpo = window.PBCifrado ? await PBCifrado.paraMandar(partner, text) : text;
         await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
             from: currentUser.nick,
             to: partner,
-            text: text,
+            text: cuerpo,
             participants: participants,
             timestamp: window._fbServerTimestamp(),
             read: false
@@ -715,11 +729,19 @@ async function refreshNotifBell() {
     try {
         const snap = await window._fbGetDocs(window._fbCollection(window._db, 'messages'));
         const items = [];
+        const porLeer = [];
         snap.forEach(d => {
             const m = d.data();
+            if ((m.toNick || m.to_nick || m.to) === currentUser.nick && !m.read) porLeer.push({ id: d.id, m });
+        });
+        const abiertos = window.PBCifrado
+            ? await PBCifrado.abrir(porLeer.map(({ id, m }) => ({ id, de: m.fromNick || m.from_nick || m.from || 'Sistema', para: currentUser.nick, texto: String(m.msg || m.text || ''), creado: msgTime(m.createdAt || m.created_at || m.timestamp) })))
+            : porLeer.map(({ m }) => ({ texto: String(m.msg || m.text || '') }));
+        porLeer.forEach((d, i) => {
+            const m = d.m;
             const toN = m.toNick || m.to_nick || m.to;
             const fromN = m.fromNick || m.from_nick || m.from || 'Sistema';
-            const txt = String(m.msg || m.text || '');
+            const txt = abiertos[i].cifrado ? PBCifrado.legible(abiertos[i].texto) : abiertos[i].texto;
             if (toN !== currentUser.nick || m.read) return;
             if (!txt || txt.startsWith('[FLORES_VAULT_OP:') || txt.startsWith('[FLORES_CHAT:') || txt.startsWith('[COUPON_')) return;
             let page = 'messages';

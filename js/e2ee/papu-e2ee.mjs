@@ -366,7 +366,17 @@ export function crearCifrado({ openpgp, almacen, api, ahora = () => Date.now() }
     const otros = (chat.tipo === 'grupo' ? chat.miembros || [] : [chat.con]).filter((n) => bajo(n) !== bajo(yo));
     const base = { fijo: !!fijo, desde: fijo ? fijo.desde : null, faltan: [], cambiaron: [], motivo: '' };
     if (chat.tipo === 'grupo' && (chat.canal || otros.length + 1 > MAX_GRUPO)) return { ...base, modo: 'abierto', motivo: 'canal' };
-    if (estado !== 'activo') return { ...base, modo: fijo ? 'pausado' : 'abierto', motivo: estado === 'apagado' ? 'apagado' : 'yo' };
+    if (estado !== 'activo') {
+      if (fijo) return { ...base, modo: 'pausado', motivo: 'yo' };
+      if (estado === 'falta_codigo' || estado === 'otra_clave') {
+        // La cuenta sí tiene clave, pero este equipo no: si los demás también la tienen, este chat va cifrado
+        // en otro lado y no se puede seguir aquí en texto normal.
+        await refrescarClaves(otros);
+        const con = await Promise.all(otros.map((n) => contacto(n)));
+        if (con.every(Boolean)) return { ...base, modo: 'pausado', motivo: 'yo' };
+      }
+      return { ...base, modo: 'abierto', motivo: estado === 'apagado' ? 'apagado' : 'yo' };
+    }
     if (!encendido && !fijo) return { ...base, modo: 'abierto', motivo: 'apagado' };
     const conexion = await refrescarClaves(otros);
     const desaparecidas = [];

@@ -104,6 +104,10 @@ const falla = async (p, codigo) => { try { await p; } catch (e) { if (codigo) as
     await n.recuperar(g.codAna); assert.equal(n.info().estado, 'activo');
     assert.equal(JSON.parse((await n.leer(dm('zz_beto'), g.f2)).texto).body, 'SECRETO-dos'); assert.equal((await n.leer(dm('zz_beto'), g.f1)).texto, 'el SECRETO-uno 🎉 ñandú');
   });
+  prueba('equipo sin el código: no manda en texto normal a quien sí tiene clave, y a los demás les escribe como hoy', async () => {
+    const n = await equipo('zz_ana'); const e = await falla(n.cifrar(dm('zz_beto'), 'SECRETO'), 'pausado'); assert.equal(e.motivo, 'yo');
+    assert.equal((await n.cifrar(dm('zz_sinclave'), 'hola')).cifrado, false);
+  });
   prueba('código nuevo: el viejo deja de abrir la copia', async () => {
     const { codigo, confirmar } = await g.ana.prepararCodigoNuevo(); await falla(confirmar('nada'), 'codigo'); await confirmar(codigo);
     const n = await equipo('zz_ana'); await falla(n.recuperar(g.codAna), 'codigo'); await n.recuperar(codigo); g.codAna = codigo;

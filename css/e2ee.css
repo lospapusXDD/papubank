@@ -1,0 +1,11 @@
+/* Cifrado de extremo a extremo (js/e2ee/papusbank-e2ee.js) */
+.e2-caja { padding: 0 4px 8px; }
+#e2-pm { padding: 10px 22px 0; }
+.e2-linea { display: block; width: 100%; min-height: 34px; padding: 6px 12px; border-radius: 10px; font-size: 12px; line-height: 1.35; text-align: center; cursor: pointer; color: var(--text-main); background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); }
+.e2-linea.is-cifrado { background: rgba(0,255,170,.08); border-color: rgba(0,255,170,.3); }
+.e2-linea.is-pausado { background: rgba(255,170,0,.12); border-color: rgba(255,170,0,.45); }
+.e2-linea:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.e2-tarjeta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; padding: 14px 16px; }
+.e2-tarjeta > div { flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.e2-tarjeta span { color: var(--text-muted); font-size: 12px; }
+.e2-marca { display: block; font-size: 10px; color: #ffaa00; margin-top: 3px; }

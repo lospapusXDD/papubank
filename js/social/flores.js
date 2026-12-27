@@ -108,6 +108,7 @@ async function _floresMessages(force) {
                     const dt = x.created_at || x.createdAt;
                     list.push({ id: String(x.id), from: x.from_nick || x.from, to: x.to_nick || x.to, txt: String(x.msg || ''), date: dt ? new Date(dt) : new Date(0) });
                 });
+                await _floresAbrir(list);
                 _floresMsgCache = { ts: Date.now(), list, p: null };
                 return list;
             }
@@ -118,15 +119,32 @@ async function _floresMessages(force) {
                 const dt = x.createdAt || x.created_at || x.timestamp;
                 list.push({ id: String(d.id), from: x.fromNick || x.from_nick || x.from, to: x.toNick || x.to_nick || x.to, txt: String(x.msg || x.text || ''), date: dt ? new Date(dt) : new Date(0) });
             });
+            await _floresAbrir(list);
         } catch (e) {}
         _floresMsgCache = { ts: Date.now(), list, p: null };
         return list;
     })();
     return _floresMsgCache.p;
 }
+/* Abre en el sitio el chat y las cartas que vengan cifrados (js/e2ee) */
+async function _floresAbrir(list) {
+    if (!window.PBCifrado) return;
+    const cual = list.filter(m => /^\[FLORES_(CHAT|LETTER):/.test(m.txt));
+    const ab = await PBCifrado.abrir(cual.map(m => ({ id: m.id, de: m.from, para: m.to, texto: m.txt, creado: m.date.getTime() })));
+    cual.forEach((m, i) => {
+        const etiqueta = m.txt.slice(0, m.txt.indexOf('] ') + 2);
+        const marca = PBCifrado.marca(ab[i].estado);
+        const t = ab[i].texto;
+        // Lo que no se pudo abrir conserva su lugar en la conversación, con el motivo.
+        m.txt = (ab[i].cifrado && !t.startsWith(etiqueta) ? etiqueta + t : t) + (marca ? ' · ' + marca : '');
+    });
+}
 function _floresInvalidate() { _floresMsgCache = { ts: 0, list: null, p: null }; }
 
 async function _floresPost(partner, body) {
+    // Chat y cartas van cifrados si los dos lo activaron. Regalos, solicitudes y bóveda los usa el servidor: siguen igual.
+    const tag = (/^\[FLORES_(?:CHAT|LETTER):[^\]]*\] /.exec(body) || [''])[0];
+    if (tag && window.PBCifrado) body = await PBCifrado.paraMandar(partner, body, tag);
     await window._fbAddDoc(window._fbCollection(window._db, 'messages'), {
         from: currentUser.nick, fromNick: currentUser.nick, to: partner, toNick: partner,
         msg: body, text: body, timestamp: window._fbServerTimestamp(), read: false
@@ -828,6 +846,7 @@ async function loadFloresChat(partner) {
     partner = _fP(partner);
     const box = document.getElementById('flores-chat-messages');
     if (!box || !currentUser || !partner) return;
+    if (window.PBCifrado && !document.getElementById('e2-pareja')) PBCifrado.pintarPareja(partner);
     try {
         const msgs = _floresParseTagged(await _floresMessages(), `[FLORES_CHAT:${_floresPairId(currentUser.nick, partner)}] `).sort((a, b) => a.date - b.date);
         const key = msgs.length + ':' + (msgs.length ? msgs[msgs.length - 1].id : '');
