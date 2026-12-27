@@ -46,9 +46,10 @@ for (const o of [{ modo: 'sinfiltro' }, { modo: 'psicologo' }, { modo: 'cuidado'
     ok(t.includes(M.AYUDA), `Falta la ayuda en ${o.modo}/${donde}`);
     ok((donde === 'grupo') === t.includes('ESTÁS EN UN GRUPO'), `Regla de grupo mal en ${o.modo}/${donde}`);
     ok(!/\d{4,}/.test(t), `Hay un número largo en ${o.modo}`);
-    ok(t.length < 6500, `Muy largo ${o.modo}/${donde}: ${t.length}`);
+    ok(t.length < 7500, `Muy largo ${o.modo}/${donde}: ${t.length}`);
 }
 ok(/IA, no un psicólogo/.test(M.bloque({ modo: 'psicologo' })) && /No diagnosticas/.test(M.bloque({ modo: 'psicologo' })) && /medicinas/.test(M.bloque({ modo: 'psicologo' })), 'psicólogo sin sus reglas');
+ok(/SI ESTÁ EN UNA PELEA/.test(M.bloque({ modo: 'psicologo' })) && /tres respiraciones/.test(M.bloque({ modo: 'psicologo' })) && /no eches leña/.test(M.bloque({ modo: 'sinfiltro' })), 'faltan las peleas o la calma');
 ok(/quédate hablando/.test(M.bloque({ modo: 'cuidado', motivo: 'dano' })), 'cuidado despacha a la persona');
 ok(!/hijueputa/.test(M.bloque({ modo: 'cuidado', motivo: 'dano' })), 'cuidado trae groserías');
 ok(M.bloque({ modo: 'normal' }) === '' && M.instrucciones({ modo: 'otaku' }) === '', 'mete texto en modos ajenos');
