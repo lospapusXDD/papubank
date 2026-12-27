@@ -93,7 +93,7 @@ Si cambia el núcleo o las ventanas: copiarlos a `papuwhats-web/e2ee/`, subir el
 
 ## Antes de encenderlo para todos
 
-1. Que el dueño elija qué pasa si alguien pierde su clave y cómo se manejan los reportes.
+1. ~~Que el dueño elija qué pasa si alguien pierde su clave y cómo se manejan los reportes.~~ Eligió el 27-dic: código y reportes, como está aquí.
 2. Servidor instalado con copia, y piloto con cuentas de prueba.
 3. Prueba en Android y en iPhone de verdad.
 4. Cambiar "Tus mensajes" en `privacidad/` para que diga lo que pasa de verdad, con su fecha.

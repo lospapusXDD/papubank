@@ -180,6 +180,16 @@ const falla = async (p, codigo) => { try { await p; } catch (e) { if (codigo) as
   prueba('reporte de grupo solo para quien es miembro', async () => { await pool.query("INSERT INTO pw_group_members VALUES (7,'zz_beto','member')"); const p = await g.beto.pruebaDeReporte(g.fg.texto); await pedir('zz_beto')('POST', '/api/v4/e2ee/reportes', { mensaje: Number(g.fg.id), grupo: 7, motivo: 'spam', prueba: p }); await falla(pedir('zz_eva')('POST', '/api/v4/e2ee/reportes', { mensaje: Number(g.fg.id), grupo: 7, motivo: 'spam' }), 404); });
   prueba('el servidor rechaza una clave privada o basura', async () => { const k = await openpgp.generateKey({ type: 'curve25519', userIDs: [{ name: 'p' }] }); for (const clave of [k.privateKey, 'hola', k.privateKey + k.publicKey]) await falla(pedir('zz_flor')('POST', '/api/v4/e2ee/clave', { clave, huella: 'a'.repeat(40), respaldo: 'A'.repeat(300) }), 400); });
   prueba('dos equipos activando a la vez: gana uno y el otro lo sabe', async () => { const [a, b] = [await equipo('zz_gus'), await equipo('zz_gus')]; const r = await Promise.allSettled([activar(a), activar(b)]); assert.equal(r.filter((x) => x.status === 'fulfilled').length, 1); assert.equal((await pool.query("SELECT 1 FROM e2ee_claves WHERE nick='zz_gus' AND reemplazada_en IS NULL")).rowCount, 1); });
+  prueba('servidor: reconoce los sobres, no los corta y su vista previa no enseña nada', async () => {
+    const S = require('./sobre');
+    const corto = (await g.ana.cifrar(dm('zz_beto'), 'hola')).texto, carta = (await g.ana.cifrar(dm('zz_beto'), '[FLORES_LETTER:zz_ana_zz_beto] te quiero', { etiqueta: '[FLORES_LETTER:zz_ana_zz_beto] ' })).texto;
+    const largo = (await g.ana.cifrar(dm('zz_beto'), 'ñ'.repeat(4000))).texto;
+    assert.ok(carta.startsWith('[FLORES_LETTER:')); assert.ok(largo.length > 5000, 'pasa del tope viejo');
+    for (const t of [corto, carta, largo]) { assert.equal(S.esSobre(t), true); assert.equal(S.porQueNoCabe(t), ''); assert.equal(S.previa(t), S.PREVIA); }
+    // Cortado a 5.000 o envuelto en otro JSON ya no es un sobre: por eso hay que guardarlo tal cual.
+    for (const t of [largo.slice(0, 5000), JSON.stringify({ kind: 'text', body: corto }), 'hola', '', null, '{"kind":"text","body":"x"}', '{"e2ee":1,"c":"' + 'A'.repeat(400) + '"}', '{"e2ee":1,"c":"hola a todos"}']) { assert.equal(S.esSobre(t), false); assert.equal(S.previa(t), null); }
+    const gigante = (await g.ana.cifrar(dm('zz_beto'), 'x9'.repeat(12000) + Math.random())).texto; assert.notEqual(S.porQueNoCabe(gigante), '');
+  });
   prueba('sin tablas responde 503 y la app se queda apagada', async () => { await pool.query('ALTER TABLE e2ee_config RENAME TO x_cfg'); try { await falla(pedir('zz_ana')('GET', '/api/v4/e2ee/estado'), 503); const n = await equipo('zz_nuevo'); assert.equal(n.info().estado, 'apagado'); } finally { await pool.query('ALTER TABLE x_cfg RENAME TO e2ee_config'); } });
 
   for (const [n, f] of pruebas) { try { await f(); bien++; console.log('  ok  ' + n); } catch (e) { malas.push(n); console.log('  MAL ' + n + '\n      ' + String(e.stack).split('\n').slice(0, 4).join('\n      ')); } }

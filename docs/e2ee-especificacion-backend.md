@@ -2,7 +2,7 @@
 
 Para papusbank-api (papus y sunlit). Diseño: `docs/e2ee-diseno.md`. Rama: `e2ee-papusbank`.
 
-**No instalar hasta que el dueño lo apruebe.** Reglas: copia antes, solo añadir tablas, no borrar ni cambiar ningún mensaje, no abrir mensajes reales y probar con cuentas `zzpt_`. El servidor **nunca** cifra ni descifra.
+**El dueño ya eligió (27-dic): código de recuperación y reportes de un solo mensaje. Se instala apagado, con copia, y se prueba con cuentas de prueba. Encenderlo para la gente espera otro sí suyo.** Reglas: copia antes, solo añadir tablas, no borrar ni cambiar ningún mensaje, no abrir mensajes reales y probar con cuentas `zzpt_`. El servidor **nunca** cifra ni descifra.
 
 ## Paso 0 · Copia
 
@@ -31,29 +31,23 @@ Usa `makeLimiter` de `./_v4_common`, que ya está. Comprobar que también respon
 | `POST /reportes` | La llave de un mensaje que quien reporta recibió |
 | `GET /reportes` | Solo admins |
 
-## Paso 3 · Mensajes: que quepan y que avisen bien
+## Paso 3 · Mensajes: que quepan enteros y no enseñen nada
 
-Un sobre es un JSON con `"e2ee":1` (con o sin etiqueta `[FLORES_…]` delante). Se guarda tal cual en `msg`.
+Un sobre es un JSON con `"e2ee":1`, con o sin etiqueta `[FLORES_…]` delante. **Se guarda tal cual**: si se corta o se envuelve en otro JSON, ya nadie lo puede abrir.
+
+Copiar `backend-patches/e2ee/sobre.js` a `src/lib/e2ee_sobre.js` (o donde vayan las ayudas) y usarlo así:
 
 | Dónde | Cambio |
 |---|---|
-| `POST /api/messages` (core_plus.js:42) | El límite pasa de 5.000 a 20.000 **solo si es un sobre**. El texto normal se queda en 5.000 |
-| Programados (plus2.js:660 y 943) | De 4.000 a 20.000, solo si es un sobre |
+| `POST /api/messages` (core_plus.js:42) | Hoy hace `.slice(0, 5000)`. Si `porQueNoCabe(msg)` devuelve texto, responder 400 con él. Si `esSobre(msg)`, guardar entero, sin `slice`. El texto normal sigue igual que hoy |
+| Programados, crear y editar (papuwhats_plus2.js:677 y 944) | Si `esSobre(text)`: `msg = text`, sin envolver en `{kind:'text',body}`, y el tope es `porQueNoCabe`. El texto normal sigue igual |
+| Vista previa y notificación (papuwhats_plus.js:130-134) | Lo primero: `const p = previa(texto); if (p) return p;`. Así tampoco sale el base64 de los que llevan `[FLORES_…]` |
+| PapuAdmin, lista de mensajes | Lo mismo: `previa(texto) || texto` |
 | "Solo menciones" (plus2.js:293-313) | Que también mire el arreglo `mentions` de afuera, como ya hace plus2.js:152-178. `@todos` sigue valiendo solo para admins del grupo |
-| Notificación push | Mostrar el `body` de afuera: "🔒 Mensaje cifrado…". Revisar que no mande `c` |
+| Búsqueda en todos los chats (reto4.js:215) | Saltarse los sobres (`msg NOT LIKE '%"e2ee":1%'`) |
 | Respuesta de ausente | Sin cambio: sale en texto normal y la app la marca como "llegó sin cifrar" |
-| Búsqueda en todos los chats (reto4.js:215) | Saltarse los sobres (`msg NOT LIKE '%"e2ee":1%'`). Lo cifrado no se puede buscar en el servidor |
-| PapuAdmin, lista de mensajes | Mostrar "🔒 Mensaje cifrado" y no el base64 |
 
-Para saber si es un sobre, sin leer nada más:
-
-```js
-function esSobre(t) {
-  const m = /^(?:\[FLORES_[A-Z_]+:[^\]\n]{1,130}\] )?(\{[\s\S]*\})\s*$/.exec(String(t || ''));
-  if (!m) return false;
-  try { const o = JSON.parse(m[1]); return o.e2ee === 1 && typeof o.c === 'string' && /^[A-Za-z0-9+/]+={0,2}$/.test(o.c); } catch { return false; }
-}
-```
+`esSobre` mira la forma, no comprueba la firma. Alguien podría disfrazar texto normal de sobre para saltarse el tope de 5.000 o la búsqueda; a quien lo recibe la app le dice que no se pudo comprobar. No da acceso a nada.
 
 No hace falta tocar: enviar en privado (10.000), enviar en grupo (20.000), borrar, fijar, destacar, mensajes que vencen, leído ni bots.
 
@@ -80,7 +74,7 @@ Sunlit hoy no tiene web con este código: allá las tablas solo quedan listas y 
 PG_PRUEBA=postgres://usuario@127.0.0.1:5432/e2ee_prueba node backend-patches/e2ee/pruebas.cjs
 ```
 
-Necesita `openpgp@6.3.3`, `express` y `pg`. Son 34 pruebas, entre ellas: en la base solo queda texto cifrado, otra cuenta no puede abrirlo, el servidor no puede cambiar el autor ni el chat, un celular nuevo entra con el código, y una clave cambiada pausa el chat.
+Necesita `openpgp@6.3.3`, `express` y `pg`. Son 35 pruebas, entre ellas: en la base solo queda texto cifrado, otra cuenta no puede abrirlo, el servidor no puede cambiar el autor ni el chat, un celular nuevo entra con el código, y una clave cambiada pausa el chat.
 
 Ya instalado, **sin encender**:
 
@@ -88,11 +82,25 @@ Ya instalado, **sin encender**:
 2. Con sesión de una cuenta `zzpt_` da `encendido:false`, y `POST /clave` da 403.
 3. Las dos webs siguen igual que antes.
 
-## Paso 6 · Piloto y encendido (solo con el sí del dueño)
+## Paso 6 · Prueba con dos cuentas de prueba
+
+Dos cuentas nuevas, `zzpt_e2e_a` y `zzpt_e2e_b`, en papus. Solo ellas ven el cifrado:
 
 ```sql
-UPDATE e2ee_config SET piloto = '{zzpt_uno,zzpt_dos}' WHERE id = 1;  -- solo esas cuentas
-UPDATE e2ee_config SET encendido = true WHERE id = 1;                -- todos
+UPDATE e2ee_config SET piloto = '{zzpt_e2e_a,zzpt_e2e_b}' WHERE id = 1;
+```
+
+```bash
+# desde una copia de papubank en la rama e2ee-papusbank; no necesita instalar nada
+node backend-patches/e2ee/prueba-en-vivo.mjs /ruta/a/papusbank-api zzpt_e2e_a zzpt_e2e_b
+```
+
+Activa el cifrado en las dos, manda mensajes por las dos apps, uno largo, uno de pareja y uno programado, entra desde un "celular nuevo", hace un reporte y, si `medios` está en true, prueba un archivo. Mira en la base que todo quedó entero y cifrado. No imprime tokens ni códigos, solo acepta cuentas `zzpt_` y borra lo que creó.
+
+## Paso 7 · Encender (solo con otro sí del dueño)
+
+```sql
+UPDATE e2ee_config SET encendido = true WHERE id = 1;
 ```
 
 ## Para volver atrás

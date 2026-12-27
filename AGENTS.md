@@ -836,7 +836,7 @@ Pedido del dueño: remodelar las políticas y el botón de aceptar términos, po
 
 ### Cifrado de extremo a extremo (26-dic-2026) · RAMA `e2ee-papusbank`, APAGADO
 Pedido del dueño, para papusbank y PapusWhats. Diseño y límites: `docs/e2ee-diseno.md`. Servidor: `docs/e2ee-especificacion-backend.md`.
-- **No pasa a main ni se enciende hasta que el dueño elija** qué pasa si alguien pierde su clave y cómo se manejan los reportes.
+- El dueño eligió el 27-dic **código de recuperación y reportes de un solo mensaje**. **No se enciende para la gente hasta que dé otro sí.**
 - `js/e2ee/` y `js/vendor/openpgp.min.mjs` son iguales en `papuwhats-web/e2ee/`. Si cambia uno, copiar el otro y correr `node scripts/probar-e2ee.mjs ../papuwhats-web`.
 - Con el servidor apagado la web hace una consulta y no baja nada más. `openpgp.min.mjs` no se edita nunca.
 - Todo lo que mande o lea un mensaje privado, de pareja o una carta pasa por `PBCifrado` (`paraMandar`, `abrir`, `legible`). Una pantalla nueva que lea `messages` también.
