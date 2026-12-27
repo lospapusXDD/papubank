@@ -816,6 +816,17 @@ Pedido del dueño: algunas fotos de rangos se veían muy grandes o raras.
 - `PBRankPhotos.url()` cambia la ruta que da el servidor por la foto que toca (si se agrega una foto a `encuadre/`, sumarla a `ENC`). La vitrina del perfil también pasa por ahí.
 - Merlin, Iida, Endeavor y Darkness usan la foto que tenían antes (`ranks/originales/`), porque la otra salía cortada o casi negra. `frieren_stark_img.jpg` y `frieren_himmel_img.jpg` tienen el nombre cruzado; el encuadre ya lo corrige.
 
+### Arreglos del informe de Wakaris (26-dic-2026)
+Pedido del dueño ("Sí, arréglalos"): carga en celular, imágenes y botón sin nombre, privacidad y lo de Google. Sin tocar servidor ni base de datos.
+- **Scripts con `defer`** (todos los de `js/` menos `perf.js`), en el mismo orden. **Uno nuevo también va con `defer`**: `probar-web.mjs` lo exige. Un script pequeño al principio de `<head>` mantiene `document.readyState` en `"loading"` hasta `DOMContentLoaded`, para que todos arranquen en el orden de siempre; no quitarlo.
+- Las ayudas que iban al final de index.html están en `js/core/ayudas.js` (sigue siendo el último).
+- **CSS de secciones** (admin, parejas, tienda, casino, papu-plus…) con `media="print" onload="this.media='all'"`: no frenan el primer pintado y conservan su lugar en la cascada. Los que sí frenan son los del login y el inicio: style, motion, ui-refresh, redesign, lite, modern, mini-compact, mobile y navidad.
+- Mientras se ve el login, `#app-shell` y `#mini-player` van con `visibility: hidden` (estilo en `<head>`): lo de atrás ya no provoca saltos ni recibe el teclado. `pb-auth-in` ya no empieza en opacidad 0.
+- Medido en Chrome local con Lighthouse en celular (HTTP/2, servidor falso): LCP de 5,0 s a 1,3 s y CLS de 0,14 a 0,003. Mismas 615 funciones globales, mismo menú y mismas páginas antes y después.
+- `alt` en todas las imágenes de index.html y en las listas de avatares; nombre en `#pass-eye-btn`; un solo `<h1>`; `#profile-nick` ya no está vacío. `probar-web.mjs` lo revisa.
+- `privacidad/`: página suelta, enlazada en login, registro y menú. **Si cambia lo que la web guarda o envía, actualizarla con su fecha.**
+- `sitemap.xml` y `robots.txt` viven en `/papubank/`, pero los buscadores leen el `robots.txt` solo en la raíz del dominio (`lospapusxdd.github.io/robots.txt`), que sería de un repo `lospapusXDD.github.io` que hoy no existe. Mientras tanto, el mapa se puede enviar a mano en Google Search Console.
+
 ---
 
 *Actualizar este archivo con cada cambio significativo.*

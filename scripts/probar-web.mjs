@@ -70,8 +70,8 @@ if (manifest) {
 }
 
 // 5 · Páginas sueltas que la gente abre directo
-for (const p of ['estado/index.html', 'estado/estado.js', 'ia-chat/index.html', 'ia-chat/visor.js', 'ia-chat/sw.js']) ok(existsSync(join(ROOT, p)), `Falta ${p}`);
-for (const dir of ['estado', 'ia-chat']) {
+for (const p of ['privacidad/index.html', 'estado/index.html', 'estado/estado.js', 'ia-chat/index.html', 'ia-chat/visor.js', 'ia-chat/sw.js']) ok(existsSync(join(ROOT, p)), `Falta ${p}`);
+for (const dir of ['estado', 'ia-chat', 'privacidad']) {
     const page = read(dir + '/index.html');
     for (const m of page.matchAll(/(?:src|href)="([^"#?]+)[^"]*"/g)) {
         const u = m[1];
@@ -79,6 +79,15 @@ for (const dir of ['estado', 'ia-chat']) {
         ok(existsSync(resolve(ROOT, dir, u)), `${dir}/index.html usa ${u} y no existe`);
     }
 }
+
+// 5b · Lo que revisan los informes de accesibilidad y de Google (ver AGENTS.md, informe Wakaris)
+const imgsSinAlt = [...html.matchAll(/<img\b[^>]*>/g)].filter((m) => !/\balt="/.test(m[0]));
+ok(imgsSinAlt.length === 0, `${imgsSinAlt.length} imágenes de index.html sin alt: ${(imgsSinAlt[0] || [''])[0].slice(0, 120)}`);
+ok((html.match(/<h1\b/g) || []).length === 1, 'index.html debe tener un solo <h1>');
+ok(!/<h[1-6][^>]*>\s*<\/h[1-6]>/.test(html), 'Hay un encabezado vacío en index.html');
+ok(/href="privacidad\/"/.test(html), 'Falta el enlace a privacidad/ en index.html');
+const sinDefer = [...html.matchAll(/<script\b[^>]*src="js\/[^"]*"[^>]*>/g)].filter((m) => !/\bdefer\b/.test(m[0]) && !m[0].includes('js/core/perf.js'));
+ok(sinDefer.length === 0, `Falta defer en ${(sinDefer[0] || [''])[0]} (los scripts van con defer para no frenar el login)`);
 
 // 6 · Ningún secreto subido por error
 const SECRET = /(ia_[A-Za-z0-9_-]{32,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9]{32,})/;

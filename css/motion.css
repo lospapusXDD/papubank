@@ -40,7 +40,8 @@
 @keyframes pb-breathe   { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 @keyframes pb-app-in    { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pb-sidebar-in{ from { opacity: 0; transform: translate3d(-16px, 0, 0); } to { opacity: 1; transform: none; } }
-@keyframes pb-auth-in   { from { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.96); } to { opacity: 1; transform: none; } }
+/* Sin opacity:0 al empezar: el login se ve desde el primer cuadro (así no espera a que terminen de cargar los scripts) */
+@keyframes pb-auth-in   { from { transform: translate3d(0, 16px, 0); } to { transform: none; } }
 @keyframes pb-title-in  { from { opacity: 0; transform: translate3d(-8px, 0, 0); } to { opacity: 1; transform: none; } }
 @keyframes pb-flash-up  { 0% { color: var(--secondary); text-shadow: 0 0 14px var(--secondary-glow); } }
 @keyframes pb-flash-down{ 0% { color: var(--danger); text-shadow: 0 0 14px rgba(255, 68, 102, 0.4); } }

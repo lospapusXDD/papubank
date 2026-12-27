@@ -92,3 +92,11 @@ html { scrollbar-width: thin; scrollbar-color: rgba(0, 212, 255, .35) transparen
     #login-error:not(:empty), #register-error:not(:empty) { animation: none; }
     .stat-card:hover, .pb-greet-chip:hover { transform: none; }
 }
+
+/* Enlace a la política de privacidad (login, registro y menú) */
+.auth-legal { margin: 12px 0 0; text-align: center; font-size: 12px; line-height: 1.4; color: var(--text-muted); }
+.auth-legal a, .sidebar-legal { color: #9fdcf0; text-decoration: underline; text-underline-offset: 2px; }
+.sidebar-legal { display: block; margin-top: 10px; text-align: center; font-size: 11px; }
+#sidebar.collapsed .sidebar-legal { display: none; }
+/* Celulares bajitos: si el login no cabe, se puede bajar (antes se cortaba arriba) */
+@media (max-width: 768px) { #auth-overlay { align-items: safe center; overflow-y: auto; } }

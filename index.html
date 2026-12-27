@@ -36,37 +36,47 @@
 
 <!-- Main Styles -->
 <link rel="stylesheet" href="css/style.css?v=7">
-<link rel="stylesheet" href="css/admin.css?v=1">
-<link rel="stylesheet" href="css/motion.css?v=1">
-<link rel="stylesheet" href="css/twofa.css?v=1">
-<link rel="stylesheet" href="css/ui-refresh.css?v=2">
+<link rel="stylesheet" href="css/admin.css?v=1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/motion.css?v=2">
+<link rel="stylesheet" href="css/twofa.css?v=1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/ui-refresh.css?v=3">
 <link rel="stylesheet" href="css/redesign.css?v=2">
-<link rel="stylesheet" href="css/parejas.css?v=2">
-<link rel="stylesheet" href="css/tienda.css?v=8">
-<link rel="stylesheet" href="css/rank-photos.css?v=3">
-<link rel="stylesheet" href="css/ranking.css?v=1">
-<link rel="stylesheet" href="css/casino.css?v=1">
-<link rel="stylesheet" href="css/prestamos.css?v=1">
-<link rel="stylesheet" href="css/personalizar.css?v=2">
-<link rel="stylesheet" href="css/player-v3.css?v=1">
-<link rel="stylesheet" href="css/eco-v4.css?v=2">
+<link rel="stylesheet" href="css/parejas.css?v=2" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/tienda.css?v=8" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/rank-photos.css?v=3" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/ranking.css?v=1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/casino.css?v=1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/prestamos.css?v=1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/personalizar.css?v=2" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/player-v3.css?v=1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/eco-v4.css?v=2" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/lite.css?v=3">
 <link rel="stylesheet" href="css/modern.css?v=3">
-<link rel="stylesheet" href="css/rtx.css?v=2">
+<link rel="stylesheet" href="css/rtx.css?v=2" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/mini-compact.css?v=4">
-<link rel="stylesheet" href="css/papu-plus.css?v=1">
-<link rel="stylesheet" href="css/papu-plus2.css?v=1">
-<link rel="stylesheet" href="css/papu-plus3.css?v=1">
-<link rel="stylesheet" href="css/papu-plus4.css?v=1">
-<link rel="stylesheet" href="css/papu-plus5.css?v=1">
+<link rel="stylesheet" href="css/papu-plus.css?v=1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/papu-plus2.css?v=1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/papu-plus3.css?v=1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/papu-plus4.css?v=1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/papu-plus5.css?v=1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/mobile.css?v=1">
 <link rel="stylesheet" href="css/navidad.css?v=2"><!-- Navidad Papu: quitar después del 6 de enero -->
+<script>
+// Los scripts de la app van con defer para que la página se pinte antes. Muchos preguntan
+// document.readyState para saber si esperan a DOMContentLoaded: aquí se les sigue diciendo "loading"
+// hasta ese momento, así todos arrancan en el mismo orden de siempre.
+(function(){try{Object.defineProperty(document,'readyState',{configurable:true,get:function(){return 'loading';}});
+document.addEventListener('DOMContentLoaded',function(){delete document.readyState;},{once:true,capture:true});}catch(e){}})();
+</script>
 <script src="js/core/perf.js?v=5"></script>
 
 <!-- Manifest (PWA) -->
 <link rel="manifest" href="manifest.json">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
-<style>html.pb-resume #auth-overlay{display:none}</style>
+<style>html.pb-resume #auth-overlay{display:none}
+/* Mientras se ve el login, el panel de atrás no se dibuja: no salta nada al cargar ni se puede llegar a él con el teclado */
+html:not(.pb-resume) body:has(> #auth-overlay:not([style*="display: none"])) > :is(#app-shell,#mini-player){visibility:hidden}</style>
 <script>
 // Si hay sesión guardada no mostramos el login mientras arranca (evita el parpadeo)
 try{var _s=localStorage.getItem('papubank_snap_v1');if(_s&&localStorage.getItem('papubank_jwt'))document.documentElement.classList.add('pb-resume');}catch(e){}
@@ -99,7 +109,7 @@ function installPapusBankPWA() {
         <div class="form-content">
           <div class="form-logo">
             <i class="fa-solid fa-building-columns" style="color: var(--primary);"></i>
-            <span style="font-family:'Orbitron',sans-serif;font-weight:900;">PAPUSBANK</span>
+            <h1 style="font:inherit;margin:0;"><span style="font-family:'Orbitron',sans-serif;font-weight:900;">PAPUSBANK</span></h1>
           </div>
           <h2>Iniciar Sesión</h2>
           <p class="subtitle">Ingresa tus credenciales del clan para continuar.</p>
@@ -115,9 +125,9 @@ function installPapusBankPWA() {
             <div style="position:relative;">
               <input id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password" style="width:100%; padding-right:40px;"
                 onkeydown="if(event.key==='Enter') doLogin();">
-              <button class="btn-icon" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:14px;"
+              <button type="button" class="btn-icon" aria-label="Mostrar la contraseña" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:14px;"
                 onclick="togglePassVis()" id="pass-eye-btn">
-                <i class="fa-solid fa-eye" id="pass-eye-icon"></i>
+                <i class="fa-solid fa-eye" id="pass-eye-icon" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -127,6 +137,7 @@ function installPapusBankPWA() {
           <button type="button" class="btn-submit" id="login-btn" onclick="doLogin()">
             <i class="fa-solid fa-right-to-bracket"></i> INGRESAR AL BANCO
           </button>
+          <footer class="auth-legal"><a href="privacidad/">Política de privacidad</a></footer>
         </div>
       </div>
 
@@ -163,6 +174,7 @@ function installPapusBankPWA() {
           <button type="button" class="btn-submit" id="register-btn" onclick="doRegister()" style="background: linear-gradient(135deg, #00ffaa 0%, #00d4ff 100%); box-shadow: 0 4px 15px rgba(0, 255, 170, 0.4);">
             <i class="fa-solid fa-user-plus"></i> CREAR CUENTA
           </button>
+          <p class="auth-legal"><a href="privacidad/">Política de privacidad</a></p>
         </div>
       </div>
 
@@ -389,6 +401,7 @@ function installPapusBankPWA() {
       <button class="btn btn-danger btn-full" onclick="doLogout()">
         <i class="fa-solid fa-right-from-bracket"></i> <span>Cerrar Sesión</span>
       </button>
+      <a class="sidebar-legal" href="privacidad/">Política de privacidad</a>
     </div>
   </aside>
 
@@ -570,7 +583,7 @@ function installPapusBankPWA() {
           <!-- Selected recipient banner -->
           <div id="transfer-recipient-banner" style="display:none;background:rgba(0,212,255,0.06);border-color:var(--primary);padding:12px;margin-bottom:15px;" class="glass-card">
             <div style="display:flex;align-items:center;gap:10px;">
-              <img loading="lazy" decoding="async" id="transfer-recipient-avatar" src="assets/avatars/avt_gojo.jpg" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--primary);">
+              <img loading="lazy" decoding="async" id="transfer-recipient-avatar" src="assets/avatars/avt_gojo.jpg" alt="Foto de quien recibe" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--primary);">
               <div>
                 <div style="font-weight:700;font-size:14px;" id="transfer-recipient-name">—</div>
                 <div style="font-size:11px;color:var(--text-muted);" id="transfer-recipient-bal">—</div>
@@ -1020,7 +1033,7 @@ function installPapusBankPWA() {
           </div>
 
           <div class="profile-info" style="flex-grow:1; min-width:180px; z-index:2;">
-            <h2 id="profile-nick" style="font-family:'Orbitron',sans-serif;font-size:22px;font-weight:900;"></h2>
+            <h2 id="profile-nick" style="font-family:'Orbitron',sans-serif;font-size:22px;font-weight:900;">Mi perfil</h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
               <span id="profile-rank" style="font-size:13px;"></span>
               <span id="profile-jjk-rank" style="font-size:12px;padding:3px 10px;border-radius:20px;border:1px solid;display:none;"></span>
@@ -1054,28 +1067,28 @@ function installPapusBankPWA() {
         <div class="glass-card" style="margin-bottom: 20px;">
           <h3 class="section-title" style="font-size:14px;"><i class="fa-solid fa-user-gear" style="color:var(--primary);"></i> Cambiar Avatar</h3>
           <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(60px, 1fr));gap:10px;margin-bottom:15px;" id="avatar-selection-grid">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_gojo.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_gojo.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_sukuna.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_sukuna.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_guts.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_guts.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_rimuru.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_rimuru.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_lucy.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_lucy.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_tomoko.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_tomoko.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_konata.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_konata.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_roxy.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_roxy.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_kuroki.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_kuroki.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_l.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_l.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_kira.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_kira.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_chito.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_chito.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_ben10.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_ben10.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_frieren_icon.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_frieren_icon.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_frieren_extra.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_frieren_extra.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_kasane_teto.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_kasane_teto.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_miku_nakano.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_miku_nakano.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_mikuu.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_mikuu.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_neru.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_neru.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_roxy2.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_roxy2.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_teto.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_teto.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
-            <img loading="lazy" decoding="async" src="assets/avatars/avt_misterio.jpg" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_misterio.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_gojo.jpg" alt="Avatar: Satoru Gojo sin la venda, pelo blanco sobre un ojo" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_gojo.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_sukuna.jpg" alt="Avatar: Ryomen Sukuna sonriendo" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_sukuna.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_guts.jpg" alt="Avatar: Guts de Berserk en tonos rojos" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_guts.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_rimuru.jpg" alt="Avatar: Rimuru Tempest con el pelo largo y el cielo de noche" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_rimuru.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_lucy.jpg" alt="Avatar: Lucy de Elfen Lied en blanco y negro" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_lucy.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_tomoko.jpg" alt="Avatar: Konata Izumi estirándose con una sudadera de panda" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_tomoko.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_konata.jpg" alt="Avatar: Konata Izumi con ojos verdes y fondo de estrellas" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_konata.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_roxy.jpg" alt="Avatar: Roxy Migurdia guiñando un ojo" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_roxy.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_kuroki.jpg" alt="Avatar: Light Yagami (Kira) con el mundo entre las manos" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_kuroki.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_l.jpg" alt="Avatar: L de Death Note en blanco y negro" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_l.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_kira.jpg" alt="Avatar: Tomoko Kuroki con sonrisa pícara" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_kira.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_chito.jpg" alt="Avatar: Chito con gorro y cara seria" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_chito.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_ben10.jpg" alt="Avatar: Ben 10 escuchando música" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_ben10.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_frieren_icon.jpg" alt="Avatar: Frieren con los ojos cerrados en el bosque" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_frieren_icon.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_frieren_extra.jpg" alt="Avatar: Frieren con piel morena y un ojo de ender en la mano" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_frieren_extra.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_kasane_teto.jpg" alt="Avatar: Kasane Teto con gafas y los ojos apretados" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_kasane_teto.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_miku_nakano.jpg" alt="Avatar: Miku Nakano con audífonos azules" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_miku_nakano.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_mikuu.jpg" alt="Avatar: Peluche de Hatsune Miku con una lata verde" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_mikuu.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_neru.jpg" alt="Avatar: Akita Neru con la boca abierta" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_neru.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_roxy2.jpg" alt="Avatar: Roxy Migurdia sonriendo" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_roxy2.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_teto.jpg" alt="Avatar: Peluche de Kasane Teto con una lata roja" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_teto.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
+            <img loading="lazy" decoding="async" src="assets/avatars/avt_misterio.jpg" alt="Avatar: Frieren dormida con bufanda azul" class="avatar-option" onclick="saveAvatar('assets/avatars/avt_misterio.jpg')" style="width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;">
           </div>
           <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px; margin-top: 15px;">
             <h4 style="font-family:'Orbitron',sans-serif;font-size:11px;color:var(--text-muted);margin-bottom:10px;"><i class="fa-solid fa-palette" style="color:var(--gold);"></i> Avatares Anime <span style="font-size:9px;">(100)</span></h4>
@@ -1097,7 +1110,7 @@ function installPapusBankPWA() {
               </button>
             </div>
             <div id="avatar-url-preview" style="display:none; justify-content:center;">
-              <img loading="lazy" decoding="async" id="avatar-url-preview-img" src="assets/avatars/avt_gojo.jpg" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--primary);">
+              <img loading="lazy" decoding="async" id="avatar-url-preview-img" src="assets/avatars/avt_gojo.jpg" alt="Vista previa de tu nuevo avatar" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--primary);">
             </div>
             <span style="font-size:10px; color:var(--text-muted); text-align:center;">Cualquier link de imagen de internet funciona.</span>
             <div style="border-top:1px solid rgba(255,255,255,0.05); padding-top:10px; text-align:center;">
@@ -2074,7 +2087,7 @@ function installPapusBankPWA() {
     </div>
     <div class="modal-body" style="max-height:70vh;overflow-y:auto;">
       <div id="profile-view-header" style="display:flex; align-items:center; gap:14px; margin-bottom:16px;">
-        <img loading="lazy" decoding="async" id="profile-view-avatar" src="assets/avatars/avt_gojo.jpg" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--dark-border);">
+        <img loading="lazy" decoding="async" id="profile-view-avatar" src="assets/avatars/avt_gojo.jpg" alt="Foto de perfil" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--dark-border);">
         <div style="flex:1;">
           <div id="profile-view-nick" style="font-family:'Orbitron',sans-serif;font-weight:700;color:var(--primary);font-size:15px;"></div>
           <div id="profile-view-rank" style="font-size:11px;color:var(--text-muted);margin-top:2px;"></div>
@@ -2438,300 +2451,73 @@ window.resolveAvatar = function(av) {
   return 'assets/avatars/avt_gojo.jpg';
 };
 </script>
-<script src="js/core/clan-features.js?v=21"></script>
-<script src="js/core/banking.js?v=22"></script>
-<script src="js/core/market.js?v=25"></script>
-<script src="js/core/vault.js?v=22"></script>
-<script src="js/core/verificacion.js?v=20"></script>
-<script src="js/social/chat.js?v=26"></script>
-  <script src="js/social/board.js?v=21"></script>
-  <script src="js/social/comments.js?v=27"></script>
-  <script src="js/social/social.js?v=38"></script>
-  <script src="js/social/logros.js?v=19"></script>
-  <script src="js/fandoms/ben10.js?v=24"></script>
-  <script src="js/fandoms/mha.js?v=24"></script>
-<script src="js/fandoms/godzilla.js?v=24"></script>
-  <script src="js/fandoms/chainsaw.js?v=24"></script>
-  <script src="js/fandoms/mushoku.js?v=24"></script>
-  <script src="js/fandoms/deathnote.js?v=24"></script>
-  <script src="js/fandoms/berserk.js?v=24"></script>
-  <script src="js/fandoms/elfen.js?v=24"></script>
-  <script src="js/fandoms/rezero.js?v=24"></script>
-  <script src="js/fandoms/rimuru.js?v=24"></script>
-  <script src="js/fandoms/bocchi.js?v=24"></script>
-  <script src="js/fandoms/vocaloid.js?v=24"></script>
-  <script src="js/fandoms/nanatsu.js?v=25"></script>
-  <script src="js/vendor/canvas-confetti.js?v=1.9.4"></script>
-  <script src="js/social/gift-fx.js?v=1"></script>
-  <script src="js/social/flores.js?v=39"></script>
-  <script src="js/core/exchange.js?v=23"></script>
-  <script src="js/social/birthdays.js?v=19"></script>
-  <script src="js/core/economy.js?v=23"></script>
-  <script src="js/social/extras.js?v=26"></script>
-  <script src="js/social/minigames.js?v=20"></script>
-<script src="js/social/media-player.js?v=25"></script>
-<script src="js/core/app.js?v=39"></script>
-<script src="js/core/twofa.js?v=2"></script>
-<script src="js/core/ui-refresh.js?v=3"></script>
-<script src="js/core/redesign.js?v=4"></script>
-<script src="js/core/admin-panel.js?v=2"></script>
-<script src="js/core/motion.js?v=3"></script>
-<script src="js/core/rank-photos.js?v=4"></script>
-<script src="js/core/tienda.js?v=10"></script>
-<script src="js/core/ranking.js?v=3"></script>
-<script src="js/social/casino.js?v=1"></script>
-<script src="js/core/prestamos.js?v=2"></script>
-<script src="js/core/rain-glass.js?v=2"></script>
-<script src="js/core/rtx.js?v=3"></script>
-<script src="js/core/mini-compact.js?v=3"></script>
-    <script src="js/core/personalizar.js?v=7"></script>
-<script src="js/social/player-v3.js?v=2"></script>
-<script src="js/v4/eco-common.js?v=1"></script>
-<script src="js/v4/exchange-v4.js?v=1"></script>
-<script src="js/v4/bolsa-v4.js?v=1"></script>
-<script src="js/v4/inversiones-v4.js?v=1"></script>
-<script src="js/v4/cumple-v4.js?v=1"></script>
-<script src="js/core/papu-plus.js?v=2"></script>
-<script src="js/core/papu-plus2.js?v=2"></script>
-<script src="js/core/papu-plus3.js?v=1"></script>
-<script src="js/core/personalizar-plus.js?v=2"></script>
-<script src="js/core/personalizar-herramientas.js?v=2"></script>
-<script src="js/core/papu-plus4.js?v=1"></script>
-<script src="js/core/papu-plus5.js?v=1"></script>
-<script src="js/core/papubot-guide.js?v=1"></script>
-<script src="js/core/papubot-plus.js?v=1"></script>
-<script src="js/core/mobile-nav.js?v=1"></script>
-<script src="js/core/jarvis-web.js?v=1"></script>
-<script src="js/navidad.js?v=3"></script><!-- Navidad Papu: quitar después del 6 de enero -->
+<script defer src="js/core/clan-features.js?v=21"></script>
+<script defer src="js/core/banking.js?v=22"></script>
+<script defer src="js/core/market.js?v=25"></script>
+<script defer src="js/core/vault.js?v=22"></script>
+<script defer src="js/core/verificacion.js?v=20"></script>
+<script defer src="js/social/chat.js?v=26"></script>
+  <script defer src="js/social/board.js?v=21"></script>
+  <script defer src="js/social/comments.js?v=28"></script>
+  <script defer src="js/social/social.js?v=38"></script>
+  <script defer src="js/social/logros.js?v=19"></script>
+  <script defer src="js/fandoms/ben10.js?v=24"></script>
+  <script defer src="js/fandoms/mha.js?v=24"></script>
+<script defer src="js/fandoms/godzilla.js?v=24"></script>
+  <script defer src="js/fandoms/chainsaw.js?v=24"></script>
+  <script defer src="js/fandoms/mushoku.js?v=24"></script>
+  <script defer src="js/fandoms/deathnote.js?v=24"></script>
+  <script defer src="js/fandoms/berserk.js?v=24"></script>
+  <script defer src="js/fandoms/elfen.js?v=24"></script>
+  <script defer src="js/fandoms/rezero.js?v=24"></script>
+  <script defer src="js/fandoms/rimuru.js?v=24"></script>
+  <script defer src="js/fandoms/bocchi.js?v=24"></script>
+  <script defer src="js/fandoms/vocaloid.js?v=24"></script>
+  <script defer src="js/fandoms/nanatsu.js?v=25"></script>
+  <script defer src="js/vendor/canvas-confetti.js?v=1.9.4"></script>
+  <script defer src="js/social/gift-fx.js?v=1"></script>
+  <script defer src="js/social/flores.js?v=39"></script>
+  <script defer src="js/core/exchange.js?v=23"></script>
+  <script defer src="js/social/birthdays.js?v=19"></script>
+  <script defer src="js/core/economy.js?v=23"></script>
+  <script defer src="js/social/extras.js?v=26"></script>
+  <script defer src="js/social/minigames.js?v=20"></script>
+<script defer src="js/social/media-player.js?v=25"></script>
+<script defer src="js/core/app.js?v=39"></script>
+<script defer src="js/core/twofa.js?v=2"></script>
+<script defer src="js/core/ui-refresh.js?v=3"></script>
+<script defer src="js/core/redesign.js?v=4"></script>
+<script defer src="js/core/admin-panel.js?v=2"></script>
+<script defer src="js/core/motion.js?v=3"></script>
+<script defer src="js/core/rank-photos.js?v=4"></script>
+<script defer src="js/core/tienda.js?v=10"></script>
+<script defer src="js/core/ranking.js?v=3"></script>
+<script defer src="js/social/casino.js?v=1"></script>
+<script defer src="js/core/prestamos.js?v=2"></script>
+<script defer src="js/core/rain-glass.js?v=2"></script>
+<script defer src="js/core/rtx.js?v=3"></script>
+<script defer src="js/core/mini-compact.js?v=3"></script>
+    <script defer src="js/core/personalizar.js?v=7"></script>
+<script defer src="js/social/player-v3.js?v=2"></script>
+<script defer src="js/v4/eco-common.js?v=1"></script>
+<script defer src="js/v4/exchange-v4.js?v=1"></script>
+<script defer src="js/v4/bolsa-v4.js?v=1"></script>
+<script defer src="js/v4/inversiones-v4.js?v=1"></script>
+<script defer src="js/v4/cumple-v4.js?v=1"></script>
+<script defer src="js/core/papu-plus.js?v=2"></script>
+<script defer src="js/core/papu-plus2.js?v=2"></script>
+<script defer src="js/core/papu-plus3.js?v=1"></script>
+<script defer src="js/core/personalizar-plus.js?v=2"></script>
+<script defer src="js/core/personalizar-herramientas.js?v=2"></script>
+<script defer src="js/core/papu-plus4.js?v=1"></script>
+<script defer src="js/core/papu-plus5.js?v=1"></script>
+<script defer src="js/core/papubot-guide.js?v=1"></script>
+<script defer src="js/core/papubot-plus.js?v=1"></script>
+<script defer src="js/core/mobile-nav.js?v=1"></script>
+<script defer src="js/core/jarvis-web.js?v=1"></script>
+<script defer src="js/navidad.js?v=3"></script><!-- Navidad Papu: quitar después del 6 de enero -->
 
-<!-- ════════════════════════════════════════════════════════════
-     INLINE HELPERS (small things that need DOM)
-════════════════════════════════════════════════════════════ -->
-<script>
-// Password visibility toggle
-function togglePassVis() {
-    const field = document.getElementById('login-pass');
-    const icon  = document.getElementById('pass-eye-icon');
-    if (!field) return;
-    field.type = field.type === 'password' ? 'text' : 'password';
-    icon.className = field.type === 'password' ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
-}
-
-// Clear transfer recipient selection
-function clearTransferRecipient() {
-    selectedTransferRecipient = null;
-    document.getElementById('transfer-recipient-banner').style.display = 'none';
-}
-
-// Filter transfer user grid
-function filterTransferUsers(query) {
-    const q = (query || '').trim().toLowerCase();
-    document.querySelectorAll('.user-select-card').forEach(card => {
-        const nameEl = card.querySelector('.user-select-name');
-        const name = nameEl ? nameEl.textContent.toLowerCase() : '';
-        card.style.display = name.indexOf(q) === -1 ? 'none' : '';
-    });
-}
-
-// Admin helpers wired to modals
-function adminOpenCreateUser() {
-    document.getElementById('create-user-modal').classList.add('active');
-}
-
-async function adminCreateUser() {
-    if (!checkAdminPermission()) return;
-    const nick = (document.getElementById('new-user-nick').value || '').trim().toLowerCase();
-    const pass = (document.getElementById('new-user-pass').value || '').trim();
-    const rank = document.getElementById('new-user-rank').value;
-
-    if (!nick || !pass) { showToast('Completa nick y contraseña', '#ff4466'); return; }
-
-    const hash = hashPass(pass, nick);
-    try {
-        await window._fbSetDoc(window._fbDoc(window._db, 'users', nick), { hash, rank, pusdBalance: 0, createdAt: window._fbServerTimestamp() });
-        await window._fbSetDoc(window._fbDoc(window._db, 'bank_accounts', nick), {
-            balance: bankConfig.startingBalance || 100,
-            totalIn: bankConfig.startingBalance || 100,
-            totalOut: 0, txCount: 1, loanActive: false, loanAmount: 0,
-            createdAt: window._fbServerTimestamp()
-        });
-        document.getElementById('create-user-modal').classList.remove('active');
-        showToast('Usuario "' + nick + '" creado exitosamente', '#00ffaa');
-        loadAdminAccounts();
-    } catch(e) {
-        showToast('Error: ' + e.message, '#ff4466');
-    }
-}
-
-function adminResetConfig() {
-    if (!isOwner()) { showToast('Solo el OWNER puede editar la config del banco', '#ff4466'); return; }
-    document.getElementById('config-interest').value = bankConfig.interest || 2;
-    document.getElementById('config-fee').value = bankConfig.fee || 2;
-    document.getElementById('config-starting').value = bankConfig.startingBalance || 100;
-    document.getElementById('config-loan-max').value = bankConfig.loanMax || 10000;
-    document.getElementById('config-vault-interest').value = bankConfig.vaultInterest || 0.5;
-    document.getElementById('config-modal').classList.add('active');
-}
-
-async function saveAdminConfig() {
-    if (!isOwner()) return;
-    const cfg = {
-        interest:        parseFloat(document.getElementById('config-interest').value) || 2,
-        fee:             parseFloat(document.getElementById('config-fee').value) || 2,
-        startingBalance: parseInt(document.getElementById('config-starting').value) || 100,
-        loanMax:         parseInt(document.getElementById('config-loan-max').value) || 10000,
-        vaultInterest:   parseFloat(document.getElementById('config-vault-interest').value) || 0.5
-    };
-    try {
-        await window._fbSetDoc(window._fbDoc(window._db, 'config', 'bank'), cfg);
-        bankConfig = cfg;
-        document.getElementById('config-modal').classList.remove('active');
-        showToast('Configuración guardada', '#00ffaa');
-    } catch(e) {
-        showToast('Error: ' + e.message, '#ff4466');
-    }
-}
-
-// Change password
-async function changePassword() {
-    if (!currentUser || !window._db) return;
-    const oldPass = document.getElementById('old-pass-input').value;
-    const newPass = document.getElementById('new-pass-input').value;
-    if (!oldPass || !newPass) { showToast('Completa ambos campos', '#ff4466'); return; }
-
-    if (newPass.length < 6) { showToast('Nueva contraseña muy corta (mín. 6 caracteres)', '#ff4466'); return; }
-
-    try {
-        // Lo verifica el servidor (POST /api/v4/auth/change-password, parche v4).
-        // Antes se comparaba en el navegador contra un hash guardado en la sesión.
-        try {
-            await apiFetch('POST', '/v4/auth/change-password', { oldPassword: oldPass, newPassword: newPass });
-        } catch (e) {
-            if (!e || e.status !== 404) throw e;
-            // Sin parche: el servidor valida la contraseña actual con el login normal
-            const chk = await apiFetch('POST', '/auth/login', { nick: currentUser.nick, password: oldPass }).catch(() => null);
-            if (!chk) { showToast('Contraseña actual incorrecta', '#ff4466'); return; }
-            if (chk.accessToken) { window._apiToken = chk.accessToken; localStorage.setItem('papubank_jwt', chk.accessToken); }
-            const u = await apiFetch('GET', '/users/' + encodeURIComponent(currentUser.nick)).catch(() => ({}));
-            const salt = (u && (u.hashSalt || u.hash_salt)) || currentUser.nick;
-            await window._fbUpdateDoc(window._fbDoc(window._db, 'users', currentUser.nick), { hash: hashPass(newPass, salt) });
-        }
-        showToast('Contraseña actualizada', '#00ffaa');
-        document.getElementById('old-pass-input').value = '';
-        document.getElementById('new-pass-input').value = '';
-    } catch(e) {
-        showToast('Error: ' + e.message, '#ff4466');
-    }
-}
-
-// Loan preview
-function calcLoanPreview() {
-    const amt = parseFloat(document.getElementById('loan-amount').value) || 0;
-    const previewEl = document.getElementById('loan-preview');
-    if (amt <= 0) { previewEl.style.display = 'none'; return; }
-    const interest = Math.round(amt * (bankConfig.interest / 100));
-    const total = amt + interest;
-    previewEl.style.display = 'block';
-    document.getElementById('loan-preview-amount').textContent   = amt.toLocaleString() + ' PPC';
-    document.getElementById('loan-preview-interest').textContent = interest.toLocaleString() + ' PPC';
-    document.getElementById('loan-preview-total').textContent    = total.toLocaleString() + ' PPC';
-}
-
-// Export TX CSV
-function exportTxCSV() {
-    const rows = document.querySelectorAll('#history-tx-list .tx-row');
-    if (!rows.length) { showToast('Sin transacciones para exportar', '#ff4466'); return; }
-    let csv = 'Tipo,De,Para,Monto,Nota\n';
-    rows.forEach(row => {
-        const q = (sel) => {
-            const el = row.querySelector(sel);
-            return el ? (el.dataset.csv ?? '') : '';
-        };
-        const type = q('.tx-type');
-        const de   = q('.tx-de');
-        const para = q('.tx-para');
-        const nota = q('.tx-nota');
-        const monto = q('.tx-amount');
-        csv += ['"' + type + '"', '"' + de + '"', '"' + para + '"', '"' + monto + '"', '"' + nota + '"'].join(',') + '\n';
-    });
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement('a');
-    a.href = url; a.download = 'papusbank_historial.csv'; a.click();
-    URL.revokeObjectURL(url);
-}
-
-// Open minigame modal
-function openMinigame(game) {
-    document.getElementById('minigame-modal').classList.add('active');
-    const body = document.getElementById('minigame-modal-body');
-    const title = document.getElementById('minigame-modal-title');
-    const games = {
-        slots:      { label: '<i class="fa-solid fa-slot-machine"></i> Tragaperras JJK',  fn: initSlots },
-        fingerhunt: { label: '<i class="fa-solid fa-hand-pointer"></i> Finger Hunt',       fn: initFingerHunt },
-        cursed:     { label: '<i class="fa-solid fa-bolt"></i> Energía Maldita',           fn: initCursedEnergy },
-        batalla:    { label: '<i class="fa-solid fa-swords"></i> Batallas JJK',            fn: initBatalla },
-        nanatsu_dragon:   { label: '<i class="fa-solid fa-dragon"></i> Dragon de la Ira',   fn: function(c){ c.innerHTML='<div style="text-align:center;padding:40px;"><i class="fa-solid fa-wrench" style="font-size:32px;color:var(--text-muted);margin-bottom:12px;display:block;"></i><div style="color:var(--text-muted);">Próximamente...</div></div>'; } },
-        nanatsu_sun:      { label: '<i class="fa-solid fa-sun"></i> Sol de la Justicia',    fn: function(c){ c.innerHTML='<div style="text-align:center;padding:40px;"><i class="fa-solid fa-wrench" style="font-size:32px;color:var(--text-muted);margin-bottom:12px;display:block;"></i><div style="color:var(--text-muted);">Próximamente...</div></div>'; } },
-        nanatsu_spear:    { label: '<i class="fa-solid fa-crosshairs"></i> Lanza del Castigo', fn: function(c){ c.innerHTML='<div style="text-align:center;padding:40px;"><i class="fa-solid fa-wrench" style="font-size:32px;color:var(--text-muted);margin-bottom:12px;display:block;"></i><div style="color:var(--text-muted);">Próximamente...</div></div>'; } },
-        nanatsu_infinity: { label: '<i class="fa-solid fa-infinity"></i> Infinito',          fn: function(c){ c.innerHTML='<div style="text-align:center;padding:40px;"><i class="fa-solid fa-wrench" style="font-size:32px;color:var(--text-muted);margin-bottom:12px;display:block;"></i><div style="color:var(--text-muted);">Próximamente...</div></div>'; } }
-    };
-    const g = games[game];
-    if (!g) return;
-    title.innerHTML = g.label;
-    body.innerHTML = '<div class="empty-msg"><i class="fa-solid fa-spinner fa-spin"></i> Cargando...</div>';
-    setTimeout(() => { if (typeof g.fn === 'function') g.fn(body); }, 300);
-}
-
-function closeMinigame() {
-    document.getElementById('minigame-modal').classList.remove('active');
-}
-
-// ═══════════ ADMIN: RENAME USER ═══════════
-
-async function adminRenameUser() {
-    if (!checkAdminPermission()) return;
-    const oldNick = (document.getElementById('admin-rename-old').value || '').trim().toLowerCase();
-    const newNick = (document.getElementById('admin-rename-new').value || '').trim().toLowerCase();
-    if (!oldNick || !newNick) { showToast('Completa ambos campos', '#ff4466'); return; }
-    if (oldNick === newNick) { showToast('Los nicks son iguales', '#ff4466'); return; }
-    if (newNick.length < 3) { showToast('El nuevo nick debe tener al menos 3 caracteres', '#ff4466'); return; }
-
-    const ok = await showConfirm('Renombrar usuario', `¿Cambiar "${oldNick}" a "${newNick}"? Esto moverá todos sus datos.`);
-    if (!ok) return;
-
-    try {
-        const db = window._db;
-        // Check old user exists
-        const oldSnap = await window._fbGetDoc(window._fbDoc(db, 'users', oldNick));
-        if (!oldSnap.exists()) { showToast('Usuario "' + oldNick + '" no encontrado', '#ff4466'); return; }
-        // Check new nick not taken
-        const newSnap = await window._fbGetDoc(window._fbDoc(db, 'users', newNick));
-        if (newSnap.exists()) { showToast('El nick "' + newNick + '" ya está en uso', '#ff4466'); return; }
-
-        const userData = oldSnap.data();
-        // Create new user doc — preserve original hash salt so login still works
-        await window._fbSetDoc(window._fbDoc(db, 'users', newNick), { ...userData, nick: newNick, hashSalt: userData.hashSalt || oldNick });
-        // Delete old user doc
-        await window._fbDeleteDoc(window._fbDoc(db, 'users', oldNick));
-
-        // Move bank account
-        const accSnap = await window._fbGetDoc(window._fbDoc(db, 'bank_accounts', oldNick));
-        if (accSnap.exists()) {
-            await window._fbSetDoc(window._fbDoc(db, 'bank_accounts', newNick), accSnap.data());
-            await window._fbDeleteDoc(window._fbDoc(db, 'bank_accounts', oldNick));
-        }
-
-        document.getElementById('admin-rename-old').value = '';
-        document.getElementById('admin-rename-new').value = '';
-        showToast(`Usuario renombrado: ${oldNick} → ${newNick} ✅`, '#00ffaa');
-    } catch(e) {
-        showToast('Error: ' + e.message, '#ff4466');
-    }
-}
-
-
-</script>
-
+<!-- Ayudas pequeñas (ojo de la clave, filtros, admin…): antes iban aquí mismo -->
+<script defer src="js/core/ayudas.js?v=1"></script>
 </body>
 </html>

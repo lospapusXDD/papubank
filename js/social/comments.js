@@ -225,6 +225,7 @@ function renderAnimeAvatars() {
         const img = document.createElement('img');
         img.src = name;
         img.className = 'avatar-option';
+        img.alt = 'Avatar de anime ' + (grid.children.length + 1);
         img.onclick = () => saveAvatar(name);
         img.style.cssText = 'width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;';
         grid.appendChild(img);
@@ -237,6 +238,7 @@ function renderAnimeAvatars() {
             const img = document.createElement('img');
             img.src = name;
             img.className = 'avatar-option';
+            img.alt = 'Avatar de Vocaloid ' + (vgrid.children.length + 1);
             img.onclick = () => saveAvatar(name);
             img.style.cssText = 'width:60px;height:60px;border-radius:50%;cursor:pointer;border:2px solid transparent;object-fit:cover;';
             vgrid.appendChild(img);
