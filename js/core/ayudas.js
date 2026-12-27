@@ -224,3 +224,15 @@ async function adminRenameUser() {
         showToast('Error: ' + e.message, '#ff4466');
     }
 }
+
+// Pacto Papu (registro): toda la fila sella, menos los enlaces; al sellar se quita el aviso
+(function () {
+    const caja = document.getElementById('register-pacto'), marca = document.getElementById('register-terms');
+    if (!caja || !marca) return;
+    caja.addEventListener('click', (e) => { if (!e.target.closest('a, label, input')) marca.click(); });
+    marca.addEventListener('change', () => {
+        if (!marca.checked) return;
+        caja.classList.remove('falta');
+        document.getElementById('register-error').textContent = '';
+    });
+})();

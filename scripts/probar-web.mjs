@@ -70,8 +70,8 @@ if (manifest) {
 }
 
 // 5 · Páginas sueltas que la gente abre directo
-for (const p of ['privacidad/index.html', 'estado/index.html', 'estado/estado.js', 'ia-chat/index.html', 'ia-chat/visor.js', 'ia-chat/sw.js']) ok(existsSync(join(ROOT, p)), `Falta ${p}`);
-for (const dir of ['estado', 'ia-chat', 'privacidad']) {
+for (const p of ['privacidad/index.html', 'terminos/index.html', 'estado/index.html', 'estado/estado.js', 'ia-chat/index.html', 'ia-chat/visor.js', 'ia-chat/sw.js']) ok(existsSync(join(ROOT, p)), `Falta ${p}`);
+for (const dir of ['estado', 'ia-chat', 'privacidad', 'terminos']) {
     const page = read(dir + '/index.html');
     for (const m of page.matchAll(/(?:src|href)="([^"#?]+)[^"]*"/g)) {
         const u = m[1];
@@ -86,6 +86,9 @@ ok(imgsSinAlt.length === 0, `${imgsSinAlt.length} imágenes de index.html sin al
 ok((html.match(/<h1\b/g) || []).length === 1, 'index.html debe tener un solo <h1>');
 ok(!/<h[1-6][^>]*>\s*<\/h[1-6]>/.test(html), 'Hay un encabezado vacío en index.html');
 ok(/href="privacidad\/"/.test(html), 'Falta el enlace a privacidad/ en index.html');
+ok(/href="terminos\/"/.test(html), 'Falta el enlace a terminos/ en index.html');
+const pacto = (html.match(/<input[^>]*id="register-terms"[^>]*>/) || [''])[0];
+ok(!!pacto && !/\bchecked\b/.test(pacto), 'El Pacto Papu del registro debe existir y venir sin marcar');
 const sinDefer = [...html.matchAll(/<script\b[^>]*src="js\/[^"]*"[^>]*>/g)].filter((m) => !/\bdefer\b/.test(m[0]) && !m[0].includes('js/core/perf.js'));
 ok(sinDefer.length === 0, `Falta defer en ${(sinDefer[0] || [''])[0]} (los scripts van con defer para no frenar el login)`);
 

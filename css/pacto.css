@@ -1,0 +1,32 @@
+/* PapusBank · Sello del clan (css/pacto.css)
+   El sello dorado con el que se acepta el Pacto Papu en el registro y el que firma las páginas
+   terminos/ y privacidad/. Es una casilla normal por dentro (teclado y lector de pantalla). */
+.sello { display: block; border-radius: 50%; position: relative; color: #3a2a00; }
+.sello svg { display: block; width: 100%; height: 100%; }
+.sello-oro { fill: #f2c230; }
+.sello-borde { fill: none; stroke: #f2c230; stroke-width: 7; stroke-dasharray: 5.6 4.1; }
+.sello-aro { fill: none; stroke: #3a2a00; stroke-width: 1.6; }
+.sello-banco { fill: #3a2a00; }
+.sello-letra { fill: #3a2a00; font: 900 9.4px 'Orbitron', sans-serif; letter-spacing: 1.2px; }
+
+/* ── Registro ── */
+.pacto { position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px; align-items: center;
+    margin: 2px 0 10px; padding: 10px 12px 10px 10px; border-radius: 14px; cursor: pointer;
+    border: 1px dashed rgba(242, 194, 48, .55); background: rgba(242, 194, 48, .05); transition: background-color .2s, border-color .2s; }
+.pacto:hover { background: rgba(242, 194, 48, .1); }
+.pacto-hueco { position: relative; width: 58px; height: 58px; border-radius: 50%; border: 2px dashed rgba(242, 194, 48, .7); }
+.pacto-hueco input { position: absolute; inset: -4px; width: 66px; height: 66px; margin: 0; opacity: 0; cursor: pointer; z-index: 2; }
+.pacto-hueco .sello { position: absolute; inset: -4px; opacity: .2; filter: grayscale(.7); pointer-events: none; } /* sin sellar: la huella de dónde va */
+.pacto-hueco:has(input:focus-visible) { outline: 3px solid var(--primary, #00d4ff); outline-offset: 5px; }
+.pacto label { display: block; font-size: 14px; font-weight: 700; color: #fff; cursor: pointer; }
+.pacto p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.45; color: #b9cfde; }
+.pacto a { color: #ffd968; text-decoration: underline; text-underline-offset: 2px; }
+.pacto:has(input:checked) { border-style: solid; background: rgba(242, 194, 48, .12); }
+.pacto:has(input:checked) .pacto-hueco { border-color: transparent; }
+.pacto-hueco input:checked + .sello { opacity: 1; filter: none; transform: rotate(-12deg); animation: pacto-sellar .24s cubic-bezier(.2, 1.3, .4, 1); }
+@keyframes pacto-sellar { from { opacity: 0; transform: scale(1.7) rotate(8deg); } }
+.pacto.falta { border-color: var(--danger, #ff4466); border-style: solid; animation: pacto-falta .32s ease; }
+@keyframes pacto-falta { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .pacto.falta, .pacto-hueco input:checked + .sello { animation: none; } }
+/* El registro tiene una fila más: la tarjeta de PC crece lo justo */
+@media (min-width: 769px) { .auth-container { height: 592px; } }

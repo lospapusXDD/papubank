@@ -436,6 +436,14 @@ window.doRegister = async function() {
     if (pass !== confirmPass) { errEl.textContent = 'Las contraseñas no coinciden'; return; }
     if (nick.length < 3) { errEl.textContent = 'El nick debe tener al menos 3 caracteres'; return; }
     if (pass.length < 6) { errEl.textContent = 'La contraseña debe tener al menos 6 caracteres'; return; }
+    const pacto = document.getElementById('register-terms');
+    if (pacto && !pacto.checked) {
+        const caja = document.getElementById('register-pacto');
+        errEl.textContent = 'Falta tu sello en el Pacto Papu';
+        caja.classList.remove('falta'); void caja.offsetWidth; caja.classList.add('falta');
+        pacto.focus();
+        return;
+    }
 
     btn.disabled = true;
     btn.textContent = 'Registrando...';
