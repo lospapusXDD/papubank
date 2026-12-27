@@ -122,7 +122,7 @@
         if (e.motivo === 'apagado' && !e.fijo) { caja.replaceChildren(); return; }
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'e2-linea is-' + e.modo;
-        b.textContent = e.modo === 'cifrado' ? '🔒 Cifrado: solo lo leen ustedes dos' : e.modo === 'pausado' ? '⚠️ En pausa: toca para revisar' : e.motivo === 'yo' ? '🔓 Sin cifrar: toca para activarlo' : `🔓 Sin cifrar: ${con} no lo ha activado`;
+        b.textContent = e.modo === 'cifrado' ? '🔒 Cifrado: lo nuevo solo lo leen ustedes dos' : e.modo === 'pausado' ? '⚠️ En pausa: toca para revisar' : e.motivo === 'yo' ? '🔓 Sin cifrar: toca para activarlo' : `🔓 Sin cifrar: ${con} no lo ha activado`;
         b.onclick = () => (e.modo === 'pausado' ? (e.motivo === 'cambio' ? ventanas.abrirContacto(con) : ventanas.abrirPanel()) : e.motivo === 'yo' ? ventanas.abrirPanel() : ventanas.abrirContacto(con)).then(() => pintarLinea(caja, con));
         caja.replaceChildren(b);
     }
