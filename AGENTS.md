@@ -832,7 +832,7 @@ Pedido del dueño: remodelar las políticas y el botón de aceptar términos, po
 - `terminos/` (nuevo) y `privacidad/` comparten `css/legal.css`. La portada es la tarjeta del banco; las reglas van numeradas y los datos en un extracto (dato, para qué, dónde queda).
 - **Sello**: `css/pacto.css`. En el registro es una casilla normal (`#register-terms`), nunca marcada de antemano; `doRegister()` no crea la cuenta sin ella. El servidor no guarda quién aceptó, y las cuentas que ya existían no ven nada nuevo.
 - Los términos solo juntan reglas que ya estaban en la app (Exchange, Deshacer, reembolsos, préstamos, cupones, reportes, congelar y banear). **Si una cambia, actualizar la página y su fecha.** Si se prende el cifrado de los chats, cambiar la línea de "Tus mensajes" en `privacidad/`.
-- PapusWhats crea cuentas en el mismo servidor y no muestra términos.
+- PapusWhats crea cuentas en el mismo servidor y muestra el mismo sello, con enlaces a estas dos páginas (`src/components/papu/pacto.tsx` de papuwhats-web).
 
 ---
 
